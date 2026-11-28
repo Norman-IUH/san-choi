@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { downloadCsv } from "@/lib/download-csv";
 import { available, defaultRandomSource } from "@/lib/randomizer";
 import { arrangeTeams, swapMembers, teamColors, teamIcons, type ClassroomTeam } from "@/lib/randomizer/team-editor";
 import { RandomizerLayout, type StageControls } from "./RandomizerLayout";
 import { useTeamHandoff } from "@/components/teaching/TeamHandoff";
+import { playClassroomTone } from "@/lib/classroom-signals";
 
 export function TeamGenerator({ classrooms }: { classrooms: { id: string; name: string }[] }) {
   const router = useRouter();
@@ -19,8 +20,10 @@ export function TeamGenerator({ classrooms }: { classrooms: { id: string; name: 
   const [target, setTarget] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const closeAudio = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => closeAudio.current?.(), []);
 
-  function renderStage({ session, rosterLoading }: StageControls) {
+  function renderStage({ session, rosterLoading, sound }: StageControls) {
     const roster = available(session);
     const names = new Map(roster.map((row, index) => [row.id, `${index + 1}. ${row.name}`]));
     const valid = teams.length > 0 && teams.flatMap(team => team.members).length === roster.length &&
@@ -47,6 +50,10 @@ export function TeamGenerator({ classrooms }: { classrooms: { id: string; name: 
             setTeams(arrangeTeams(defaultRandomSource, roster, Number(value), mode === "size", teams, locks));
             setSelected("");
             setTarget("");
+            if (sound) {
+              closeAudio.current?.();
+              closeAudio.current = playClassroomTone([440, 587]);
+            }
           } catch (failure) { setError(failure instanceof Error ? failure.message : "Chưa chia được đội."); }
         }}>{valid ? "Chia lại" : "Chia nhóm"}</button>
         {teams.length > 0 && <button type="button" className="button" onClick={() => {
@@ -108,5 +115,6 @@ export function TeamGenerator({ classrooms }: { classrooms: { id: string; name: 
       </>}
     </div>;
   }
-  return <RandomizerLayout classrooms={classrooms} title="Phiên chia nhóm" renderStage={renderStage} renderSettings={() => null}/>;
+  return <RandomizerLayout classrooms={classrooms} title="Phiên chia nhóm" renderStage={renderStage} renderSettings={() => null}
+    effectControls="sound"/>;
 }

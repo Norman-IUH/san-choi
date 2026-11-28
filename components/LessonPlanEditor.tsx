@@ -4,12 +4,14 @@ import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
 import { savePlan } from "@/app/library/plan-actions";
 import { levels, skills } from "@/lib/game";
 import { lessonPhases, lessonTools, type LessonDetails, type LessonPlan, type LessonTool } from "@/lib/lesson-plan";
+import { useClientReady } from "@/components/useClientReady";
 
 export function LessonPlanEditor({ id, sample, initial, startingPlan, activities, sampleTitles, polls }: {
   id: string | null; sample: string | null; initial: LessonDetails; startingPlan: LessonPlan;
   activities: { id: string; title: string; draft: boolean }[]; sampleTitles: Record<string, string>;
   polls: { id: string; question: string }[];
 }) {
+  const ready = useClientReady();
   const [plan, setPlan] = useState(startingPlan);
   const [details, setDetails] = useState(initial);
   const [selected, setSelected] = useState("");
@@ -27,7 +29,7 @@ export function LessonPlanEditor({ id, sample, initial, startingPlan, activities
     setPlan({ ...plan, steps });
     setAnnouncement(`Đã chuyển hoạt động ${from + 1} đến vị trí ${destination + 1}.`);
   }
-  return <form action={submit} className="stack lesson-editor">
+  return <form action={submit} className="stack lesson-editor"><fieldset className="stack lesson-fields" disabled={!ready}>
     <div className="panel stack"><h2>Thông tin giáo án</h2>
       <label>Tên giáo án<input name="title" maxLength={100} required value={details.title} onChange={event => setDetails({ ...details, title: event.target.value })}/></label>
       <div className="form-grid">
@@ -96,5 +98,5 @@ export function LessonPlanEditor({ id, sample, initial, startingPlan, activities
     {problem && <p className="notice error" role="alert">{problem}</p>}
     <div className="inline-actions"><button className="button primary" name="status" value="ready" disabled={pending}>Lưu giáo án</button>
       <button className="button" name="status" value="draft" disabled={pending}>Lưu nháp giáo án</button></div>
-  </form>;
+  </fieldset></form>;
 }

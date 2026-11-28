@@ -29,6 +29,7 @@ test("picker preserves a session across modes, confirms reset, and distinguishes
   await expect(go).toBeDisabled();
   await page.getByText("Lịch sử phiên", { exact: true }).click();
   await expect(page.getByText("2 đã gọi · 1 chưa gọi")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Các lượt gọi" }).getByRole("listitem")).toHaveCount(1);
   await page.screenshot({ path: info.outputPath("student-picker.png"), scale: "css", caret: "initial" });
   await page.getByRole("button", { name: "Hoàn tác", exact: true }).click();
   await expect(go).toBeEnabled();

@@ -5,6 +5,7 @@ import { awardPoints, type Reward } from "@/lib/classroom-rewards";
 import { playClassroomTone } from "@/lib/classroom-signals";
 import { PresentationStage } from "./PresentationStage";
 import { useTeamHandoff } from "./TeamHandoff";
+import { useClientReady } from "@/components/useClientReady";
 
 const show = {
   confetti: { label: "Giấy màu", icon: "✦" }, burst: { label: "Pháo giấy", icon: "✷" },
@@ -16,6 +17,7 @@ const sounds = {
 };
 
 export function ClassroomRewards() {
+  const ready = useClientReady();
   const handoff = useTeamHandoff();
   const [rewards, setRewards] = useState<readonly Reward[]>(() => handoff.teams.map(team => ({
     id: team.id, name: team.name, category: "team", points: 0,
@@ -73,7 +75,7 @@ export function ClassroomRewards() {
           setRewards(old => [...old, { id, name: title, category, points: 0 }]);
           setName("");
         }}>
-          <label>Tên để khen<input value={name} maxLength={80} onChange={event => setName(event.target.value)}/></label>
+          <label>Tên để khen<input value={name} disabled={!ready} maxLength={80} onChange={event => setName(event.target.value)}/></label>
           <label>Đối tượng<select aria-label="Đối tượng" value={category} onChange={event => setCategory(event.target.value === "team" ? "team" : "person")}>
             <option value="person">Cá nhân</option><option value="team">Đội</option>
           </select></label>

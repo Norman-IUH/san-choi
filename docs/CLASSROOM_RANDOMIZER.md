@@ -170,3 +170,5 @@ const sizedTeams = splitBySize(defaultRandomSource, participants, 5);
 Trình chiếu dùng Fullscreen API hoặc hộp thoại toàn màn hình khi trình duyệt thiếu API. Lượt đang chạy tính theo thời gian thực và kết thúc khi trang có thể vẽ lại. Phiên và tên chỉ nằm trong bộ nhớ trình duyệt.
 
 A.9 gom CSS của các công cụ trong layout Randomizer và dùng chung `PresentationStage` cho sân khấu, đóng bằng bàn phím và trả focus. Khi tải hoặc Chọn tất cả, công cụ vẫn tôn trọng danh sách loại của phiên.
+
+Hub V1.7C.5 có ô tìm kiếm không phân biệt dấu, bộ lọc danh mục và mục yêu thích. [Hướng dẫn toàn bộ công cụ](CLASSROOM_TOOLS.md)

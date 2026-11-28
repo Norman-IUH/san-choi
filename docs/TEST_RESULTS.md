@@ -1,4 +1,16 @@
-# Kết quả kiểm thử ngày 14/11/2026
+# Kết quả kiểm thử
+
+## V1.7C.5 Final Integration & Polish · 28/11/2026
+
+| Hạng mục | Kết quả |
+|---|---|
+| Vitest | **170/170 trên 35 file**. Có kiểm thử RLS/RPC của bình chọn, lớp ngoài quyền, tín hiệu làm mới không mang phiếu, trigger bước giáo án, lưu cấu hình màn hình và tìm kiếm tiếng Việt. |
+| Playwright với fixture | **75 đạt, 9 bỏ qua** theo điều kiện dự án. Chromium desktop 1920×1080, tablet 820×1180, mobile 390×844 và WebKit desktop. Kiểm tra toàn bộ hub, chuyển đội sang bảng điểm, bình chọn nhiều khách và giáo án trình chiếu. |
+| Hồi quy web công khai | **302 đạt, 262 bỏ qua** theo cấu hình trên tổng 564 lượt. Máy chủ loopback chạy với Supabase và ghi âm tắt. |
+| Ảnh | 88 ảnh trên ba kích thước Chromium và WebKit desktop. [Ảnh V1.7](../output/playwright/v17) |
+| Cổng chất lượng | Lint, typecheck và production build đạt. Vocabulary check xác minh 440 mục từ, 194 mục lô B2. Audit dependency runtime báo 0 lỗ hổng. |
+
+Chạy lại bằng `node scripts/randomizer-e2e.mjs`. Bật `E2E_WEBKIT=1` và thêm `--project=safari` để kiểm tra WebKit desktop. SQL và HTTP loopback kiểm tra luồng bình chọn và dự phòng đồng bộ. Bài PostgreSQL xác minh trần 50 người, phòng hết hạn, lớp ngoài quyền và payload Realtime rỗng. Kiểm thử socket Realtime trên Supabase thật và thiết bị lớp học vật lý còn chờ.
 
 ## V1.7C.4 Classroom Rewards & Effects · 28/11/2026
 

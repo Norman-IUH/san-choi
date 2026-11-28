@@ -40,7 +40,7 @@ test("teacher tool hub, accessible participant controls and responsive layout", 
   await expect(page.getByRole("list", { name: "Danh sách người tham gia" }).getByRole("listitem")).toHaveCount(1);
   await button(page, "Xóa Minh B").click();
   await expect(page.getByRole("searchbox", { name: "Tìm người tham gia" })).toBeFocused();
-  await page.getByRole("searchbox").clear();
+  await page.getByRole("searchbox", { name: "Tìm người tham gia" }).clear();
   await names.fill("x".repeat(121));
   await button(page, "Thêm tên").click();
   await expect(page.getByRole("alert").filter({ hasText: "120 ký tự" })).toBeVisible();

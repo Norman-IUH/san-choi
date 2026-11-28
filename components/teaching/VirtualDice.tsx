@@ -50,8 +50,10 @@ export function VirtualDice({ standalone = true }: { standalone?: boolean }) {
         {Object.entries(templates).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
       <label>Số xúc xắc<input type="number" min={1} max={12} value={count} disabled={busy} onChange={event => setCount(event.target.value)}/></label>
-      <button type="button" className="button primary" disabled={busy || !valid} onClick={roll}>Tung xúc xắc</button>
-      {busy && <button type="button" className="button" onClick={() => {
+      <button type="button" className="button primary" disabled={busy || !valid}
+        onClick={event => { if (event.detail < 2) roll(); }}>Tung xúc xắc</button>
+      {busy && <button type="button" className="button" onClick={event => {
+        if (event.detail > 1) return;
         if (pending.current !== null) clearTimeout(pending.current);
         pending.current = null;
         setBusy(false);

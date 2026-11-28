@@ -1,6 +1,6 @@
 # Sân Chơi
 
-Giáo viên mở **Công cụ lớp học** để dùng vòng quay, gọi tên, đua vịt, đua ngựa hoặc chia nhóm. [Hướng dẫn công cụ chọn ngẫu nhiên](docs/CLASSROOM_RANDOMIZER.md)
+Giáo viên mở **Công cụ lớp học** để chọn trong 15 công cụ thuộc ba nhóm chọn ngẫu nhiên, quản lý và tương tác. [Hướng dẫn Classroom Tools](docs/CLASSROOM_TOOLS.md) · [Công cụ chọn ngẫu nhiên](docs/CLASSROOM_RANDOMIZER.md)
 
 Ứng dụng tiếng Việt dành cho giáo viên soạn hoạt động tương tác, giảng dạy tiếng Anh, quản lý lớp học, tổ chức phòng chơi trực tiếp và theo dõi kết quả. Phiên bản chức năng hiện tại là **V1.6C** (đang ổn định hóa và chuẩn hóa bàn giao ở **V1.6D**).
 
@@ -40,7 +40,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-Vitest kiểm tra luật trò chơi, chấm điểm, xuất PDF/CSV/XLSX, kiểm tra độ phủ học liệu và chạy toàn bộ 14 migration cùng chính sách RLS/RPC trên PostgreSQL nhúng (`@electric-sql/pglite`). Playwright kiểm tra các luồng công khai cục bộ khi không cấu hình biến tài khoản, và chỉ chạy các bài `*-hosted.spec.ts` khi cung cấp `E2E_TEACHER_EMAIL`, `E2E_TEACHER_PASSWORD`, `E2E_OTHER_EMAIL`, `E2E_OTHER_PASSWORD` trên Supabase development/staging biệt lập. Xem [kết quả kiểm thử](docs/TEST_RESULTS.md).
+Vitest kiểm tra luật trò chơi, chấm điểm, xuất PDF/CSV/XLSX, độ phủ học liệu và các migration RLS/RPC liên quan trên PostgreSQL nhúng (`@electric-sql/pglite`). Chạy `node scripts/randomizer-e2e.mjs` để kiểm thử V1.7 với fixture loopback và dữ liệu tổng hợp. Các bài `*-hosted.spec.ts` yêu cầu tài khoản QA được cấu hình riêng cho Supabase development/staging. [Kết quả kiểm thử](docs/TEST_RESULTS.md)
 
 ## Tài liệu dự án & Bàn giao AI
 

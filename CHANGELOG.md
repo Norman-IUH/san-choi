@@ -2,6 +2,12 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7C.5] — Final Integration & Polish
+
+- Tập hợp 15 công cụ vào ba danh mục có tìm kiếm tiếng Việt, bộ lọc, mục yêu thích và đường dẫn truy cập nhanh.
+- Kiểm tra tín hiệu SQL của Live Poll. Khi nhận phiếu, chỉ giáo viên nhận tín hiệu làm mới. Khi đổi trạng thái, cả hai phía đồng bộ lại qua server.
+- Kiểm tra Chromium và WebKit. Giữ giá trị biểu mẫu khi trang vừa khởi tạo, và đóng kết quả vòng quay khi phím Escape thoát toàn màn hình.
+
 ## [V1.7C.4] — Classroom Rewards & Effects
 
 - Thêm lời khen, giấy màu, pháo giấy, ngôi sao, huy chương, bảng âm báo và điểm khen tích cực cho cá nhân hoặc đội trong phiên.

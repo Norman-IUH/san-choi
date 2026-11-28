@@ -16,9 +16,9 @@
 | V1.6B Lớp học & Tiến độ học sinh | Đạt trên nhánh review (`codex/v16b-classroom-progress`) | Lớp học, hồ sơ, mã cá nhân, bài giao lớp, dashboard và PDF/XLSX riêng. [Hướng dẫn](CLASSROOMS.md). |
 | V1.6C Live Classroom & Công cụ tạo bài | Đạt trên nhánh review (`codex/v16c-live-classroom`) | Phòng Realtime, bảng vinh danh tùy chọn, tạo bản nháp từ học liệu và iframe công khai. [Hướng dẫn](LIVE_CLASSROOM.md). |
 | **V1.6D Stabilization & AI Handoff** | **Đạt — đã nghiệm thu (`feat/v16d-stabilization-handoff`)** | Chuẩn hóa `HANDOFF.md`, `CHANGELOG.md`, đồng bộ tài liệu, security hardening & runbook bảo mật, hồi quy cục bộ đầy đủ và cập nhật roadmap V1.7–V2.0. |
-| V1.7A Classroom Randomizer Tools | Hub và năm công cụ đã qua hồi quy Chromium A.9 | Tiếp theo là V1.7B.1 Classroom Timer và tích hợp bảng điểm ở B.2. |
+| V1.7A Classroom Randomizer Tools | Hub và năm công cụ đã qua hồi quy Chromium | Chia nhóm chuyển tên và nhận diện đội đến bảng điểm trong phiên. |
 | V1.7B Classroom Management Tools | Sáu công cụ đã kiểm thử cục bộ | Timer, Scoreboard, Dice, Seating, Signals và Classroom Screen. |
-| V1.7C Interactive Classroom Experience | Live Poll, Whiteboard, Presentation và Rewards đã kiểm thử cục bộ | Tiếp theo là tích hợp Hub và hồi quy tổng. |
+| V1.7C Interactive Classroom Experience | Live Poll, Whiteboard, Presentation, Rewards và hub tích hợp cục bộ | Kiểm thử socket Supabase thật và thiết bị lớp học trước phát hành. |
 | V1.8 English Content Expansion | Planned (Chưa triển khai) | Mở rộng IPA, câu ví dụ, audio/ảnh cho A1 Movers & A2 Flyers, hoàn tất rà soát học liệu B2 & Phonics. |
 | V1.9 Release Candidate | Planned (Chưa triển khai) | Hợp nhất nhánh về `master`, kiểm thử tải 100 học sinh / 30 thiết bị Realtime, kiểm thử phần cứng iOS/Android & máy chiếu, chốt security gate. |
 | V2.0 Production Release | Not Started | Project Supabase production riêng biệt, xoay secret key, cấu hình `TEACHING_MODE=single`, backup/rollback drill và triển khai HTTPS chính thức. |
@@ -41,22 +41,26 @@
 **V1.7A.3–A.4 đã triển khai cục bộ:** Random Wheel và Random Student Picker dùng `pick`, ghi lượt khi kết thúc, hỗ trợ giảm chuyển động, toàn màn hình và hoàn tác.
 
 1. **Random Wheel:** Vòng quay chọn ngẫu nhiên học sinh từ lớp đã chọn hoặc danh sách tùy chỉnh; hỗ trợ loại trừ người đã trúng lượt trước và giảm chuyển động.
-2. **Duck Race & Horse Race:** Trò chơi đua ngẫu nhiên trực quan cho lớp học (chọn thí sinh từ danh sách lớp/tổ, cài thời lượng ngắn 5–30s, chế độ giảm chuyển động hiển thị kết quả an toàn).
+2. **Duck Race & Horse Race:** Đua 5–120 giây, thứ tự chốt trước animation. Đua ngựa có chế độ đại diện đội.
 3. **Random Student Picker:** Chọn nhanh một hoặc nhiều học sinh ngẫu nhiên (hỗ trợ lọc theo lớp, lịch sử đã gọi trong phiên).
 4. **Random Team Generator:** Chia lớp thành *N* nhóm hoặc nhóm *K* học sinh ngẫu nhiên, hỗ trợ xuất/chuyển sang Team Scoreboard.
 
 ### V1.7B — Classroom Management Tools
 
-1. **Classroom Timer:** Đồng hồ đếm ngược / bấm giờ toàn màn hình cho hoạt động nhóm (preset 1/3/5/10 phút, tạm dừng, cộng thêm giờ, âm báo tùy chọn).
-2. **Team Scoreboard:** Bảng điểm theo nhóm/tổ dùng trên máy chiếu lớp học (cộng/trừ điểm nhanh, đổi tên/màu đội, đặt lại điểm).
-3. **Virtual Dice:** Xúc xắc 1–6 mặt (1 hoặc nhiều viên) phục vụ trò chơi lớp học, hỗ trợ bàn phím và reduced motion.
-4. **Seating Planner:** Sơ đồ chỗ ngồi theo lưới lớp học gắn với hồ sơ `students` của lớp (kéo thả + bàn phím, lưu cấu hình theo lớp qua migration additive nếu cần).
-5. **Traffic Light:** Đèn tín hiệu kiểm soát tiếng ồn / trạng thái hoạt động lớp học (Đỏ–Vàng–Xanh, phóng to máy chiếu, phím tắt).
+1. **Classroom Timer:** Đếm ngược, bấm giờ và Pomodoro với preset, thời lượng tự chọn, điều chỉnh và âm báo.
+2. **Team Scoreboard:** Nhập đội hoặc nhận từ Chia nhóm, cộng/trừ điểm, mục tiêu, lịch sử và hoàn tác.
+3. **Virtual Dice:** D4–D20, chữ cái, từ vựng, ảnh và mặt tùy chỉnh. Có reduced motion và lịch sử.
+4. **Seating Planner:** Sơ đồ hàng, cột và nhóm bàn với roster, kéo thả, bàn phím, khóa và xuất CSV.
+5. **Classroom Signals:** Tín hiệu im lặng, thảo luận, làm bài, nghỉ, cùng đồng hồ và âm báo tùy chọn.
+6. **Classroom Screen:** Ghép tám loại tiện ích trên sân khấu trình chiếu. Chỉ lưu bố cục và nền khi giáo viên yêu cầu.
 
 ### V1.7C — Interactive Classroom Experience
 
 1. **Live Poll:** Bình chọn nhanh trực tiếp trên lớp (tái sử dụng cơ chế phòng/tín hiệu không chứa dữ liệu nhạy cảm tương tự Live Classroom, tổng hợp biểu đồ kết quả theo thời gian thực).
-2. **Classroom Screen:** Màn hình bảng lớp hợp nhất (ghép các widget như Timer, Scoreboard, Traffic Light, Picker, QR bài tập trên một khung trình chiếu toàn màn hình).
+2. **Interactive Whiteboard:** Vẽ và viết, hình khối, nhiều nền, hoàn tác, làm lại và PNG.
+3. **Interactive Presentation:** Chèn sáu công cụ vào giáo án và giữ trạng thái khi chuyển bước.
+4. **Classroom Rewards:** Hiệu ứng, âm báo và điểm khen tích cực trong phiên.
+5. **Tools Hub:** 15 công cụ thuộc ba nhóm, tìm kiếm tiếng Việt và mục yêu thích.
 
 ---
 

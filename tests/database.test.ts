@@ -249,8 +249,12 @@ test("migration provisions accounts, locks teacher rows and allows one authorita
     await db.query("delete from students where id=$1", [ids[0]]);
     expect((await db.query("select student_id from attempts where assignment_id=$1", [classAssignment])).rows).toHaveLength(0);
     await db.exec(`reset role; create schema realtime;
-      create function realtime.send(jsonb,text,text,boolean) returns void language plpgsql as $$begin return; end;$$;
-      grant usage on schema realtime to service_role;`);
+      create table realtime.sent(payload jsonb, event text, topic text, private boolean);
+      create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$
+        insert into realtime.sent values ($1,$2,$3,$4);
+      $$;
+      grant usage on schema realtime to service_role;
+      grant all on realtime.sent to service_role;`);
     const liveMigration = migrationFiles.find(file => file.endsWith("_live_classroom.sql"));
     if (!liveMigration) throw Error("Missing live classroom migration");
     await db.exec(await readFile("supabase/migrations/" + liveMigration, "utf8"));
@@ -275,6 +279,8 @@ test("migration provisions accounts, locks teacher rows and allows one authorita
     const pollMigration = migrationFiles.find(file => file.endsWith("_classroom_live_poll.sql"));
     if (!pollMigration) throw Error("Missing poll migration");
     await db.exec(await readFile("supabase/migrations/" + pollMigration, "utf8"));
+    await expect(db.query(`insert into classroom_polls(owner_id,classroom_id,code,question,options,kind)
+      values ($1,$2,'ABCDABCDABCE','Mẫu',array['Một','Hai'],'single')`, [other, room])).rejects.toThrow(/foreign key/);
     const poll = (await db.query<{ id: string }>(`insert into classroom_polls(owner_id,code,question,options,kind,phase)
       values ($1,'ABCDABCDABCD','Mẫu',array['Một','Hai','Ba'],'multiple','open') returning id`, [owner])).rows[0].id;
     await session(other);
@@ -287,13 +293,24 @@ test("migration provisions accounts, locks teacher rows and allows one authorita
     expect((await votePoll(hash, [0, 0])).rows).toEqual([{ status: "invalid" }]);
     expect((await votePoll(hash, [3])).rows).toEqual([{ status: "invalid" }]);
     expect((await votePoll(hash, [0, 2])).rows).toEqual([{ status: "ok" }]);
+    const topics = (await db.query<{ host_topic: string; guest_topic: string }>(
+      "select host_topic,guest_topic from classroom_polls where id=$1", [poll])).rows[0];
+    expect((await db.query("select topic,payload from realtime.sent where topic in ($1,$2)", [topics.host_topic, topics.guest_topic])).rows)
+      .toEqual([{ topic: topics.host_topic, payload: {} }]);
     expect((await votePoll(hash, [1])).rows).toEqual([{ status: "already" }]);
     const another = "f".repeat(64);
     expect((await joinPoll(another)).rows).toEqual([{ status: "ok" }]);
+    await db.query(`insert into classroom_poll_voters(poll_id,token_hash)
+      select $1,lpad(to_hex(n),64,'0') from generate_series(1,48) n`, [poll]);
+    expect((await joinPoll("e".repeat(64))).rows).toEqual([{ status: "full" }]);
     await db.query("update classroom_polls set phase='closed' where id=$1", [poll]);
+    expect((await db.query("select payload from realtime.sent where topic=$1", [topics.guest_topic])).rows)
+      .toEqual([{ payload: {} }]);
     expect((await votePoll(another, [1])).rows).toEqual([{ status: "closed" }]);
     expect((await db.query("select choices from classroom_poll_voters where poll_id=$1 and token_hash=$2", [poll, hash])).rows)
       .toEqual([{ choices: [0, 2] }]);
+    await db.query("update classroom_polls set expires_at=now()-interval '1 second' where id=$1", [poll]);
+    expect((await joinPoll(hash)).rows).toEqual([{ status: "closed" }]);
     await db.exec("reset role");
     const toolSteps = migrationFiles.find(file => file.endsWith("_lesson_classroom_tool_steps.sql"));
     if (!toolSteps) throw Error("Missing lesson tools migration");

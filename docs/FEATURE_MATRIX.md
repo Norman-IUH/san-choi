@@ -28,6 +28,7 @@
 | Bảng tương tác | V1.7C.2 | Đã kiểm thử cục bộ | `/teaching/tools/whiteboard`, vẽ, chữ, hình, nền, hoàn tác, làm lại và PNG. |
 | Trình chiếu giáo án tương tác | V1.7C.3 | Đã kiểm thử cục bộ | Lesson Builder lưu bước công cụ và trình chiếu giữ trạng thái khi chuyển bước. |
 | Khen thưởng lớp học | V1.7C.4 | Đã kiểm thử cục bộ | `/teaching/tools/rewards`, hiệu ứng, soundboard và điểm tích cực trong phiên. |
+| Danh mục công cụ lớp học | V1.7C.5 | Đã tích hợp cục bộ | 15 mục ở `/teaching/randomizer`, tìm không dấu và truy cập nhanh. Chỉ lưu ID mục yêu thích. |
 | Mở rộng học liệu, RC & Production | V1.8–V2.0 | Kế hoạch (Roadmap) | Mở rộng IPA/audio Movers & Flyers, kiểm thử tải/thiết bị thật, tách project production & phát hành |
 
 ---
@@ -89,13 +90,13 @@
 | Phòng trực tiếp & Vinh danh (V1.6C) | Quiz, Gameshow, True/False, Image Quiz qua Realtime Broadcast (tối đa 30 người, hết hạn 4 giờ), bảng vinh danh cá nhân/2 đội tùy chọn |
 | Tạo nhanh & Nhúng (V1.6C) | `/activities/generate` tạo bản nháp từ quy tắc nội bộ; `/embed/[id]` cung cấp iframe cho hoạt động `public` đã xuất bản |
 
-### V1.7–V2.0 · Lộ trình tiếp theo
+### V1.7–V2.0 · Trạng thái và lộ trình
 
 | Phiên bản | Công cụ / Hạng mục dự kiến | Ghi chú kiến trúc |
 |---|---|---|
-| V1.7A | Random Wheel, Duck Race, Horse Race, Random Student Picker, Random Team Generator | Tái sử dụng `classrooms`/`students`, Design System, fullscreen máy chiếu, accessibility & reduced motion |
-| V1.7B | Classroom Timer, Team Scoreboard, Virtual Dice, Seating Planner, Traffic Light | Hỗ trợ tương tác lớp học, lưu/cập nhật trạng thái phù hợp từng lớp |
-| V1.7C | Live Poll, Classroom Screen | Trải nghiệm tương tác trên lớp và màn hình trình chiếu tổng hợp |
+| V1.7A | 5 công cụ chọn ngẫu nhiên | Roster theo quyền, engine Web Crypto, trình chiếu và phiên trong bộ nhớ |
+| V1.7B | 6 công cụ quản lý lớp | Timer, Scoreboard, Dice, Seating, Signals và Screen. Screen lưu cấu hình khi giáo viên chủ động lưu. |
+| V1.7C | 4 công cụ tương tác và hub | Poll, Whiteboard, Presentation, Rewards. SQL và luồng REST của Poll đã qua kiểm thử local, socket thực cần nghiệm thu riêng. |
 | V1.8 | English Content Expansion | Mở rộng IPA/ví dụ/audio Movers & Flyers, hoàn thiện duyệt học liệu |
 | V1.9 | Release Candidate | Kiểm thử tải 100 học sinh / 30 Realtime, thiết bị thật iOS/Android, máy chiếu & hợp nhất nhánh |
 | V2.0 | Production Release | Project Supabase production riêng, xoay secret key, backup/rollback & triển khai chính thức |

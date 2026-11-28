@@ -96,9 +96,14 @@ test("fixture duplicates, weighted draw, reduced motion, reset and fullscreen", 
     await expect(stage).toHaveAttribute("data-pointer-id", (await dialog.getAttribute("data-winner-id"))!);
     await expect(stage).toHaveAttribute("data-spinning", "false");
     await expect(dialog.locator(".wheel-confetti")).toHaveCount(0);
+    const native = count === 0 && await page.evaluate(() => Boolean(document.fullscreenElement));
     if (count === 0) await page.keyboard.press("Escape");
     else await button(page, "Loại khỏi lượt sau").click();
     await expect(stage).toBeFocused();
+    if (native && !await page.evaluate(() => document.fullscreenElement !== null)) {
+      await button(page, "Toàn màn hình").click();
+      await expect(button(page, "Thoát toàn màn hình")).toBeFocused();
+    }
   }
   await button(page, "Thoát toàn màn hình").click();
   await expect(button(page, "Toàn màn hình")).toBeFocused();

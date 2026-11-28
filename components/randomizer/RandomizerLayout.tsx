@@ -23,7 +23,8 @@ export type StageControls = {
   rosterLoading: boolean;
 };
 
-export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", renderStage, renderSettings, renderHistory, locked, embedded }: {
+export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", renderStage, renderSettings, renderHistory, locked, embedded,
+  effectControls = "motion-and-sound" }: {
   classrooms: { id: string; name: string }[];
   title?: string;
   renderStage?: (controls: StageControls) => ReactNode;
@@ -31,6 +32,7 @@ export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", re
   renderHistory?: (controls: StageControls) => ReactNode;
   locked?: boolean;
   embedded?: boolean;
+  effectControls?: "motion-and-sound" | "sound" | "none";
 }) {
   const titleId = useId();
   const [session, setSession] = useState(() => createSession([]));
@@ -50,10 +52,13 @@ export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", re
   const selector = <ParticipantSelector classrooms={classrooms} session={session} setSession={setSession}
     locked={locked} onLoading={setRosterLoading}/>;
   const settings = <fieldset className="stack randomizer-fields" disabled={locked || rosterLoading}>
-    <label className="check"><input type="checkbox" checked={sound} onChange={event => setSound(event.target.checked)}/> Âm thanh công cụ</label>
-    <label className="check"><input type="checkbox" checked={reduce || prefersReduced} disabled={prefersReduced}
-      onChange={event => setReduce(event.target.checked)}/> Giảm chuyển động</label>
-    {prefersReduced && <small>Đang dùng cài đặt giảm chuyển động của thiết bị.</small>}
+    {effectControls !== "none" && <label className="check"><input type="checkbox" checked={sound}
+      onChange={event => setSound(event.target.checked)}/> Âm thanh công cụ</label>}
+    {effectControls === "motion-and-sound" && <>
+      <label className="check"><input type="checkbox" checked={reduce || prefersReduced} disabled={prefersReduced}
+        onChange={event => setReduce(event.target.checked)}/> Giảm chuyển động</label>
+      {prefersReduced && <small>Đang dùng cài đặt giảm chuyển động của thiết bị.</small>}
+    </>}
     {renderSettings?.(controls)}
     <div className="inline-actions">
       <button className="button" type="button" disabled={!session.history.length}

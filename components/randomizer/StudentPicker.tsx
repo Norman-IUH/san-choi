@@ -98,8 +98,9 @@ export function StudentPicker({ classrooms, embedded }: { classrooms: { id: stri
         </div>}
       </div>
       <div className="inline-actions">
-        <button type="button" className="button primary" disabled={busy || !valid || rosterLoading} onClick={draw}>Gọi ngẫu nhiên</button>
-        {busy && <button type="button" className="button" onClick={cancel}>Hủy lượt gọi</button>}
+        <button type="button" className="button primary" disabled={busy || !valid || rosterLoading}
+          onClick={event => { if (event.detail < 2) draw(); }}>Gọi ngẫu nhiên</button>
+        {busy && <button type="button" className="button" onClick={event => { if (event.detail < 2) cancel(); }}>Hủy lượt gọi</button>}
       </div>
       <p>{ready ? `${ready} người có thể được gọi` : "Thêm người, khôi phục hoặc đặt lại phiên."}</p>
       {ready > 0 && !valid && <p role="alert">Chọn số lượt từ 1 đến {max}.</p>}

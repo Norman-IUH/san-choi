@@ -106,5 +106,6 @@ export function SeatingPlanner({ classrooms }: { classrooms: { id: string; name:
       </>}
     </div>;
   }
-  return <RandomizerLayout classrooms={classrooms} title="Phiên xếp chỗ" renderStage={renderStage} renderSettings={() => null}/>;
+  return <RandomizerLayout classrooms={classrooms} title="Phiên xếp chỗ" renderStage={renderStage} renderSettings={() => null}
+    effectControls="none"/>;
 }

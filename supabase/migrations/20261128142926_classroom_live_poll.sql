@@ -1,7 +1,7 @@
 create table public.classroom_polls (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references public.profiles(id) on delete cascade,
-  classroom_id uuid references public.classrooms(id) on delete cascade,
+  classroom_id uuid,
   code text not null unique check (code ~ '^[A-F0-9]{12}$'),
   question text not null check (length(btrim(question)) between 1 and 160),
   options text[] not null check (cardinality(options) between 2 and 8 and array_position(options, null) is null),
@@ -11,7 +11,8 @@ create table public.classroom_polls (
   host_topic uuid not null default gen_random_uuid(),
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default now() + interval '4 hours',
-  check (kind <> 'yes_no' or options = array['Có','Không']::text[])
+  check (kind <> 'yes_no' or options = array['Có','Không']::text[]),
+  foreign key (owner_id,classroom_id) references public.classrooms(owner_id,id) on delete cascade
 );
 create index classroom_polls_owner_created on public.classroom_polls(owner_id, created_at desc);
 create index classroom_polls_classroom on public.classroom_polls(classroom_id) where classroom_id is not null;

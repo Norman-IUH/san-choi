@@ -38,7 +38,7 @@ export async function pollState(room: PollRow, host: boolean, token?: string | n
   const expired = Date.parse(room.expires_at) <= Date.now();
   let voted = false;
   if (!host) {
-    if (!token) return null;
+    if (!token || expired) return null;
     const { data: voter, error } = await db.from("classroom_poll_voters").select("id,choices").eq("poll_id", room.id)
       .eq("token_hash", studentCodeHash(token)).maybeSingle();
     if (error || !voter) return null;

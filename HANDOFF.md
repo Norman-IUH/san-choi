@@ -8,8 +8,9 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
-- **Mốc hiện tại:** **V1.7C.4 — Classroom Rewards & Effects** trên nhánh `feat/v17a-classroom-randomizer`. Khen thưởng tại `/teaching/tools/rewards` chỉ cộng điểm dương. Có âm báo, hiệu ứng tùy chọn và chế độ chỉ trình chiếu lời khen.
-- **Mốc kế tiếp:** **V1.7C.5 Final Integration & Polish** và hồi quy tổng.
+- **Mốc hiện tại:** **V1.7C.5 — Final Integration & Polish** trên nhánh `feat/v17a-classroom-randomizer`. Hub gồm 15 công cụ thuộc ba nhóm, có tìm kiếm và truy cập nhanh từ mục yêu thích. [Hướng dẫn](docs/CLASSROOM_TOOLS.md)
+- **Mốc kế tiếp đề xuất:** **V1.8 — English Content Expansion**, tập trung IPA, ví dụ và audio gốc cho Movers, Flyers và Phonics sau khi chủ dự án duyệt.
+- **Giới hạn phát hành:** Hai migration V1.7 chỉ chạy cục bộ. Socket Supabase Realtime thật, máy chiếu/loa và tải thực tế còn chờ nghiệm thu riêng. Cổng bảo mật hiện hữu vẫn áp dụng cho production.
 
 ---
 
@@ -51,7 +52,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
   - `lib/supabase.ts`: `database()` (theo cookie user + RLS), `privilegedDatabase()` (`SUPABASE_SECRET_KEY`, `service_role`, chỉ dùng phía server), `account(teacher)` kiểm tra Auth + `allowedTeacher(user.id)` + `profile.role`.
   - **Không** dùng `privilegedDatabase()` ở Client Component hay trả trực tiếp đáp án/transcript ẩn/ghi chú riêng về trình duyệt trước khi nộp.
 - **Kiểm thử:**
-  - Unit & DB integration: `vitest` + `@electric-sql/pglite` (`tests/*.test.ts`, đặc biệt `tests/database.test.ts` chạy toàn bộ 14 migration và kiểm tra RLS/RPC; `tests/actions-regression.test.ts` kiểm tra hồi quy folder UUID validation và student-code rate limiting trên Server Actions).
+  - Unit & DB integration: `vitest` + `@electric-sql/pglite` (`tests/database.test.ts` kiểm tra migration, RLS/RPC, tín hiệu Live Poll và trigger bước giáo án).
   - E2E Browser: `@playwright/test` (`tests/browser/*.spec.ts`, 501 tests trong 28 files).
 
 ---
@@ -72,7 +73,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 | `app/embed/[id]/` & `app/resource/[id]/` | Nhúng iframe công khai (`public` only) và xem học liệu `public`/`unlisted` |
 | `lib/randomizer/` | Shared Classroom Randomizer Engine (participant model, random algorithms, session state, team grouping) — V1.7A.1 |
 | `app/teaching/randomizer/`, `components/randomizer/` | Hub, route roster theo quyền giáo viên và giao diện phiên dùng chung — V1.7A.2 |
-| `supabase/migrations/` | 14 migration SQL additive theo thứ tự thời gian |
+| `supabase/migrations/` | 16 migration SQL theo thứ tự thời gian |
 | `scripts/vocabulary-coverage.mjs` | Kiểm tra độ phủ 440 mục từ + 194 mục lô B2 |
 
 ---
@@ -93,7 +94,7 @@ Tuyệt đối không lưu hoặc in giá trị thật của `.env.local` vào G
 
 ---
 
-## 6. Danh sách 14 Migrations hiện có
+## 6. Danh sách 16 migration hiện có
 
 1. `20261114113207_foundation.sql` — `profiles`, `workspaces`, `folders`, `activities`, `activity_versions`, `assignments`, `attempts`, RLS & `finish_attempt`
 2. `20261126104943_attempt_rate_limits.sql` — `private.attempt_rate_limits`, `consume_attempt_limit`
@@ -109,6 +110,8 @@ Tuyệt đối không lưu hoặc in giá trị thật của `.env.local` vào G
 12. `20261127165941_classroom_roster.sql` — `classrooms`, `students`, `classroom_members`, RPC import/clone/move
 13. `20261127165946_classroom_assignments.sql` — `assignment_students`, `open_classroom_attempt`, `assign_classroom`, `valid_classroom_attempt`, rate limit `student-code`
 14. `20261128011611_live_classroom.sql` — `live_rooms`, `live_players`, `live_answers`, Realtime signal triggers & RPC
+15. `20261128142926_classroom_live_poll.sql` — phòng, danh tính/phiếu, RLS, RPC và tín hiệu bình chọn
+16. `20261128143919_lesson_classroom_tool_steps.sql` — bổ sung bước công cụ vào kiểm tra giáo án
 
 ---
 
@@ -148,8 +151,9 @@ node -e "const {spawnSync}=require('child_process'); const r=spawnSync('npx.cmd'
 - **V1.7A.1** — Shared Randomizer Engine *(đã hoàn thành)*
 - **V1.7A.2** — Classroom Tools Hub, Participant Selector và sân khấu dùng chung *(đã hoàn thành)*
 - **V1.7A.3–A.4** — Random Wheel và Random Student Picker *(đã triển khai cục bộ)*.
-- **V1.7B** — Classroom Management Tools: `Classroom Timer`, `Team Scoreboard`, `Virtual Dice`, `Seating Planner`, `Traffic Light`
-- **V1.7C** — Interactive Classroom Experience: `Live Poll`, `Classroom Screen`
+- **V1.7A.5–A.9** — Đua vịt, Đua ngựa và Chia nhóm, dùng engine và trình chiếu chung.
+- **V1.7B** — Đồng hồ, Bảng điểm đội, Xúc xắc, Sơ đồ, Tín hiệu và Màn hình lớp học.
+- **V1.7C** — Bình chọn, Bảng tương tác, Trình chiếu giáo án, Khen thưởng và tích hợp hub.
 - **V1.8** — English Content Expansion (bổ sung IPA/ví dụ/audio cho Movers & Flyers, kiểm duyệt từ vựng và audio Phonics)
 - **V1.9** — Release Candidate (tổng hợp QA, thiết bị thật, tải 100 học sinh / 30 Realtime)
 - **V2.0** — Production Release
@@ -158,3 +162,12 @@ node -e "const {spawnSync}=require('child_process'); const r=spawnSync('npx.cmd'
 - Tái sử dụng hệ thống `classrooms`, `students`, `classroom_members` và Design System hiện tại (`app/globals.css`, `app/game-shell.css`).
 - Responsive đầy đủ (desktop, tablet, mobile), chế độ `fullscreen` thân thiện máy chiếu lớp học, hỗ trợ bàn phím/accessibility và `prefers-reduced-motion`.
 - Giữ tương thích ngược 100% với các mẫu hoạt động, bài giao và dữ liệu lớp học từ V1.1–V1.6D.
+
+### Checkpoint cục bộ V1.7
+
+| Nhóm | Commit theo thứ tự |
+|---|---|
+| V1.7A.4–A.9 | `8a11681`, `6ca6b04`, `22e3066`, `0b23606`, `232d484`, `87a3fb0` |
+| V1.7B.1–B.6 | `8083189`, `24db81b`, `14d4347`, `7518f97`, `f0a968d`, `3b836c2` |
+| V1.7C.1–C.4 | `ed7adc5`, `6de49a7`, `e093ad5`, `cb95c48` |
+| V1.7C.5 | Commit `feat: integrate v1.7 classroom tools catalog` trên `feat/v17a-classroom-randomizer` |

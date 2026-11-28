@@ -144,13 +144,13 @@ export function ClassroomRace({ classrooms, kind = "duck" }: {
       {ranked.length > 0 && state?.phase !== "canceled" && <details className="classroom-standings" open>
         <summary>Bảng xếp hạng</summary>
         <ol aria-label="Thứ hạng cuộc đua">{ranked.map(row => <li key={row.participant.id}>
-          {row.lane + 1}. {row.participant.name}
+          {row.participant.name} · Làn {row.lane + 1}
         </li>)}</ol>
       </details>}
       {finished && <div className={confetti && !reducedMotion ? "classroom-podium picker-celebrate" : "classroom-podium"}>
         <h3>Bục vinh danh</h3>
         <ol>{ranked.slice(0, 3).map(row => <li key={row.participant.id} data-racer-id={row.participant.id}>
-          {row.lane + 1}. {row.participant.name}
+          {row.participant.name} · Làn {row.lane + 1}
         </li>)}</ol>
         <button type="button" className="button" disabled={!roster.some(row => row.id === winner.participant.id)}
           onClick={() => setSession(old => exclude(old, winner.participant.id))}>Loại người thắng khỏi lượt sau</button>

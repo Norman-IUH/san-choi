@@ -14,10 +14,22 @@
 .randomizer-art-blocks{display:flex;align-items:center;gap:.3rem}
 .randomizer-art-blocks svg{padding:.35rem;border-radius:.5rem;background:#fffd;width:clamp(1.5rem,3vw,3rem);height:auto}
 .randomizer-card-copy{display:grid;gap:.35rem;padding:.8rem}
-.randomizer-card h2{display:flex;gap:.4rem;align-items:flex-start;font-size:1rem;line-height:1.25}
-.randomizer-card h2 svg{flex:none}
+.randomizer-card h3{display:flex;gap:.4rem;align-items:flex-start;font-size:1rem;line-height:1.25}
+.randomizer-card h3 svg{flex:none}
 .randomizer-card p{color:var(--muted);font-size:.875rem}
 .randomizer-card small{justify-self:start;background:#f0ecf9;color:#453777;border-radius:.35rem;padding:.15rem .4rem}
+.classroom-catalog{gap:1.5rem}
+.catalog-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.7rem}
+.catalog-quick{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;color:#533c91}
+.catalog-card-heading{display:flex;align-items:start;justify-content:space-between;gap:.25rem;min-width:0}
+.catalog-card-heading h3{overflow-wrap:anywhere}
+.catalog-card-heading .catalog-star{flex:none;width:44px;height:44px;padding:0;border-radius:50%;color:#614c97}
+.catalog-star[aria-pressed=true]{background:#ffedb3;color:#724c00}
+.catalog-star[aria-pressed=true] svg{fill:currentColor}
+.catalog-secondary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.85rem;list-style:none;padding:0}
+.catalog-secondary .randomizer-card-copy{height:100%;align-content:start;gap:.55rem}
+.catalog-secondary .randomizer-card{border-top:4px solid #c4b6ec}
+.catalog-category:nth-of-type(3) .catalog-secondary .randomizer-card{border-top-color:#9bceba}
 .randomizer-session-header{border-top:1px solid var(--line);padding-top:1rem}
 .randomizer-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;gap:1rem}
 .randomizer-participants,.randomizer-workspace-main{min-width:0}
@@ -39,3 +51,4 @@
 html:has(.randomizer-hub [data-reduced-motion=true]){scroll-behavior:auto}
 @media(max-width:900px){.randomizer-tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.randomizer-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.randomizer-workspace{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:450px){.catalog-filters{grid-template-columns:minmax(0,1fr)}.randomizer-card h3 svg{display:none}}

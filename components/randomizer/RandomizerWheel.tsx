@@ -61,8 +61,20 @@ function WinnerDialog({ winner, confetti, close, choose, returnFocus }: {
   useEffect(() => {
     dialog.current?.showModal();
     closeButton.current?.focus();
+    const closeOnExit = () => {
+      if (!document.fullscreenElement) dialog.current?.close();
+    };
+    const wasFullscreen = Boolean(document.fullscreenElement);
+    if (wasFullscreen) document.addEventListener("fullscreenchange", closeOnExit);
+    return () => document.removeEventListener("fullscreenchange", closeOnExit);
   }, []);
   return <dialog ref={dialog} className="wheel-winner" aria-labelledby="wheel-winner-title" data-winner-id={winner.id}
+    onKeyDown={event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      dialog.current?.close();
+    }}
     onCancel={event => {
       event.preventDefault();
       event.stopPropagation();
