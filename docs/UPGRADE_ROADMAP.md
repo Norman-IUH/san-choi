@@ -16,7 +16,7 @@
 | V1.6B Lớp học & Tiến độ học sinh | Đạt trên nhánh review (`codex/v16b-classroom-progress`) | Lớp học, hồ sơ, mã cá nhân, bài giao lớp, dashboard và PDF/XLSX riêng. [Hướng dẫn](CLASSROOMS.md). |
 | V1.6C Live Classroom & Công cụ tạo bài | Đạt trên nhánh review (`codex/v16c-live-classroom`) | Phòng Realtime, bảng vinh danh tùy chọn, tạo bản nháp từ học liệu và iframe công khai. [Hướng dẫn](LIVE_CLASSROOM.md). |
 | **V1.6D Stabilization & AI Handoff** | **Đạt — đã nghiệm thu (`feat/v16d-stabilization-handoff`)** | Chuẩn hóa `HANDOFF.md`, `CHANGELOG.md`, đồng bộ tài liệu, security hardening & runbook bảo mật, hồi quy cục bộ đầy đủ và cập nhật roadmap V1.7–V2.0. |
-| V1.7A Classroom Randomizer Tools | Engine, hub và Random Wheel V1.7A.3 đã có | Bốn công cụ hiện bản xem trước. Đề xuất V1.7A.4 Random Student Picker. |
+| V1.7A Classroom Randomizer Tools | Engine, hub, Random Wheel và Random Student Picker đã có | Tiếp theo là Shared Race Engine V1.7A.5. |
 | V1.7B Classroom Management Tools | Planned (Chưa triển khai) | Classroom Timer, Team Scoreboard, Virtual Dice, Seating Planner, Traffic Light. |
 | V1.7C Interactive Classroom Experience | Planned (Chưa triển khai) | Live Poll, Classroom Screen. |
 | V1.8 English Content Expansion | Planned (Chưa triển khai) | Mở rộng IPA, câu ví dụ, audio/ảnh cho A1 Movers & A2 Flyers, hoàn tất rà soát học liệu B2 & Phonics. |
@@ -38,7 +38,7 @@
 
 **V1.7A.1 và V1.7A.2 đã hoàn thành:** Shared Randomizer Engine trong `lib/randomizer/`, hub giáo viên, chọn người, roster và sân khấu dùng chung. [Hướng dẫn](CLASSROOM_RANDOMIZER.md).
 
-**V1.7A.3 đã triển khai cục bộ:** Random Wheel lấy kết quả qua `pick`, ghi lượt khi kết thúc, hỗ trợ giảm chuyển động, toàn màn hình và hoàn tác. **V1.7A.4 đề xuất:** Random Student Picker.
+**V1.7A.3–A.4 đã triển khai cục bộ:** Random Wheel và Random Student Picker dùng `pick`, ghi lượt khi kết thúc, hỗ trợ giảm chuyển động, toàn màn hình và hoàn tác.
 
 1. **Random Wheel:** Vòng quay chọn ngẫu nhiên học sinh từ lớp đã chọn hoặc danh sách tùy chỉnh; hỗ trợ loại trừ người đã trúng lượt trước và giảm chuyển động.
 2. **Duck Race & Horse Race:** Trò chơi đua ngẫu nhiên trực quan cho lớp học (chọn thí sinh từ danh sách lớp/tổ, cài thời lượng ngắn 5–30s, chế độ giảm chuyển động hiển thị kết quả an toàn).

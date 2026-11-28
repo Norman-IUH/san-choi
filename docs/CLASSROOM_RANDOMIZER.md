@@ -1,8 +1,8 @@
-# Classroom Randomizer — V1.7A.1 đến V1.7A.3
+# Classroom Randomizer — V1.7A.1 đến V1.7A.4
 
 Tài liệu mô tả Shared Classroom Randomizer Engine dùng chung cho các công cụ lớp học V1.7 (Random Wheel, Random Student Picker, Duck Race, Horse Race, Random Team Generator và các công cụ random bổ sung).
 
-> **Trạng thái:** V1.7A.1 cung cấp engine. V1.7A.2 cung cấp hub và phiên chuẩn bị tại `/teaching/randomizer`. V1.7A.3 mở Vòng quay may mắn tại `/teaching/randomizer/wheel`. Bốn công cụ còn lại hiện trạng thái **Đang phát triển**.
+> **Trạng thái:** Hub `/teaching/randomizer` mở Vòng quay may mắn tại `/teaching/randomizer/wheel` và Gọi học sinh ngẫu nhiên tại `/teaching/randomizer/picker`. Ba công cụ còn lại hiện trạng thái **Đang phát triển**.
 
 ## Sử dụng hub
 
@@ -148,7 +148,7 @@ const sizedTeams = splitBySize(defaultRandomSource, participants, 5);
 
 1. **Tools Hub / UI** — hub và giao diện phiên dùng chung đã có. Các công cụ cụ thể dùng `defaultRandomSource` khi thực hiện lượt chọn.
 2. **Random Wheel** — đã tích hợp. Khi nhấn quay, `planWheelSpin` chụp danh sách khả dụng và gọi `pick` một lần. Góc dừng đưa tâm cung của ID đã chọn tới kim sau tối thiểu năm vòng. Chỉ khi kết thúc mới ghi phiên. Hủy hoặc rời trang bỏ lượt đang chờ.
-3. **Random Student Picker** — `pick({ count, replacement: false })` + `exclude`/`undo`/`reset`.
+3. **Random Student Picker** — đã tích hợp. Chọn máy quay tên, thẻ may mắn hoặc gọi ngay. Trong **Cài đặt phiên**, đặt số lượt gọi và chọn có hoàn lại nếu muốn cho phép lặp. **Lịch sử phiên** hiển thị số lần gọi theo ID và nút khôi phục. Đổi kiểu gọi giữ nguyên phiên.
 4. **Duck Race / Horse Race** — `randomPermutation` để xếp hạng; `splitByTeams` cho chế độ đội.
 5. **Random Team Generator** — `splitByTeams` / `splitBySize`.
 6. **Kết nối lớp học** — `fromClassroomRoster` từ dữ liệu `classrooms`/`students`/`classroom_members` hiện có.

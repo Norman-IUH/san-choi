@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ trace: "off" });
+test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Dùng fixture loopback.");
+
+test("picker preserves a session across modes, confirms reset, and distinguishes duplicate names", async ({ page, context, baseURL }, info) => {
+  await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+  await page.goto("/teaching/randomizer");
+  await page.getByRole("link", { name: "Mở công cụ gọi tên" }).click();
+  const go = page.getByRole("button", { name: "Gọi ngẫu nhiên" });
+  await expect(go).toBeDisabled();
+  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" }).fill("Minh\nMinh\nÁnh");
+  await page.getByRole("button", { name: "Thêm tên", exact: true }).click();
+  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  await go.click();
+  await page.getByRole("button", { name: "Hủy lượt gọi" }).click();
+  await expect(page.locator("[data-picked-id]")).toHaveCount(0);
+  await page.getByText("Cài đặt phiên", { exact: true }).click();
+  await page.getByLabel("Số lượt gọi").fill("2");
+  await page.getByLabel("Hiệu ứng giấy màu").check();
+  await page.getByLabel("Kiểu gọi").selectOption("card");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await go.press("Enter");
+  await expect(page.locator("[data-picked-id]")).toHaveCount(2);
+  expect(await page.locator("[data-picked-id]").evaluateAll(nodes => new Set(nodes.map(node => node.getAttribute("data-picked-id"))).size)).toBe(2);
+  await page.getByLabel("Kiểu gọi").selectOption("instant");
+  await expect(page.locator("[data-picked-id]")).toHaveCount(2);
+  await expect(go).toBeDisabled();
+  await page.getByText("Lịch sử phiên", { exact: true }).click();
+  await expect(page.getByText("2 đã gọi · 1 chưa gọi")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("student-picker.png"), scale: "css", caret: "initial" });
+  await page.getByRole("button", { name: "Hoàn tác", exact: true }).click();
+  await expect(go).toBeEnabled();
+  await go.click();
+  await expect(page.locator("[data-picked-id]")).toHaveCount(2);
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Đặt lại phiên" }).click();
+  await expect(page.locator("[data-picked-id]")).toHaveCount(0);
+});

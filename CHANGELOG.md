@@ -2,6 +2,11 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7A.4] — Random Student Picker
+
+- Thêm máy quay tên, thẻ may mắn và gọi ngay. Hỗ trợ gọi nhiều người, lịch sử, đếm lượt theo ID và đổi kiểu gọi trong cùng phiên.
+- Tích hợp danh sách lớp, giảm chuyển động, toàn màn hình, giấy màu và âm báo tùy chọn.
+
 ## [V1.7A.3] — Random Wheel
 
 - Mở Vòng quay may mắn từ hub giáo viên. Hỗ trợ tối đa 200 người, đồng xác suất hoặc trọng số hiển thị theo cung, có hoặc không hoàn lại.

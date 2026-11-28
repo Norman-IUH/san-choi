@@ -8,8 +8,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
-- **Mốc hiện tại:** **V1.7A.3 — Random Wheel** trên nhánh `feat/v17a-classroom-randomizer`. Hub dẫn tới `/teaching/randomizer/wheel`, dùng danh sách, phiên và sân khấu hiện có. Engine chọn người thắng khi bắt đầu và phiên ghi nhận lượt khi hiệu ứng dừng.
-- **Mốc đề xuất kế tiếp:** **V1.7A.4 — Random Student Picker**. Student Picker, Duck Race, Horse Race và Team Generator vẫn đang phát triển.
+- **Mốc hiện tại:** **V1.7A.4 — Random Student Picker** trên nhánh `feat/v17a-classroom-randomizer`. Hub mở Wheel và Picker. Picker dùng `pick` với danh sách khả dụng và giữ lịch sử khi đổi kiểu gọi.
+- **Mốc kế tiếp:** **V1.7A.5 — Shared Race Engine**, rồi lần lượt Duck Race, Horse Race, Team Generator, Randomizer Polish, V1.7B.1–B.6 và V1.7C.1–C.5. Thực hiện trên local, với local commit ở mỗi checkpoint đã kiểm thử.
 
 ---
 
@@ -147,7 +147,7 @@ node -e "const {spawnSync}=require('child_process'); const r=spawnSync('npx.cmd'
 - **V1.6D** — Stabilization & AI Handoff *(đã nghiệm thu)*
 - **V1.7A.1** — Shared Randomizer Engine *(đã hoàn thành)*
 - **V1.7A.2** — Classroom Tools Hub, Participant Selector và sân khấu dùng chung *(đã hoàn thành)*
-- **V1.7A.3** — Random Wheel *(đã triển khai cục bộ)*. Bốn công cụ còn lại tiếp tục theo roadmap.
+- **V1.7A.3–A.4** — Random Wheel và Random Student Picker *(đã triển khai cục bộ)*.
 - **V1.7B** — Classroom Management Tools: `Classroom Timer`, `Team Scoreboard`, `Virtual Dice`, `Seating Planner`, `Traffic Light`
 - **V1.7C** — Interactive Classroom Experience: `Live Poll`, `Classroom Screen`
 - **V1.8** — English Content Expansion (bổ sung IPA/ví dụ/audio cho Movers & Flyers, kiểm duyệt từ vựng và audio Phonics)
