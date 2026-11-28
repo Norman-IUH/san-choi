@@ -23,3 +23,9 @@ Chọn **Im lặng**, **Thảo luận nhóm**, **Làm bài** hoặc **Nghỉ gi�
 ## Màn hình lớp học
 
 Chọn bố cục mẫu hoặc thêm tối đa 12 tiện ích. Dùng **Lên**, **Xuống**, **Mở rộng**, **Thu hẹp** và **Xóa tiện ích** để sắp xếp. Chế độ trình chiếu 16:9 ẩn nút sửa bố cục. **Lưu bố cục** lưu nền, loại và độ rộng tiện ích trên thiết bị. Nội dung văn bản, ảnh, điểm, roster, lịch sử và thời gian chỉ thuộc phiên đang mở.
+
+## Bình chọn trực tiếp
+
+Giáo viên tạo câu hỏi, mở bình chọn và chia sẻ mã, link hoặc QR. Chế độ theo lớp yêu cầu mã cá nhân hợp lệ. Một học sinh của lớp có một phiếu kể cả khi đổi thiết bị. Ẩn danh chống lặp trong cùng phiên trình duyệt và giới hạn tần suất, nên một người dùng nhiều trình duyệt có thể nhận nhiều phiên. Phòng nhận tối đa 50 người và có hạn 4 giờ. Chọn **Đóng bình chọn**, sau đó **Công bố kết quả** để học sinh thấy tổng hợp. Tỷ lệ tính trên số phiếu, có thể cộng trên 100% khi chọn nhiều.
+
+Migration Live Poll được kiểm tra cục bộ bằng PGlite. Kênh Realtime gửi tín hiệu làm mới trống qua chủ đề ngẫu nhiên, còn quyền đọc và ghi được kiểm tra phía server. Khi kết nối trực tiếp gián đoạn, ứng dụng đồng bộ định kỳ. [Supabase Realtime](https://supabase.com/docs/guides/realtime/broadcast)

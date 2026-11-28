@@ -1,56 +1,21 @@
 "use client";
 
-import {createClient} from "@supabase/supabase-js";
-import {useEffect,useState,useTransition} from "react";
+import {useCallback,useState,useTransition} from "react";
 import {answerLive,controlLive,joinLive,readyLive,refreshGuest,refreshHost} from "@/app/live/actions";
 import type {LiveCommand,LiveState} from "@/lib/live";
 import {LiveRanking} from "./LiveRanking";
+import {useRoomRefresh} from "./useRoomRefresh";
 
 export function LiveStage({host,code,initial}:{host?:string;code?:string;initial:LiveState|null}) {
   const [state,setState]=useState(initial);
   const [error,setError]=useState("");
-  const [connection,setConnection]=useState("Đang kết nối");
   const [pending,run]=useTransition();
-  const topic=state?.topic;
-  useEffect(()=>{
-    if (!topic || (!host && !code)) return;
-    let disposed=false;
-    let running=false;
-    let timer:ReturnType<typeof setTimeout>|undefined;
-    const refresh=()=>{
-      if (disposed || running || timer) return;
-      timer=setTimeout(async ()=>{
-        timer=undefined;
-        if (disposed) return;
-        running=true;
-        try {
-          const incoming=host ? await refreshHost(host) : await refreshGuest(code!);
-          if (!disposed) setState(incoming);
-        } catch { if (!disposed) setConnection("Đang thử kết nối lại"); }
-        finally { running=false; }
-      },250);
-    };
-    const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    const db=url && key ? createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}) : null;
-    const channel=db?.channel(topic).on("broadcast",{event:"refresh"},()=>{
-      if (!disposed) setConnection("Đã nhận cập nhật trực tiếp");
-      refresh();
-    }).subscribe(status=>{
-      if (disposed) return;
-      setConnection(status==="SUBSCRIBED" ? "Đã kết nối trực tiếp" : "Đang đồng bộ định kỳ");
-      if (status==="SUBSCRIBED") refresh();
-    });
-    const interval=setInterval(refresh,code ? 12000 : 6500);
-    window.addEventListener("online",refresh);
-    return ()=>{
-      disposed=true;
-      clearTimeout(timer);
-      clearInterval(interval);
-      window.removeEventListener("online",refresh);
-      if (channel) void db?.removeChannel(channel);
-    };
-  },[topic,host,code]);
+  const refresh=useCallback(async (isCurrent:()=>boolean)=>{
+    if (!host && !code) return;
+    const incoming=host ? await refreshHost(host) : await refreshGuest(code!);
+    if (isCurrent()) setState(incoming);
+  },[host,code]);
+  const connection=useRoomRefresh(state?.topic,refresh,code ? 12000 : 6500);
   function execute(action:()=>Promise<{error?:string;state?:LiveState|null}>) {
     setError("");
     run(async()=>{

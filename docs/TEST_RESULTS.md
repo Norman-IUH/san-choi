@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7C.1 Live Poll · 28/11/2026
+
+Migration chạy cục bộ trong suite PGlite. Kiểm tra quyền RPC và bảng, chặn phiếu trùng, chỉ số sai, phiếu lúc đóng. Playwright chạy hai phiên khách, ẩn trước công bố, kiểm tra QR và hiển thị tổng qua đồng bộ dự phòng trên ba viewport. Bài desktop bổ sung xác nhận mã lớp sai bị từ chối và đổi trình duyệt vẫn giữ một phiếu. Fixture chạy RPC thật trên PGlite, mô phỏng HTTP REST và không có socket Realtime Supabase. [Ảnh cục bộ](../output/playwright/classroom-poll).
+
 ## V1.7B.6 Classroom Screen · 28/11/2026
 
 Unit test chặn bố cục sai và chỉ lưu cấu hình đạt. Chromium **3/3** kiểm tra thêm xúc xắc thật, đổi thứ tự, độ rộng, nội dung văn bản, kiểm tra localStorage, fullscreen native/fallback và giữ trạng thái khi chuyển sân khấu. [Ảnh cục bộ](../output/playwright/classroom-screen).

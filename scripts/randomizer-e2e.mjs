@@ -1,11 +1,14 @@
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import { createPollFixture, pollFixtureSecret } from "./poll-fixture.mjs";
 
 const teacher = "11111111-1111-4111-8111-111111111111";
 const own = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const foreign = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const first = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const second = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const specs = process.argv.slice(2);
+const pollFixture = !specs.length || specs.some(spec => spec.includes("classroom-poll")) ? await createPollFixture(teacher, own, first) : null;
 const user = { id: teacher, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" };
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
 const expires_at = Math.floor(Date.now() / 1000) + 3600;
@@ -20,6 +23,10 @@ const fixture = createServer((request, response) => {
     response.writeHead(status, { "Content-Type": "application/json" });
     response.end(JSON.stringify(value));
   };
+  if (pollFixture && (url.pathname.startsWith("/rest/v1/classroom_poll") || url.pathname.startsWith("/rest/v1/rpc/"))) {
+    void pollFixture.handle(request, url, json);
+    return;
+  }
   if (request.headers.authorization !== "Bearer " + access_token) return json({ message: "Fixture requires a synthetic session" }, 401);
   if (url.pathname === "/auth/v1/user") return json(user);
   if (url.pathname === "/rest/v1/profiles") return json({ role: "teacher", display_name: "Giáo viên mẫu" });
@@ -48,7 +55,7 @@ await new Promise((resolve, reject) => fixture.once("error", reject).listen(0, "
 const base = "http://localhost:3052";
 const env = {
   ...process.env, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:" + fixture.address().port,
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local-fixture", SUPABASE_SECRET_KEY: "",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local-fixture", SUPABASE_SECRET_KEY: pollFixture ? pollFixtureSecret : "",
   TEACHING_MODE: "development", TEACHER_ACCOUNT_ID: "", VERCEL_ENV: "",
   VOICE_RECORDING_ENABLED: "0", VOICE_RECORDING_RELEASE_APPROVED: "0", APP_URL: base,
   PLAYWRIGHT_BASE_URL: base, RANDOMIZER_FIXTURE_COOKIE: cookie,
@@ -64,11 +71,10 @@ try {
     await new Promise(resolve => setTimeout(resolve, 300));
   }
   if (!ready) throw Error("Local Next.js did not start");
-  const specs = process.argv.slice(2);
   const test = run(["node_modules/@playwright/test/cli.js", "test",
     ...(specs.length ? specs : ["randomizer.spec.ts", "randomizer-wheel.spec.ts", "randomizer-picker.spec.ts", "randomizer-race.spec.ts",
       "randomizer-teams.spec.ts", "classroom-timer.spec.ts", "classroom-scoreboard.spec.ts",
-      "classroom-dice.spec.ts", "classroom-seating.spec.ts", "classroom-signals.spec.ts", "classroom-screen.spec.ts"]),
+      "classroom-dice.spec.ts", "classroom-seating.spec.ts", "classroom-signals.spec.ts", "classroom-screen.spec.ts", "classroom-poll.spec.ts"]),
     "--workers=1", "--reporter=line", "--output=output/playwright/" +
     (specs.find(spec => /^classroom-[\w-]+\.spec\.ts$/.test(spec))?.replace(".spec.ts", "") ?? "v17")]);
   process.exitCode = await new Promise(resolve => test.on("exit", resolve));
@@ -76,4 +82,5 @@ try {
 } finally {
   app?.kill();
   fixture.close();
+  await pollFixture?.close();
 }

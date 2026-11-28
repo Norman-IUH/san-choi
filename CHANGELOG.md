@@ -2,6 +2,11 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7C.1] — Live Poll
+
+- Thêm bình chọn chọn một, chọn nhiều hoặc có/không. Học sinh dùng mã, link hoặc QR, có thể tham gia ẩn danh theo phiên hoặc dùng mã cá nhân của lớp.
+- Thêm RLS, phiếu duy nhất, bảng kết quả theo tỷ lệ và công bố theo điều khiển giáo viên. Dùng tín hiệu Realtime và đồng bộ dự phòng của Live Classroom.
+
 ## [V1.7B.6] — Classroom Screen
 
 - Ghép tám tiện ích trên màn hình lớp học, tùy chỉnh bố cục theo mẫu, đổi nền, di chuyển, thay kích thước và trình chiếu. Chỉ lưu kiểu, vị trí, kích thước và nền.

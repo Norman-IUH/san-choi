@@ -271,6 +271,29 @@ test("migration provisions accounts, locks teacher rows and allows one authorita
       values ($1,'ABCDEF123457','Capacity QA','quiz','[{}]','student') returning id`,[owner])).rows[0].id;
     for(let i=0;i<30;i++) await db.query("select join_live_room($1,$2,null)",[capacity,i.toString(16).padStart(64,"0")]);
     expect((await db.query("select join_live_room($1,$2,null) as status",[capacity,hash])).rows).toEqual([{status:"full"}]);
+    await db.exec("reset role");
+    const pollMigration = migrationFiles.find(file => file.endsWith("_classroom_live_poll.sql"));
+    if (!pollMigration) throw Error("Missing poll migration");
+    await db.exec(await readFile("supabase/migrations/" + pollMigration, "utf8"));
+    const poll = (await db.query<{ id: string }>(`insert into classroom_polls(owner_id,code,question,options,kind,phase)
+      values ($1,'ABCDABCDABCD','Mẫu',array['Một','Hai','Ba'],'multiple','open') returning id`, [owner])).rows[0].id;
+    await session(other);
+    await expect(db.query("select * from classroom_polls")).rejects.toThrow(/permission denied/);
+    await expect(db.query("select join_classroom_poll($1,$2,null)", [poll, hash])).rejects.toThrow(/permission denied/);
+    await db.exec("reset role; set role service_role");
+    const joinPoll = (token: string) => db.query("select join_classroom_poll($1,$2,null) as status", [poll, token]);
+    const votePoll = (token: string, choices: number[]) => db.query("select vote_classroom_poll($1,$2,$3::smallint[]) as status", [poll, token, choices]);
+    expect((await joinPoll(hash)).rows).toEqual([{ status: "ok" }]);
+    expect((await votePoll(hash, [0, 0])).rows).toEqual([{ status: "invalid" }]);
+    expect((await votePoll(hash, [3])).rows).toEqual([{ status: "invalid" }]);
+    expect((await votePoll(hash, [0, 2])).rows).toEqual([{ status: "ok" }]);
+    expect((await votePoll(hash, [1])).rows).toEqual([{ status: "already" }]);
+    const another = "f".repeat(64);
+    expect((await joinPoll(another)).rows).toEqual([{ status: "ok" }]);
+    await db.query("update classroom_polls set phase='closed' where id=$1", [poll]);
+    expect((await votePoll(another, [1])).rows).toEqual([{ status: "closed" }]);
+    expect((await db.query("select choices from classroom_poll_voters where poll_id=$1 and token_hash=$2", [poll, hash])).rows)
+      .toEqual([{ choices: [0, 2] }]);
   } finally {
     await db.close();
   }

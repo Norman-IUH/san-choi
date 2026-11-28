@@ -1,0 +1,51 @@
+"use client";
+
+import { createClient } from "@supabase/supabase-js";
+import { useEffect, useState } from "react";
+
+let roomClient: ReturnType<typeof createClient> | undefined;
+
+export function useRoomRefresh(topic: string | undefined, load: (isCurrent: () => boolean) => Promise<void>, intervalMs: number) {
+  const [connection, setConnection] = useState("Đang kết nối");
+  useEffect(() => {
+    if (!topic) return;
+    let disposed = false;
+    let running = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      if (disposed || running || timer) return;
+      timer = setTimeout(async () => {
+        timer = undefined;
+        if (disposed) return;
+        running = true;
+        try { await load(() => !disposed); }
+        catch { if (!disposed) setConnection("Đang thử kết nối lại"); }
+        finally { running = false; }
+      }, 250);
+    };
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (url && key && !roomClient) roomClient = createClient(url, key, { auth: {
+      storageKey: "sanch-room-realtime", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false,
+    } });
+    const db = roomClient;
+    const channel = db?.channel(topic).on("broadcast", { event: "refresh" }, () => {
+      if (!disposed) setConnection("Đã nhận cập nhật trực tiếp");
+      refresh();
+    }).subscribe(status => {
+      if (disposed) return;
+      setConnection(status === "SUBSCRIBED" ? "Đã kết nối trực tiếp" : "Đang đồng bộ định kỳ");
+      if (status === "SUBSCRIBED") refresh();
+    });
+    const interval = setInterval(refresh, intervalMs);
+    window.addEventListener("online", refresh);
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      clearInterval(interval);
+      window.removeEventListener("online", refresh);
+      if (channel) void db?.removeChannel(channel);
+    };
+  }, [topic, load, intervalMs]);
+  return connection;
+}
