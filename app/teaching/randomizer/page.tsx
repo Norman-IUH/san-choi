@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { CircleDot, Flag, Layers, UserRound } from "lucide-react";
 import { account } from "@/lib/supabase";
 import { classroomPages } from "@/lib/classroom-server";
@@ -25,7 +26,7 @@ export default async function RandomizerHub() {
       <p>Chuẩn bị danh sách cho hoạt động chọn người và chia đội.</p>
       <a className="button primary" href="#randomizer-session">Chuẩn bị phiên</a>
     </header>
-    <ul className="randomizer-tools" aria-label="Các công cụ đang phát triển">
+    <ul className="randomizer-tools" aria-label="Công cụ chọn ngẫu nhiên">
       {tools.map(({ name, description, icon: Icon, art }) => <li key={name} className="randomizer-card">
         <div className={`randomizer-art randomizer-art-${art}`} aria-hidden="true">
           {art === "wheel" ? <Image src="/illustrations/gameplay/wheel.webp" fill loading="eager" sizes="(max-width: 650px) 50vw, 250px" alt=""/> :
@@ -33,7 +34,7 @@ export default async function RandomizerHub() {
               <span className="randomizer-art-blocks"><Icon size={32}/><Icon size={44}/><Icon size={32}/></span>}
         </div>
         <div className="randomizer-card-copy"><h2><Icon aria-hidden="true" size={18}/>{name}</h2>
-          <p>{description}</p><small>Đang phát triển</small>
+          <p>{description}</p>{art === "wheel" ? <Link className="button primary" href="/teaching/randomizer/wheel">Mở vòng quay</Link> : <small>Đang phát triển</small>}
         </div>
       </li>)}
     </ul>

@@ -1,8 +1,8 @@
-# Classroom Randomizer — V1.7A.1 và V1.7A.2
+# Classroom Randomizer — V1.7A.1 đến V1.7A.3
 
 Tài liệu mô tả Shared Classroom Randomizer Engine dùng chung cho các công cụ lớp học V1.7 (Random Wheel, Random Student Picker, Duck Race, Horse Race, Random Team Generator và các công cụ random bổ sung).
 
-> **Trạng thái:** V1.7A.1 cung cấp engine. V1.7A.2 cung cấp hub và giao diện chuẩn bị phiên tại `/teaching/randomizer`. Năm công cụ riêng vẫn hiện trạng thái **Đang phát triển**.
+> **Trạng thái:** V1.7A.1 cung cấp engine. V1.7A.2 cung cấp hub và phiên chuẩn bị tại `/teaching/randomizer`. V1.7A.3 mở Vòng quay may mắn tại `/teaching/randomizer/wheel`. Bốn công cụ còn lại hiện trạng thái **Đang phát triển**.
 
 ## Sử dụng hub
 
@@ -119,35 +119,46 @@ Cả hai đều loại người `inactive`, không bỏ sót/nhân đôi ngườ
 ## 7. Ví dụ sử dụng (cho các giai đoạn sau)
 
 ```ts
-import { parseParticipants, createSession, pick, splitByTeams, splitBySize, fromClassroomRoster } from "@/lib/randomizer";
+import { activeParticipants, createSession, defaultRandomSource, fromClassroomRoster, pick,
+  randomPermutation, splitBySize, splitByTeams } from "@/lib/randomizer";
 
 // 1. Từ roster lớp học
 const participants = fromClassroomRoster(studentsWithMembership);
 
 // 2. Random Wheel / Picker (không hoàn lại, có trọng số)
 const session = createSession(participants);
-const { picked, session: next } = pick(undefined, session, { weighted: true });
+const { picked, session: next } = pick(defaultRandomSource, session, { weighted: true });
 
 // 3. Random Student Picker (không trùng)
-const chosen = pick(undefined, session, { count: 3 }).picked;
+const chosen = pick(defaultRandomSource, session, { count: 3 }).picked;
 
 // 4. Duck/Horse Race (xếp hạng)
-const ranking = randomPermutation(undefined, activeParticipants(participants));
+const ranking = randomPermutation(defaultRandomSource, activeParticipants(participants));
 
 // 5. Random Team Generator
-const teams = splitByTeams(undefined, participants, 4);
-const sizedTeams = splitBySize(undefined, participants, 5);
+const teams = splitByTeams(defaultRandomSource, participants, 4);
+const sizedTeams = splitBySize(defaultRandomSource, participants, 5);
 ```
 
-> Ghi chú: `undefined` ở vị trí `source` nghĩa là dùng nguồn mặc định; tầng UI sẽ truyền `defaultRandomSource` (hoặc một nguồn test) tường minh.
+> Tầng UI truyền `defaultRandomSource`. Test có thể truyền một nguồn xác định.
 
 ---
 
 ## 8. Lộ trình tích hợp (V1.7A.2+)
 
 1. **Tools Hub / UI** — hub và giao diện phiên dùng chung đã có. Các công cụ cụ thể dùng `defaultRandomSource` khi thực hiện lượt chọn.
-2. **Random Wheel** — gọi `pick` với tùy chọn `weighted` và `replacement`; kết quả lưu vào `session.history` trước khi tạo animation.
+2. **Random Wheel** — đã tích hợp. Khi nhấn quay, `planWheelSpin` chụp danh sách khả dụng và gọi `pick` một lần. Góc dừng đưa tâm cung của ID đã chọn tới kim sau tối thiểu năm vòng. Chỉ khi kết thúc mới ghi phiên. Hủy hoặc rời trang bỏ lượt đang chờ.
 3. **Random Student Picker** — `pick({ count, replacement: false })` + `exclude`/`undo`/`reset`.
 4. **Duck Race / Horse Race** — `randomPermutation` để xếp hạng; `splitByTeams` cho chế độ đội.
 5. **Random Team Generator** — `splitByTeams` / `splitBySize`.
 6. **Kết nối lớp học** — `fromClassroomRoster` từ dữ liệu `classrooms`/`students`/`classroom_members` hiện có.
+
+### Sử dụng vòng quay
+
+1. Mở **Vòng quay may mắn** từ hub. Nhập tên, mỗi dòng một người, hoặc tải một lớp mình quản lý. Danh sách thu gọn mặc định trên màn hình nhỏ.
+2. Mở **Cài đặt phiên** để chọn màu, thời lượng, âm thanh, giấy màu, giảm chuyển động và cách chọn. Ở chế độ trọng số, nhập số nguyên dương theo giới hạn engine. Cung có góc theo tỷ lệ trọng số. Cung dưới 12° ẩn nhãn để tránh chồng chữ. Tên đầy đủ còn trong danh sách và hộp thoại kết quả.
+3. Chọn **Quay vòng**. Phiên khóa các thao tác thay đổi trong khi quay và trong hộp thoại kết quả. Chế độ giảm chuyển động công bố ngay cùng kết quả. Âm thanh chỉ bắt đầu khi giáo viên nhấn quay và đã bật âm.
+4. Lượt không hoàn lại tự loại người được chọn. **Giữ lại** khôi phục người đó. **Loại khỏi lượt sau** giữ trạng thái đã loại hoặc loại người đó trong chế độ có hoàn lại. **Hoàn tác lượt quay** tháo lượt vừa ghi. Đóng bằng Escape giữ kết quả hiện tại.
+5. Mở **Lịch sử phiên** để xem thứ tự và số người còn lại ở từng lượt, hoặc khôi phục người đã loại. Khi hết người, cần khôi phục hoặc đặt lại. Đặt lại có xác nhận khi đã có lịch sử. Tải lại trang xóa phiên, danh sách, trọng số và lịch sử.
+
+Trình chiếu dùng Fullscreen API hoặc hộp thoại toàn màn hình khi trình duyệt thiếu API. Lượt đang chạy tính theo thời gian thực và kết thúc khi trang có thể vẽ lại. Phiên và tên chỉ nằm trong bộ nhớ trình duyệt.

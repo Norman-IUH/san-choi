@@ -2,6 +2,12 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7A.3] — Random Wheel
+
+- Mở Vòng quay may mắn từ hub giáo viên. Hỗ trợ tối đa 200 người, đồng xác suất hoặc trọng số hiển thị theo cung, có hoặc không hoàn lại.
+- Thêm sân khấu SVG, thời lượng 3–15 giây, ba bảng màu, tùy chọn âm tick và giấy màu, giảm chuyển động và trình chiếu toàn màn hình.
+- Thêm giữ, loại, khôi phục, hoàn tác và lịch sử trong phiên. Lượt hủy không ghi kết quả.
+
 ## [V1.7A.2] — Classroom Tools Hub & Participant Selector
 
 - Thêm **Công cụ** vào điều hướng và hub giáo viên `/teaching/randomizer`. Năm thẻ có bản xem trước và trạng thái đang phát triển.

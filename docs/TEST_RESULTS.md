@@ -1,5 +1,16 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7A.3 Random Wheel · 28/11/2026
+
+| Hạng mục | Kết quả |
+|---|---|
+| Vitest | **152/152 test, 23/23 file**. Sáu test mới kiểm tra biên cung, 1–200 người, ID trùng tên, trọng số và giới hạn, góc dừng, thời gian, hủy, ghi một lần, giảm chuyển động, không hoàn lại, hoàn tác và khôi phục. |
+| Playwright | **11 đạt, 4 bỏ qua theo cấu hình chỉ chạy desktop**. Chromium 1920×1080, 820×1180, 390×844 với fixture Auth/REST loopback. Kiểm tra Hub → Wheel, roster, nhập tay, xác suất, bấm đúp, kim dừng đúng ID, khóa chỉnh sửa, loại/giữ/khôi phục/hoàn tác, hết ứng viên, xác nhận đặt lại, bàn phím, giảm chuyển động và fullscreen nguyên bản/dự phòng. |
+| Bằng chứng | Ảnh ở ba trạng thái trước quay, đang quay và công bố kết quả cho mỗi kích thước. [Ảnh cục bộ](../output/playwright/v17a3). |
+| Cổng chất lượng | Lint, typecheck và production build đạt. Build tạo 65 trang tĩnh và route Wheel động với kết nối Supabase vô hiệu cho tiến trình build. Vocabulary check xác minh 440 mục từ, gồm 194 mục của lô B2. `npm audit --omit=dev` báo 0 lỗ hổng. |
+
+Chạy lại E2E bằng `node scripts/randomizer-e2e.mjs` với tên tổng hợp. Chưa kiểm tra trình duyệt Safari/WebKit, âm thanh trên loa hoặc máy chiếu vật lý. Kiểm thử không kết nối QuizStudy.
+
 ## V1.7A.2 Classroom Tools Hub · 28/11/2026
 
 | Hạng mục | Kết quả |

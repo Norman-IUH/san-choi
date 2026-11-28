@@ -9,9 +9,11 @@ type Props = {
   classrooms: { id: string; name: string }[];
   session: RandomizerSession;
   setSession: Dispatch<SetStateAction<RandomizerSession>>;
+  locked?: boolean;
+  onLoading?: (loading: boolean) => void;
 };
 
-export function ParticipantSelector({ classrooms, session, setSession }: Props) {
+export function ParticipantSelector({ classrooms, session, setSession, locked, onLoading }: Props) {
   const [classroom, setClassroom] = useState("");
   const [names, setNames] = useState("");
   const [search, setSearch] = useState("");
@@ -26,6 +28,7 @@ export function ParticipantSelector({ classrooms, session, setSession }: Props) 
   function load() {
     setError("");
     setNotice("");
+    onLoading?.(true);
     startLoading(async () => {
       try {
         const response = await fetch(`/teaching/randomizer/roster/${classroom}`, { cache: "no-store" });
@@ -39,6 +42,8 @@ export function ParticipantSelector({ classrooms, session, setSession }: Props) 
       } catch (failure) {
         setError(failure instanceof Error && !(failure instanceof SyntaxError) && !(failure instanceof TypeError)
           ? failure.message : "Chưa tải được danh sách lớp. Hãy thử lại.");
+      } finally {
+        onLoading?.(false);
       }
     });
   }
@@ -57,7 +62,7 @@ export function ParticipantSelector({ classrooms, session, setSession }: Props) 
 
   return <section aria-labelledby="randomizer-participants" className="panel stack randomizer-participants">
     <h3 id="randomizer-participants">Người tham gia</h3>
-    <fieldset className="stack randomizer-fields" disabled={loading}>
+    <fieldset className="stack randomizer-fields" disabled={loading || locked}>
       <div className="stack">
         <label>Lớp học<select aria-label="Lớp học" value={classroom} onChange={event => setClassroom(event.target.value)}>
           <option value="">Chọn lớp</option>
@@ -118,8 +123,7 @@ export function ParticipantSelector({ classrooms, session, setSession }: Props) 
                 setSession(old => ({
                   participants: old.participants.filter(item => item.id !== row.id),
                   excluded: new Set([...old.excluded].filter(id => id !== row.id)),
-                  history: old.history.filter(event => event.type === "pick"
-                    ? !event.ids.includes(row.id) : event.id !== row.id),
+                  history: old.history.filter(event => event.type === "pick" || event.id !== row.id),
                 }));
                 (session.participants.length === 1 ? namesRef.current : searchRef.current)?.focus();
               }}>Xóa</button>

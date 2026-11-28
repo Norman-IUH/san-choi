@@ -64,7 +64,8 @@ try {
     await new Promise(resolve => setTimeout(resolve, 300));
   }
   if (!ready) throw Error("Local Next.js did not start");
-  const test = run(["node_modules/@playwright/test/cli.js", "test", "randomizer.spec.ts", "--workers=1", "--reporter=line", "--output=output/playwright/v17a2"]);
+  const test = run(["node_modules/@playwright/test/cli.js", "test", "randomizer.spec.ts", "randomizer-wheel.spec.ts",
+    "--workers=1", "--reporter=line", "--output=output/playwright/v17a3"]);
   process.exitCode = await new Promise(resolve => test.on("exit", resolve));
   if (foreignRosterRead) throw Error("The server queried a roster before confirming ownership");
 } finally {

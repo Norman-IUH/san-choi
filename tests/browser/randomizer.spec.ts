@@ -11,8 +11,8 @@ test("teacher tool hub, accessible participant controls and responsive layout", 
   await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
   await page.goto(app);
   await expect(page.getByRole("heading", { name: "Công cụ lớp học" })).toBeVisible();
-  await expect(page.getByText("Đang phát triển", { exact: true })).toHaveCount(5);
-  await expect(page.getByRole("list", { name: "Các công cụ đang phát triển" }).getByRole("link")).toHaveCount(0);
+  await expect(page.getByText("Đang phát triển", { exact: true })).toHaveCount(4);
+  await expect(page.getByRole("list", { name: "Công cụ chọn ngẫu nhiên" }).getByRole("link")).toHaveAttribute("href", app + "/wheel");
   await expect.poll(() => page.locator(".randomizer-art-wheel img").evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await page.screenshot({ path: info.outputPath("tools-hub.png"), fullPage: true, caret: "initial" });
   const names = page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" });
