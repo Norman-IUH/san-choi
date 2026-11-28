@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7B.2 Team Scoreboard · 28/11/2026
+
+Unit test điểm đạt. Chromium **3/3** trên ba viewport với chuyển đội từ Team Generator, kiểm tra tên học sinh không có trên bảng, nhập đội thủ công, mục tiêu điểm, xếp hạng, cộng/trừ, hoàn tác và đặt lại. [Ảnh cục bộ](../output/playwright/classroom-scoreboard).
+
 ## V1.7B.1 Classroom Timer · 28/11/2026
 
 Hai test đồng hồ đạt. Chromium **3/3** với fixture local trên desktop, tablet và mobile. Kiểm tra trang cần đăng nhập, đếm theo clock khi nhảy thời gian, tạm dừng, cộng giờ, bấm giờ, chuyển pha Pomodoro và focus khi trình chiếu. [Ảnh cục bộ](../output/playwright/v17-tools).

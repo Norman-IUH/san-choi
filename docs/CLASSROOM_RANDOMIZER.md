@@ -157,7 +157,7 @@ const sizedTeams = splitBySize(defaultRandomSource, participants, 5);
 
 **Đua ngựa:** Điều khiển như Đua vịt. **Đại diện đội** chia ngẫu nhiên danh sách sẵn sàng thành số đội đã nhập và dùng một ID đại diện cho mỗi đội. Chơi lại giữ nguyên cả đại diện lẫn thứ tự về đích.
 
-**Chia nhóm:** Chọn số đội hoặc số người tối đa mỗi đội. Mỗi ID được xếp một lần và chênh lệch quy mô tối đa một người. Dùng hai ô chọn để đổi chỗ bằng bàn phím. Khóa đội hoặc thành viên để giữ vị trí khi chia lại. Nếu khóa làm mất cân bằng, mở bớt khóa theo thông báo. Có thể sao chép, tải CSV hoặc in riêng các đội. Link chuyển sang bảng điểm sẽ được bổ sung khi có B.2.
+**Chia nhóm:** Chọn số đội hoặc số người tối đa mỗi đội. Mỗi ID được xếp một lần và chênh lệch quy mô tối đa một người. Dùng hai ô chọn để đổi chỗ bằng bàn phím. Khóa đội hoặc thành viên để giữ vị trí khi chia lại. Nếu khóa làm mất cân bằng, mở bớt khóa theo thông báo. Có thể sao chép, tải CSV hoặc in riêng các đội. **Chuyển sang bảng điểm** chuyển tên, màu và biểu tượng đội trong bộ nhớ của tab.
 
 ### Sử dụng vòng quay
 

@@ -15,3 +15,10 @@
 .classroom-tool-settings summary{cursor:pointer;font-weight:800;padding:.45rem}
 .classroom-tool-settings .classroom-controls{margin-block:.45rem}
 .classroom-clock-message:empty{display:none}
+.classroom-scoreboard{width:100%;min-width:0}
+.classroom-score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem;padding:0;list-style:none}
+.classroom-score-card{background:#f7f9ef;color:#173547;border-top:6px solid;border-radius:.8rem;padding:.75rem;overflow-wrap:anywhere}
+.classroom-score-card strong{display:block;font-size:clamp(2rem,7vw,4.5rem);line-height:1.05;font-variant-numeric:tabular-nums}
+.classroom-score-card details{margin-top:.5rem}
+.classroom-score-history{max-height:12rem;overflow:auto;padding-inline-start:1.65rem;text-align:left}
+.classroom-win{background:#e0f7a2;color:#18362d;font-weight:800;border-radius:.55rem;padding:.55rem;overflow-wrap:anywhere}

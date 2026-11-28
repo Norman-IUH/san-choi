@@ -3,3 +3,7 @@
 ## Đồng hồ
 
 Mở **Đồng hồ lớp học** từ hub. Chọn đếm ngược, bấm giờ hoặc Pomodoro trong **Cài đặt đồng hồ**. Dùng thời lượng gợi ý hoặc nhập số phút. **+1 phút** và **−1 phút** áp dụng trên thời gian tại thời điểm bấm. Pomodoro chuẩn bị pha kế tiếp khi hết giờ và chờ giáo viên bắt đầu. Bật **Chuông báo** trước khi nhấn bắt đầu nếu cần âm báo. Phiên là cục bộ và được xóa khi tải lại trang.
+
+## Bảng điểm đội
+
+Thêm đội thủ công hoặc chia nhóm rồi chọn **Chuyển sang bảng điểm**. Bảng điểm nhận tên, màu và biểu tượng đội trong bộ nhớ của tab. Đặt bước điểm, chọn mục tiêu nếu cần, rồi dùng nút cộng và trừ. Điểm sàn là 0. Có thể hoàn tác lần thay đổi điểm gần nhất hoặc đặt lại điểm có xác nhận. Mục tiêu chung vinh danh các đội đồng hạng đầu đã đạt ngưỡng.

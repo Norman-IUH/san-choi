@@ -41,7 +41,10 @@ export default async function RandomizerHub() {
         </div>
       </li>)}
     </ul>
-    <Link className="button" href="/teaching/tools/timer">Đồng hồ lớp học</Link>
+    <div className="inline-actions">
+      <Link className="button" href="/teaching/tools/timer">Đồng hồ lớp học</Link>
+      <Link className="button" href="/teaching/tools/scoreboard">Bảng điểm đội</Link>
+    </div>
     <RandomizerLayout classrooms={classrooms}/>
   </div>;
 }

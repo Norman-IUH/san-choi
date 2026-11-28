@@ -1,12 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { csv } from "@/lib/csv";
 import { available, defaultRandomSource } from "@/lib/randomizer";
 import { arrangeTeams, swapMembers, teamColors, teamIcons, type ClassroomTeam } from "@/lib/randomizer/team-editor";
 import { RandomizerLayout, type StageControls } from "./RandomizerLayout";
+import { useTeamHandoff } from "@/components/teaching/TeamHandoff";
 
 export function TeamGenerator({ classrooms }: { classrooms: { id: string; name: string }[] }) {
+  const router = useRouter();
+  const handoff = useTeamHandoff();
   const [mode, setMode] = useState<"teams" | "size">("teams");
   const [value, setValue] = useState("2");
   const [teams, setTeams] = useState<ClassroomTeam[]>([]);
@@ -69,6 +73,11 @@ export function TeamGenerator({ classrooms }: { classrooms: { id: string; name: 
           }}>Sao chép</button>
           <button type="button" className="button" onClick={exportCsv}>Tải CSV</button>
           <button type="button" className="button" onClick={() => window.print()}>In nhóm</button>
+          <button type="button" className="button" onClick={() => {
+            handoff.send(current.map(team => ({ id: crypto.randomUUID(), name: team.name.trim() || "Đội",
+              color: team.color, icon: team.icon, score: 0 })));
+            router.push("/teaching/tools/scoreboard");
+          }}>Chuyển sang bảng điểm</button>
         </div>
         <div className="team-controls team-swap">
           <label>Thành viên thứ nhất<select value={selected} onChange={event => { setSelected(event.target.value); setTarget(""); }}>

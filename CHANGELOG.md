@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7B.2] — Team Scoreboard
+
+- Thêm bảng điểm đội với bước điểm, xếp hạng, mục tiêu, vinh danh, lịch sử và hoàn tác. Nhận tên, màu và biểu tượng từ Team Generator trong cùng phiên.
+
 ## [V1.7B.1] — Classroom Timer
 
 - Thêm đếm ngược, bấm giờ và Pomodoro. Hỗ trợ preset, tạm dừng, cộng/trừ thời gian, chuông báo và trình chiếu.
