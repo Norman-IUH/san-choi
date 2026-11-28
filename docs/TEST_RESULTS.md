@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7B.3 Virtual Dice · 28/11/2026
+
+Unit test dải mặt số và đầu vào đạt. Chromium **3/3** cho D20, tổng nhiều xúc xắc, nội dung Unicode, ảnh bằng file tổng hợp, lịch sử và reduced motion. [Ảnh cục bộ](../output/playwright/classroom-dice).
+
 ## V1.7B.2 Team Scoreboard · 28/11/2026
 
 Unit test điểm đạt. Chromium **3/3** trên ba viewport với chuyển đội từ Team Generator, kiểm tra tên học sinh không có trên bảng, nhập đội thủ công, mục tiêu điểm, xếp hạng, cộng/trừ, hoàn tác và đặt lại. [Ảnh cục bộ](../output/playwright/classroom-scoreboard).

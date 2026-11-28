@@ -22,3 +22,12 @@
 .classroom-score-card details{margin-top:.5rem}
 .classroom-score-history{max-height:12rem;overflow:auto;padding-inline-start:1.65rem;text-align:left}
 .classroom-win{background:#e0f7a2;color:#18362d;font-weight:800;border-radius:.55rem;padding:.55rem;overflow-wrap:anywhere}
+.classroom-dice{width:100%;min-width:0;overflow-wrap:anywhere}
+.classroom-dice textarea,.classroom-dice input[type=file]{color:#17304a;background:#fff}
+.dice-result{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;padding:1rem;perspective:450px}
+.dice-cube{display:grid;place-items:center;min-width:clamp(4rem,12vw,8rem);min-height:clamp(4rem,12vw,8rem);max-width:min(100%,18rem);padding:.5rem;background:#ffebb5;color:#362849;border-radius:.9rem;border:1px solid #fff5d8;box-shadow:0 .38rem 0 #a46e43,0 .6rem .8rem #10172e99;font-weight:900;font-size:clamp(1.1rem,4vw,3.4rem)}
+.dice-cube img{display:block;max-width:100%;max-height:8rem;object-fit:contain}
+.dice-result[aria-busy=true] .dice-cube{animation:dice-tumble .7s cubic-bezier(.25,.7,.28,1) both}
+.dice-total{flex-basis:100%;font-size:clamp(1.4rem,4vw,2.8rem);color:#e0f7a2}
+@keyframes dice-tumble{0%{transform:rotateX(0) rotateY(0)}65%{transform:translateY(-.7rem) rotateX(250deg) rotateY(380deg)}100%{transform:rotateX(360deg) rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.dice-result[aria-busy=true] .dice-cube{animation:none}}

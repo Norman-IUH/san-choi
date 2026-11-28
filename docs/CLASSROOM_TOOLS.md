@@ -7,3 +7,7 @@ Mở **Đồng hồ lớp học** từ hub. Chọn đếm ngược, bấm giờ 
 ## Bảng điểm đội
 
 Thêm đội thủ công hoặc chia nhóm rồi chọn **Chuyển sang bảng điểm**. Bảng điểm nhận tên, màu và biểu tượng đội trong bộ nhớ của tab. Đặt bước điểm, chọn mục tiêu nếu cần, rồi dùng nút cộng và trừ. Điểm sàn là 0. Có thể hoàn tác lần thay đổi điểm gần nhất hoặc đặt lại điểm có xác nhận. Mục tiêu chung vinh danh các đội đồng hạng đầu đã đạt ngưỡng.
+
+## Xúc xắc
+
+Chọn kiểu mặt và số xúc xắc. Kiểu tùy chỉnh dùng một nội dung trên mỗi dòng. Kiểu hình ảnh nhận 2–12 PNG, JPG hoặc WebP, tối đa 2 MB mỗi tệp. Ảnh chỉ ở trong tab. Các kiểu số hiển thị tổng. Lịch sử phản ánh kết quả đã công bố, còn lượt hủy được bỏ qua.
