@@ -2,6 +2,11 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7A.5] — Shared Race Engine
+
+- Chốt thứ tự về đích trước khi chạy, mô phỏng vượt lên bằng thời gian đã trôi qua, hỗ trợ tối đa 200 người và cuộc đua 5–120 giây.
+- Thêm trạng thái đếm ngược, tạm dừng, tiếp tục, kết thúc, hủy và chơi lại từ cùng kế hoạch.
+
 ## [V1.7A.4] — Random Student Picker
 
 - Thêm máy quay tên, thẻ may mắn và gọi ngay. Hỗ trợ gọi nhiều người, lịch sử, đếm lượt theo ID và đổi kiểu gọi trong cùng phiên.

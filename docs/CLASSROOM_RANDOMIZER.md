@@ -149,7 +149,7 @@ const sizedTeams = splitBySize(defaultRandomSource, participants, 5);
 1. **Tools Hub / UI** — hub và giao diện phiên dùng chung đã có. Các công cụ cụ thể dùng `defaultRandomSource` khi thực hiện lượt chọn.
 2. **Random Wheel** — đã tích hợp. Khi nhấn quay, `planWheelSpin` chụp danh sách khả dụng và gọi `pick` một lần. Góc dừng đưa tâm cung của ID đã chọn tới kim sau tối thiểu năm vòng. Chỉ khi kết thúc mới ghi phiên. Hủy hoặc rời trang bỏ lượt đang chờ.
 3. **Random Student Picker** — đã tích hợp. Chọn máy quay tên, thẻ may mắn hoặc gọi ngay. Trong **Cài đặt phiên**, đặt số lượt gọi và chọn có hoàn lại nếu muốn cho phép lặp. **Lịch sử phiên** hiển thị số lần gọi theo ID và nút khôi phục. Đổi kiểu gọi giữ nguyên phiên.
-4. **Duck Race / Horse Race** — `randomPermutation` để xếp hạng; `splitByTeams` cho chế độ đội.
+4. **Shared Race Engine** — `race.ts` chốt thứ tự từ `randomPermutation`, lên lịch cán đích và dùng đồng hồ elapsed độc lập với trình vẽ. Tạm dừng giữ nguyên thời gian, chơi lại giữ nguyên kế hoạch. Duck Race và Horse Race dùng chung engine.
 5. **Random Team Generator** — `splitByTeams` / `splitBySize`.
 6. **Kết nối lớp học** — `fromClassroomRoster` từ dữ liệu `classrooms`/`students`/`classroom_members` hiện có.
 

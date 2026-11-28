@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7A.5 Shared Race Engine · 28/11/2026
+
+Ba test engine đua đạt. Kiểm tra hoán vị 200 ID, thứ tự cuối giống nhau khi cập nhật nhiều khung hình hoặc nhảy thẳng tới cuối, đồng hồ đếm ngược và thời gian chạy khi tạm dừng, hủy và các đầu vào sai. Kiểm tra trình duyệt thuộc các checkpoint tích hợp Duck Race và Horse Race.
+
 ## V1.7A.4 Random Student Picker · 28/11/2026
 
 Vitest đạt **154/154 trên 24 file**. Hai test mới bao phủ biên 200 người, tên trùng, học sinh vắng, chọn có hoàn lại, hoàn tác, khôi phục và giới hạn số lượt. Lint và typecheck đạt. Playwright fixture kiểm tra Hub, hủy lượt, hai ID riêng, đổi kiểu, giảm chuyển động, hoàn tác và reset trên ba viewport. [Ảnh cục bộ](../output/playwright/v17).
