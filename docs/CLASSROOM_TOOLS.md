@@ -29,3 +29,7 @@ Chọn bố cục mẫu hoặc thêm tối đa 12 tiện ích. Dùng **Lên**, *
 Giáo viên tạo câu hỏi, mở bình chọn và chia sẻ mã, link hoặc QR. Chế độ theo lớp yêu cầu mã cá nhân hợp lệ. Một học sinh của lớp có một phiếu kể cả khi đổi thiết bị. Ẩn danh chống lặp trong cùng phiên trình duyệt và giới hạn tần suất, nên một người dùng nhiều trình duyệt có thể nhận nhiều phiên. Phòng nhận tối đa 50 người và có hạn 4 giờ. Chọn **Đóng bình chọn**, sau đó **Công bố kết quả** để học sinh thấy tổng hợp. Tỷ lệ tính trên số phiếu, có thể cộng trên 100% khi chọn nhiều.
 
 Migration Live Poll được kiểm tra cục bộ bằng PGlite. Kênh Realtime gửi tín hiệu làm mới trống qua chủ đề ngẫu nhiên, còn quyền đọc và ghi được kiểm tra phía server. Khi kết nối trực tiếp gián đoạn, ứng dụng đồng bộ định kỳ. [Supabase Realtime](https://supabase.com/docs/guides/realtime/broadcast)
+
+## Bảng tương tác
+
+Chọn dụng cụ, nền, màu và độ dày. Vẽ trực tiếp bằng chuột, chạm hoặc bút. Khi focus ở bảng, các phím mũi tên di chuyển điểm và phím cách bắt đầu hoặc kết thúc nét. **Xuất PNG** lấy bản vẽ cùng nền. Bảng hỗ trợ 400 nét và tối đa 60 thao tác hoàn tác. Dữ liệu chỉ nằm trong phiên.

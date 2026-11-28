@@ -25,6 +25,7 @@
 | Tín hiệu lớp học | V1.7B.5 | Đã kiểm thử cục bộ | `/teaching/tools/signals`, bốn tín hiệu, đồng hồ, thông điệp, màu và chuông. |
 | Màn hình lớp học | V1.7B.6 | Đã kiểm thử cục bộ | `/teaching/tools/screen`, tám loại tiện ích, preset, chỉnh bố cục, stage 16:9. |
 | Bình chọn trực tiếp | V1.7C.1 | Đã kiểm thử SQL và E2E loopback | `/teaching/tools/poll` và `/poll`. Chọn một/nhiều, có/không, ẩn danh hoặc theo lớp. Socket Supabase thật chưa nghiệm thu. |
+| Bảng tương tác | V1.7C.2 | Đã kiểm thử cục bộ | `/teaching/tools/whiteboard`, vẽ, chữ, hình, nền, hoàn tác, làm lại và PNG. |
 | Mở rộng học liệu, RC & Production | V1.8–V2.0 | Kế hoạch (Roadmap) | Mở rộng IPA/audio Movers & Flyers, kiểm thử tải/thiết bị thật, tách project production & phát hành |
 
 ---

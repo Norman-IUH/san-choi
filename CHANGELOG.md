@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7C.2] — Interactive Whiteboard
+
+- Thêm bảng vẽ canvas, bút, tẩy, dạ quang, hình, chữ, bốn nền, hoàn tác, làm lại và PNG. Hỗ trợ pointer và bàn phím.
+
 ## [V1.7C.1] — Live Poll
 
 - Thêm bình chọn chọn một, chọn nhiều hoặc có/không. Học sinh dùng mã, link hoặc QR, có thể tham gia ẩn danh theo phiên hoặc dùng mã cá nhân của lớp.

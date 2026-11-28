@@ -73,6 +73,15 @@
 [data-present=true] .screen-text-preview{margin:1rem 0}
 [data-present=true] .screen-widget:has(.screen-text-preview) label:has(textarea){display:none}
 @media(max-width:650px){.screen-grid{grid-template-columns:minmax(0,1fr)}}
+.classroom-whiteboard{width:100%;min-width:0}
+.whiteboard-canvas-wrap{position:relative;border-radius:.8rem;background:#fff;overflow:hidden}
+.whiteboard-canvas-wrap[data-background=chalk]{background:#193b39}
+.whiteboard-canvas-wrap[data-background=grid],.whiteboard-canvas-wrap[data-background=ruled]{background-image:linear-gradient(#d7e2ef 1px,transparent 1px);background-size:100% 2rem}
+.whiteboard-canvas-wrap[data-background=grid]{background-image:linear-gradient(#d7e2ef 1px,transparent 1px),linear-gradient(90deg,#d7e2ef 1px,transparent 1px);background-size:2rem 2rem}
+.whiteboard-canvas-wrap canvas{display:block;width:100%;height:clamp(15rem,54dvh,40rem);touch-action:none;cursor:crosshair}
+.whiteboard-canvas-wrap canvas:focus-visible{outline:3px solid #7256ba;outline-offset:-3px}
+.whiteboard-cursor{position:absolute;width:.65rem;height:.65rem;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;outline:1px solid #57398e;background:#57398e;display:none;pointer-events:none}
+.whiteboard-canvas-wrap canvas:focus-visible+.whiteboard-cursor{display:block}
 @media print{
   body:has(.seating-workspace) :is(header,footer,.wheel-participants,.randomizer-session-header,.wheel-details,.classroom-controls,.seat-card .check,.randomizer-stage>.button){display:none!important}
   body:has(.seating-workspace) .randomizer-workspace{display:block}

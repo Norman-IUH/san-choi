@@ -8,8 +8,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
-- **Mốc hiện tại:** **V1.7C.1 — Live Poll** trên nhánh `feat/v17a-classroom-randomizer`. Bình chọn dùng schema additive và RPC service-role, trang giáo viên tại `/teaching/tools/poll`, trang tham gia tại `/poll`. SQL và E2E chạy trên PGlite qua fixture loopback. Chưa chạy socket Supabase thật hoặc áp dụng migration remote.
-- **Mốc kế tiếp:** **V1.7C.2 Interactive Whiteboard**, rồi C.3–C.5.
+- **Mốc hiện tại:** **V1.7C.2 — Interactive Whiteboard** trên nhánh `feat/v17a-classroom-randomizer`. Bảng tương tác tại `/teaching/tools/whiteboard` dùng Canvas, vẽ bằng điểm chuẩn hóa, hoàn tác, làm lại và xuất PNG. Live Poll chạy SQL và E2E loopback, socket Supabase thật chưa nghiệm thu.
+- **Mốc kế tiếp:** **V1.7C.3 Interactive Presentation**, rồi C.4–C.5.
 
 ---
 

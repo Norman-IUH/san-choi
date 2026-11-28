@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7C.2 Interactive Whiteboard · 28/11/2026
+
+Unit test tọa độ, hoàn tác, làm lại và nhánh lịch sử đạt. Chromium **3/3** kiểm tra chuột, chạm mobile, bàn phím, canvas nhiều nét và chữ ký tệp PNG xuất ra. [Ảnh cục bộ](../output/playwright/classroom-whiteboard).
+
 ## V1.7C.1 Live Poll · 28/11/2026
 
 Migration chạy cục bộ trong suite PGlite. Kiểm tra quyền RPC và bảng, chặn phiếu trùng, chỉ số sai, phiếu lúc đóng. Playwright chạy hai phiên khách, ẩn trước công bố, kiểm tra QR và hiển thị tổng qua đồng bộ dự phòng trên ba viewport. Bài desktop bổ sung xác nhận mã lớp sai bị từ chối và đổi trình duyệt vẫn giữ một phiếu. Fixture chạy RPC thật trên PGlite, mô phỏng HTTP REST và không có socket Realtime Supabase. [Ảnh cục bộ](../output/playwright/classroom-poll).
