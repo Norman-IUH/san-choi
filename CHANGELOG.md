@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7B.4] — Seating Planner
+
+- Thêm sơ đồ theo hàng, cột và nhóm bàn. Hỗ trợ xếp ngẫu nhiên, đổi chỗ bằng kéo thả hoặc bàn phím, khóa chỗ, hoàn tác, in và CSV.
+
 ## [V1.7B.3] — Virtual Dice
 
 - Thêm D4–D20, chữ cái, từ vựng, ảnh cục bộ và mặt tùy chỉnh. Tung nhiều xúc xắc, xem tổng và lịch sử.

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { csv } from "@/lib/csv";
+import { downloadCsv } from "@/lib/download-csv";
 import { available, defaultRandomSource } from "@/lib/randomizer";
 import { arrangeTeams, swapMembers, teamColors, teamIcons, type ClassroomTeam } from "@/lib/randomizer/team-editor";
 import { RandomizerLayout, type StageControls } from "./RandomizerLayout";
@@ -30,14 +30,6 @@ export function TeamGenerator({ classrooms }: { classrooms: { id: string; name: 
     const sourceTeam = current.find(team => team.members.includes(selected));
     const targets = unlocked.filter(id => !sourceTeam?.members.includes(id));
     const rows = current.flatMap(team => team.members.map(id => [team.name, names.get(id) ?? ""]));
-    function exportCsv() {
-      const url = URL.createObjectURL(new Blob([csv([["Đội", "Người tham gia"], ...rows])], { type: "text/csv;charset=utf-8" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "san-choi-chia-nhom.csv";
-      link.click();
-      URL.revokeObjectURL(url);
-    }
     function edit(index: number, data: Partial<ClassroomTeam>) {
       setTeams(old => old.map((team, i) => i === index ? { ...team, ...data } : team));
     }
@@ -71,7 +63,8 @@ export function TeamGenerator({ classrooms }: { classrooms: { id: string; name: 
             try { await navigator.clipboard.writeText(rows.map(row => row.join(" · ")).join("\n")); setNotice("Đã sao chép danh sách đội."); }
             catch { setNotice("Chưa sao chép được. Bạn có thể tải CSV."); }
           }}>Sao chép</button>
-          <button type="button" className="button" onClick={exportCsv}>Tải CSV</button>
+          <button type="button" className="button" onClick={() =>
+            downloadCsv("san-choi-chia-nhom.csv", [["Đội", "Người tham gia"], ...rows])}>Tải CSV</button>
           <button type="button" className="button" onClick={() => window.print()}>In nhóm</button>
           <button type="button" className="button" onClick={() => {
             handoff.send(current.map(team => ({ id: crypto.randomUUID(), name: team.name.trim() || "Đội",

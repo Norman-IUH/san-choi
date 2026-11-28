@@ -21,6 +21,7 @@
 | Đồng hồ lớp học | V1.7B.1 | Đã kiểm thử cục bộ | `/teaching/tools/timer`, ba chế độ, elapsed time, chuông và fullscreen. |
 | Bảng điểm đội | V1.7B.2 | Đã kiểm thử cục bộ | `/teaching/tools/scoreboard`, nhập đội, nhận đội, cộng/trừ, mục tiêu và lịch sử. |
 | Xúc xắc ảo | V1.7B.3 | Đã kiểm thử cục bộ | `/teaching/tools/dice`, D4–D20, chữ, từ vựng, ảnh trong tab và mặt tùy chỉnh. |
+| Sơ đồ lớp học | V1.7B.4 | Đã kiểm thử cục bộ | `/teaching/tools/seating`, kéo thả, bàn phím, khóa, hoàn tác và CSV. |
 | Mở rộng học liệu, RC & Production | V1.8–V2.0 | Kế hoạch (Roadmap) | Mở rộng IPA/audio Movers & Flyers, kiểm thử tải/thiết bị thật, tách project production & phát hành |
 
 ---

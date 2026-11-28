@@ -67,7 +67,8 @@ try {
   const specs = process.argv.slice(2);
   const test = run(["node_modules/@playwright/test/cli.js", "test",
     ...(specs.length ? specs : ["randomizer.spec.ts", "randomizer-wheel.spec.ts", "randomizer-picker.spec.ts", "randomizer-race.spec.ts",
-      "randomizer-teams.spec.ts", "classroom-timer.spec.ts", "classroom-scoreboard.spec.ts", "classroom-dice.spec.ts"]),
+      "randomizer-teams.spec.ts", "classroom-timer.spec.ts", "classroom-scoreboard.spec.ts",
+      "classroom-dice.spec.ts", "classroom-seating.spec.ts"]),
     "--workers=1", "--reporter=line", "--output=output/playwright/" +
     (specs.find(spec => /^classroom-[\w-]+\.spec\.ts$/.test(spec))?.replace(".spec.ts", "") ?? "v17")]);
   process.exitCode = await new Promise(resolve => test.on("exit", resolve));

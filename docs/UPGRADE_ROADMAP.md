@@ -17,7 +17,7 @@
 | V1.6C Live Classroom & Công cụ tạo bài | Đạt trên nhánh review (`codex/v16c-live-classroom`) | Phòng Realtime, bảng vinh danh tùy chọn, tạo bản nháp từ học liệu và iframe công khai. [Hướng dẫn](LIVE_CLASSROOM.md). |
 | **V1.6D Stabilization & AI Handoff** | **Đạt — đã nghiệm thu (`feat/v16d-stabilization-handoff`)** | Chuẩn hóa `HANDOFF.md`, `CHANGELOG.md`, đồng bộ tài liệu, security hardening & runbook bảo mật, hồi quy cục bộ đầy đủ và cập nhật roadmap V1.7–V2.0. |
 | V1.7A Classroom Randomizer Tools | Hub và năm công cụ đã qua hồi quy Chromium A.9 | Tiếp theo là V1.7B.1 Classroom Timer và tích hợp bảng điểm ở B.2. |
-| V1.7B Classroom Management Tools | Classroom Timer, Team Scoreboard và Virtual Dice đã kiểm thử | Tiếp theo là Seating Planner, Traffic Light và Classroom Screen. |
+| V1.7B Classroom Management Tools | Classroom Timer, Team Scoreboard, Virtual Dice và Seating Planner đã kiểm thử | Tiếp theo là Traffic Light và Classroom Screen. |
 | V1.7C Interactive Classroom Experience | Planned (Chưa triển khai) | Live Poll, Classroom Screen. |
 | V1.8 English Content Expansion | Planned (Chưa triển khai) | Mở rộng IPA, câu ví dụ, audio/ảnh cho A1 Movers & A2 Flyers, hoàn tất rà soát học liệu B2 & Phonics. |
 | V1.9 Release Candidate | Planned (Chưa triển khai) | Hợp nhất nhánh về `master`, kiểm thử tải 100 học sinh / 30 thiết bị Realtime, kiểm thử phần cứng iOS/Android & máy chiếu, chốt security gate. |

@@ -8,8 +8,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
-- **Mốc hiện tại:** **V1.7B.3 — Virtual Dice** trên nhánh `feat/v17a-classroom-randomizer`. Đồng hồ, bảng điểm và xúc xắc đã qua kiểm thử cục bộ. Ảnh xúc xắc chỉ dùng URL trong tab và được giải phóng khi rời.
-- **Mốc kế tiếp:** **V1.7B.4 Seating Planner**, rồi B.5–B.6 và C.1–C.5.
+- **Mốc hiện tại:** **V1.7B.4 — Seating Planner** trên nhánh `feat/v17a-classroom-randomizer`. Sơ đồ ở `/teaching/tools/seating` dùng roster có kiểm tra quyền, xử lý chỗ khóa và xuất CSV.
+- **Mốc kế tiếp:** **V1.7B.5 Traffic Light & Classroom Signals**, rồi B.6 và C.1–C.5.
 
 ---
 

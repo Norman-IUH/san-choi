@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7B.4 Seating Planner · 28/11/2026
+
+Unit test 200 ID, chỗ khóa và học sinh vắng đạt. Chromium **3/3** kiểm tra bỏ qua người vắng, tên trùng, hoán đổi bằng bàn phím, kéo thả desktop, khóa khi chia lại, hoàn tác, nhóm bàn và tải CSV. [Ảnh cục bộ](../output/playwright/classroom-seating).
+
 ## V1.7B.3 Virtual Dice · 28/11/2026
 
 Unit test dải mặt số và đầu vào đạt. Chromium **3/3** cho D20, tổng nhiều xúc xắc, nội dung Unicode, ảnh bằng file tổng hợp, lịch sử và reduced motion. [Ảnh cục bộ](../output/playwright/classroom-dice).

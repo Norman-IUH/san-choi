@@ -31,3 +31,22 @@
 .dice-total{flex-basis:100%;font-size:clamp(1.4rem,4vw,2.8rem);color:#e0f7a2}
 @keyframes dice-tumble{0%{transform:rotateX(0) rotateY(0)}65%{transform:translateY(-.7rem) rotateX(250deg) rotateY(380deg)}100%{transform:rotateX(360deg) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.dice-result[aria-busy=true] .dice-cube{animation:none}}
+.seating-planner,.seating-scroll{min-width:0;width:100%}
+.seating-scroll{overflow:auto}
+.seating-front{background:#d9f7a8;color:#18362d;padding:.4rem;border-radius:.5rem;font-weight:800}
+.seating-bank{display:grid;grid-template-columns:repeat(var(--seat-cols),minmax(7rem,1fr));gap:.4rem}
+[data-layout=columns] .seating-bank{grid-auto-flow:column;grid-template-rows:repeat(var(--seat-rows),auto)}
+[data-layout=groups]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.6rem}
+[data-layout=groups] .seating-bank{min-width:0;background:#344e62;padding:.45rem;border-radius:.6rem}
+.seating-bank h3{grid-column:1/-1}
+.seat-card{background:#eef4fa;color:#243646;text-align:left;padding:.3rem;border-radius:.5rem;min-width:0}
+.seat-card .button{width:100%;overflow-wrap:anywhere;text-align:left}
+.seat-card .button[aria-pressed=true]{background:#c9f38f}
+.seat-card .check{padding:.3rem}
+@media print{
+  body:has(.seating-workspace) :is(header,footer,.wheel-participants,.randomizer-session-header,.wheel-details,.classroom-controls,.seat-card .check,.randomizer-stage>.button){display:none!important}
+  body:has(.seating-workspace) .randomizer-workspace{display:block}
+  body:has(.seating-workspace) .randomizer-stage{background:#fff;color:#111;overflow:visible}
+  .seating-scroll{overflow:visible}
+  .seat-card{break-inside:avoid}
+}
