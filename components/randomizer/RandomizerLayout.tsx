@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { createSession, remaining, reset, undo, type RandomizerSession } from "@/lib/randomizer";
 import { ParticipantSelector } from "./ParticipantSelector";
+import { PresentationStage } from "@/components/teaching/PresentationStage";
 
 const preference = "(prefers-reduced-motion: reduce)";
 const openParticipantsOnDesktop = (node: HTMLDetailsElement | null) => {
@@ -34,28 +35,8 @@ export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", re
   const [sound, setSound] = useState(false);
   const [reduce, setReduce] = useState(false);
   const prefersReduced = useSyncExternalStore(subscribe, () => window.matchMedia(preference).matches, () => false);
-  const [fullscreen, setFullscreen] = useState(false);
-  const [fallbackOpen, setFallbackOpen] = useState(false);
   const [rosterLoading, setRosterLoading] = useState(false);
-  const stage = useRef<HTMLElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const openButton = useRef<HTMLButtonElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
   const ready = remaining(session);
-  useEffect(() => {
-    let wasFullscreen = false;
-    const sync = () => {
-      const isFullscreen = document.fullscreenElement === stage.current;
-      setFullscreen(isFullscreen);
-      if (wasFullscreen && !isFullscreen) requestAnimationFrame(() => openButton.current?.focus());
-      wasFullscreen = isFullscreen;
-    };
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
-  useEffect(() => {
-    if (fullscreen) closeButton.current?.focus();
-  }, [fullscreen]);
 
   const reducedMotion = reduce || prefersReduced;
   const controls = { session, setSession, sound, reducedMotion, rosterLoading };
@@ -76,7 +57,7 @@ export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", re
       <button className="button" type="button" disabled={!session.history.length}
         onClick={() => setSession(old => old.history.length ? undo(old) : old)}>{renderSettings ? "Hoàn tác" : "Hoàn tác vắng mặt"}</button>
       <button className="button" type="button" disabled={!session.participants.length && !session.history.length} onClick={() => {
-        if (renderSettings && session.history.length && !window.confirm("Đặt lại phiên và xóa toàn bộ lịch sử quay?")) return;
+        if (renderSettings && session.history.length && !window.confirm("Đặt lại phiên và xóa toàn bộ lịch sử?")) return;
         setSession(old => reset({ ...old, participants: old.participants.map(row => ({ ...row, active: true })) }));
       }}>Đặt lại phiên</button>
     </div>
@@ -88,26 +69,11 @@ export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", re
     <div className="randomizer-workspace">
       {renderSettings ? <details className="wheel-participants" ref={openParticipantsOnDesktop}><summary>Danh sách tham gia</summary>{selector}</details> : selector}
       <div className="stack randomizer-workspace-main">
-        <section ref={stage} className="randomizer-stage" aria-label="Sân khấu trình chiếu">
-          {!fallbackOpen && presentation}
-          {fullscreen ? <button ref={closeButton} type="button" className="button" onClick={() => void document.exitFullscreen()}>Thoát toàn màn hình</button> :
-            <button ref={openButton} type="button" className="button" onClick={async () => {
-              try {
-                if (stage.current?.requestFullscreen) { await stage.current.requestFullscreen(); return; }
-              } catch { /* Use the viewport dialog when native fullscreen is unavailable. */ }
-              dialog.current?.showModal();
-              setFallbackOpen(true);
-            }}>Toàn màn hình</button>}
-        </section>
+        <PresentationStage>{presentation}</PresentationStage>
         {renderSettings ? <details className="panel wheel-details"><summary>Cài đặt phiên</summary>{settings}</details> :
           <section className="panel stack" aria-labelledby="randomizer-settings"><h3 id="randomizer-settings">Cài đặt phiên</h3>{settings}</section>}
         {renderHistory?.(controls)}
       </div>
     </div>
-    <dialog ref={dialog} className="randomizer-stage randomizer-dialog" aria-label="Sân khấu toàn màn hình"
-      onClose={() => { setFallbackOpen(false); openButton.current?.focus(); }}>
-      {fallbackOpen && presentation}
-      <form method="dialog"><button className="button" autoFocus>Thoát toàn màn hình</button></form>
-    </dialog>
   </section>;
 }

@@ -17,7 +17,7 @@
 | Lớp học & Tiến độ học sinh | V1.6B | Đã triển khai | Lớp, hồ sơ học sinh, nhập CSV/XLSX, mã cá nhân dạng hash, bài giao lớp, dashboard & PDF/XLSX riêng |
 | Phòng trực tiếp, Tạo nhanh & Nhúng iframe | V1.6C | Đã triển khai | Phòng Realtime (4 mẫu, tối đa 30 người), bảng vinh danh tùy chọn, `/activities/generate`, `/embed/[id]` |
 | Ổn định hóa & Bàn giao AI | V1.6D | Đang nghiệm thu | `HANDOFF.md`, `CHANGELOG.md`, đồng bộ tài liệu, hardening server actions, runbook bảo mật & E2E cô lập |
-| Công cụ lớp học Randomizer | V1.7A.8 | Hub mở cả năm công cụ | `wheel`, `picker`, `duck`, `horse`, `teams` dưới `/teaching/randomizer`. Chuyển đội đến bảng điểm sẽ được tích hợp trong B.2. |
+| Công cụ lớp học Randomizer | V1.7A.9 | Hub và năm công cụ đã qua hồi quy Chromium | `wheel`, `picker`, `duck`, `horse`, `teams` dưới `/teaching/randomizer`. Chuyển đội đến bảng điểm sẽ được tích hợp trong B.2. |
 | Mở rộng học liệu, RC & Production | V1.8–V2.0 | Kế hoạch (Roadmap) | Mở rộng IPA/audio Movers & Flyers, kiểm thử tải/thiết bị thật, tách project production & phát hành |
 
 ---

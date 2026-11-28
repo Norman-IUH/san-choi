@@ -3,8 +3,6 @@ import Link from "next/link";
 import { RandomizerWheel } from "@/components/randomizer/RandomizerWheel";
 import { classroomPages } from "@/lib/classroom-server";
 import { account } from "@/lib/supabase";
-import "../randomizer.css";
-import "./wheel.css";
 
 export const metadata: Metadata = { title: "Vòng quay may mắn", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";

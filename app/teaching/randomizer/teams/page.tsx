@@ -3,9 +3,6 @@ import Link from "next/link";
 import { TeamGenerator } from "@/components/randomizer/TeamGenerator";
 import { classroomPages } from "@/lib/classroom-server";
 import { account } from "@/lib/supabase";
-import "../randomizer.css";
-import "../wheel/wheel.css";
-import "./teams.css";
 
 export const metadata: Metadata = { title: "Chia nhóm ngẫu nhiên", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";

@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7A.9 Randomizer Polish · 28/11/2026
+
+Playwright **23 đạt, 4 bỏ qua theo cấu hình desktop-only**. Đã chạy lại luồng Hub → Horse → tải roster sau khi dùng cùng layout CSS. Hồi quy Hub, phân quyền roster, cả năm công cụ, fullscreen gốc và dự phòng, bàn phím và reduced motion trên ba viewport. Vitest **160/160**, lint, từ vựng và audit runtime đạt. [Ảnh cục bộ](../output/playwright/v17).
+
 ## V1.7A.8 Random Team Generator · 28/11/2026
 
 Vitest **160/160 trên 26 file**. Playwright **3/3** kiểm tra chia nhóm, đổi người, giữ nguyên đội khóa khi chia lại, tải và đọc nội dung CSV tiếng Việt trên Chromium desktop, tablet và mobile. Lint và typecheck đạt. [Ảnh cục bộ](../output/playwright/v17).

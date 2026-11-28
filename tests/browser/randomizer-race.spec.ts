@@ -44,7 +44,9 @@ test("duck race can pause, resume, finish, replay and exclude the winner", async
 
 test("horse race changes between individual and team modes and awards one place per team", async ({ page, context, baseURL }, info) => {
   await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
-  await page.goto("/teaching/randomizer/horse");
+  await page.goto("/teaching/randomizer");
+  await page.getByRole("link", { name: "Mở đua ngựa" }).click();
+  await expect(page).toHaveURL("/teaching/randomizer/horse");
   await expect(page.getByRole("heading", { name: "Đua ngựa", exact: true })).toBeVisible();
   if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
   await page.getByLabel("Lớp học", { exact: true }).selectOption("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");

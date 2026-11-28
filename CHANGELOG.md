@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7A.9] — Randomizer Polish
+
+- Tập trung CSS tại layout để giữ phiên ổn định khi chuyển từ hub sang công cụ. Dùng chung sân khấu toàn màn hình, focus và hộp thoại dự phòng.
+
 ## [V1.7A.8] — Random Team Generator
 
 - Mở chia nhóm cân bằng theo số đội hoặc sức chứa. Thêm đổi thành viên, khóa đội và người, tùy chỉnh đội, sao chép, CSV và bản in.

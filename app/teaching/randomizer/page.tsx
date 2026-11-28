@@ -5,7 +5,6 @@ import { CircleDot, Flag, Layers, UserRound } from "lucide-react";
 import { account } from "@/lib/supabase";
 import { classroomPages } from "@/lib/classroom-server";
 import { RandomizerLayout } from "@/components/randomizer/RandomizerLayout";
-import "./randomizer.css";
 
 export const metadata: Metadata = { title: "Công cụ lớp học", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";

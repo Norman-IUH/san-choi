@@ -3,10 +3,6 @@ import Link from "next/link";
 import { ClassroomRace } from "@/components/randomizer/ClassroomRace";
 import { classroomPages } from "@/lib/classroom-server";
 import { account } from "@/lib/supabase";
-import "../randomizer.css";
-import "../wheel/wheel.css";
-import "../picker/picker.css";
-import "../race.css";
 
 export const metadata: Metadata = { title: "Đua vịt", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";

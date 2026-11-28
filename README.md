@@ -1,5 +1,7 @@
 # Sân Chơi
 
+Giáo viên mở **Công cụ lớp học** để dùng vòng quay, gọi tên, đua vịt, đua ngựa hoặc chia nhóm. [Hướng dẫn công cụ chọn ngẫu nhiên](docs/CLASSROOM_RANDOMIZER.md)
+
 Ứng dụng tiếng Việt dành cho giáo viên soạn hoạt động tương tác, giảng dạy tiếng Anh, quản lý lớp học, tổ chức phòng chơi trực tiếp và theo dõi kết quả. Phiên bản chức năng hiện tại là **V1.6C** (đang ổn định hóa và chuẩn hóa bàn giao ở **V1.6D**).
 
 ## Phạm vi tính năng hiện có (V1.6C)

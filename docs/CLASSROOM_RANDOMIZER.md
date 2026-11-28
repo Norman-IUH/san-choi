@@ -1,4 +1,4 @@
-# Classroom Randomizer — V1.7A.1 đến V1.7A.8
+# Classroom Randomizer — V1.7A.1 đến V1.7A.9
 
 Tài liệu mô tả Shared Classroom Randomizer Engine dùng chung cho các công cụ lớp học V1.7 (Random Wheel, Random Student Picker, Duck Race, Horse Race, Random Team Generator và các công cụ random bổ sung).
 
@@ -168,3 +168,5 @@ const sizedTeams = splitBySize(defaultRandomSource, participants, 5);
 5. Mở **Lịch sử phiên** để xem thứ tự và số người còn lại ở từng lượt, hoặc khôi phục người đã loại. Khi hết người, cần khôi phục hoặc đặt lại. Đặt lại có xác nhận khi đã có lịch sử. Tải lại trang xóa phiên, danh sách, trọng số và lịch sử.
 
 Trình chiếu dùng Fullscreen API hoặc hộp thoại toàn màn hình khi trình duyệt thiếu API. Lượt đang chạy tính theo thời gian thực và kết thúc khi trang có thể vẽ lại. Phiên và tên chỉ nằm trong bộ nhớ trình duyệt.
+
+A.9 gom CSS của các công cụ trong layout Randomizer và dùng chung `PresentationStage` cho sân khấu, đóng bằng bàn phím và trả focus. Khi tải hoặc Chọn tất cả, công cụ vẫn tôn trọng danh sách loại của phiên.

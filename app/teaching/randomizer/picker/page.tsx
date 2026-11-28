@@ -3,9 +3,6 @@ import Link from "next/link";
 import { StudentPicker } from "@/components/randomizer/StudentPicker";
 import { classroomPages } from "@/lib/classroom-server";
 import { account } from "@/lib/supabase";
-import "../randomizer.css";
-import "../wheel/wheel.css";
-import "./picker.css";
 
 export const metadata: Metadata = { title: "Gọi học sinh ngẫu nhiên", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
