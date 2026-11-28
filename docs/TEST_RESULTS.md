@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7B.1 Classroom Timer · 28/11/2026
+
+Hai test đồng hồ đạt. Chromium **3/3** với fixture local trên desktop, tablet và mobile. Kiểm tra trang cần đăng nhập, đếm theo clock khi nhảy thời gian, tạm dừng, cộng giờ, bấm giờ, chuyển pha Pomodoro và focus khi trình chiếu. [Ảnh cục bộ](../output/playwright/v17-tools).
+
 ## V1.7A.9 Randomizer Polish · 28/11/2026
 
 Playwright **23 đạt, 4 bỏ qua theo cấu hình desktop-only**. Đã chạy lại luồng Hub → Horse → tải roster sau khi dùng cùng layout CSS. Hồi quy Hub, phân quyền roster, cả năm công cụ, fullscreen gốc và dự phòng, bàn phím và reduced motion trên ba viewport. Vitest **160/160**, lint, từ vựng và audit runtime đạt. [Ảnh cục bộ](../output/playwright/v17).

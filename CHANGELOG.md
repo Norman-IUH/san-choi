@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7B.1] — Classroom Timer
+
+- Thêm đếm ngược, bấm giờ và Pomodoro. Hỗ trợ preset, tạm dừng, cộng/trừ thời gian, chuông báo và trình chiếu.
+
 ## [V1.7A.9] — Randomizer Polish
 
 - Tập trung CSS tại layout để giữ phiên ổn định khi chuyển từ hub sang công cụ. Dùng chung sân khấu toàn màn hình, focus và hộp thoại dự phòng.

@@ -1,0 +1,17 @@
+.classroom-tool .randomizer-stage{aspect-ratio:auto;background:#162f47;align-content:safe center;overflow:auto}
+.classroom-tool .randomizer-stage:fullscreen,.classroom-tool .randomizer-dialog[open]{overflow:auto}
+.classroom-timer{width:100%;min-width:0;justify-items:center;padding:.5rem}
+.classroom-time-ring{--diameter:min(65vw,40dvh,28rem);width:var(--diameter);aspect-ratio:1;display:grid;place-items:center;padding:.55rem;border-radius:50%;background:conic-gradient(#c7ec8f var(--remaining),#375771 0)}
+.classroom-time-ring>div{background:#192d42;color:#fff;border-radius:50%;width:100%;height:100%;display:grid;place-content:center;text-align:center}
+.classroom-time-ring p{color:#cdedd0;font-size:clamp(.8rem,2vw,1.3rem)}
+.classroom-time-ring strong{font-size:clamp(1.6rem,7vw,5rem);font-variant-numeric:tabular-nums;letter-spacing:-.055em;line-height:1.1}
+.classroom-controls{display:flex;gap:.45rem;flex-wrap:wrap;align-items:end;justify-content:center}
+.classroom-controls label{display:grid;gap:.25rem;min-width:0;max-width:100%}
+.classroom-controls label.check{display:flex;align-items:center;min-height:44px}
+.classroom-controls input,.classroom-controls select{color:#17304a}
+.classroom-controls input[type=number]{width:7rem}
+.classroom-tool .button.primary{background:#d9f7a8;color:#18362d}
+.classroom-tool-settings{max-width:100%;margin-inline:auto;padding:.4rem}
+.classroom-tool-settings summary{cursor:pointer;font-weight:800;padding:.45rem}
+.classroom-tool-settings .classroom-controls{margin-block:.45rem}
+.classroom-clock-message:empty{display:none}
