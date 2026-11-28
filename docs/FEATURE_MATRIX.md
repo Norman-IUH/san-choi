@@ -23,6 +23,7 @@
 | Xúc xắc ảo | V1.7B.3 | Đã kiểm thử cục bộ | `/teaching/tools/dice`, D4–D20, chữ, từ vựng, ảnh trong tab và mặt tùy chỉnh. |
 | Sơ đồ lớp học | V1.7B.4 | Đã kiểm thử cục bộ | `/teaching/tools/seating`, kéo thả, bàn phím, khóa, hoàn tác và CSV. |
 | Tín hiệu lớp học | V1.7B.5 | Đã kiểm thử cục bộ | `/teaching/tools/signals`, bốn tín hiệu, đồng hồ, thông điệp, màu và chuông. |
+| Màn hình lớp học | V1.7B.6 | Đã kiểm thử cục bộ | `/teaching/tools/screen`, tám loại tiện ích, preset, chỉnh bố cục, stage 16:9. |
 | Mở rộng học liệu, RC & Production | V1.8–V2.0 | Kế hoạch (Roadmap) | Mở rộng IPA/audio Movers & Flyers, kiểm thử tải/thiết bị thật, tách project production & phát hành |
 
 ---

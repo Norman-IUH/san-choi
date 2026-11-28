@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7B.6 Classroom Screen · 28/11/2026
+
+Unit test chặn bố cục sai và chỉ lưu cấu hình đạt. Chromium **3/3** kiểm tra thêm xúc xắc thật, đổi thứ tự, độ rộng, nội dung văn bản, kiểm tra localStorage, fullscreen native/fallback và giữ trạng thái khi chuyển sân khấu. [Ảnh cục bộ](../output/playwright/classroom-screen).
+
 ## V1.7B.5 Classroom Signals · 28/11/2026
 
 Unit test preset và thiết bị thiếu Web Audio đạt. Chromium **3/3** kiểm tra đồng hồ, tùy chỉnh thông điệp theo preset, bàn phím, âm mặc định tắt và trình chiếu. [Ảnh cục bộ](../output/playwright/classroom-signals).

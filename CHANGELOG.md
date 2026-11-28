@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7B.6] — Classroom Screen
+
+- Ghép tám tiện ích trên màn hình lớp học, tùy chỉnh bố cục theo mẫu, đổi nền, di chuyển, thay kích thước và trình chiếu. Chỉ lưu kiểu, vị trí, kích thước và nền.
+
 ## [V1.7B.5] — Classroom Signals
 
 - Thêm đèn trạng thái, đồng hồ và tín hiệu im lặng, thảo luận, làm bài, nghỉ. Mỗi tín hiệu có thông điệp và màu tùy chỉnh.

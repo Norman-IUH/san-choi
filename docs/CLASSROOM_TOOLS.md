@@ -19,3 +19,7 @@ Tải một lớp hoặc nhập danh sách. Đánh dấu vắng trước khi x�
 ## Tín hiệu lớp học
 
 Chọn **Im lặng**, **Thảo luận nhóm**, **Làm bài** hoặc **Nghỉ giải lao**. Mở **Cài đặt tín hiệu** để đổi riêng nội dung và màu của trạng thái đang chọn. Chuông mặc định tắt. Chọn một tiếng hoặc hai tiếng rồi bấm tín hiệu để phát âm.
+
+## Màn hình lớp học
+
+Chọn bố cục mẫu hoặc thêm tối đa 12 tiện ích. Dùng **Lên**, **Xuống**, **Mở rộng**, **Thu hẹp** và **Xóa tiện ích** để sắp xếp. Chế độ trình chiếu 16:9 ẩn nút sửa bố cục. **Lưu bố cục** lưu nền, loại và độ rộng tiện ích trên thiết bị. Nội dung văn bản, ảnh, điểm, roster, lịch sử và thời gian chỉ thuộc phiên đang mở.

@@ -34,7 +34,7 @@ function playNote() {
   }
 }
 
-export function StudentPicker({ classrooms }: { classrooms: { id: string; name: string }[] }) {
+export function StudentPicker({ classrooms, embedded }: { classrooms: { id: string; name: string }[]; embedded?: boolean }) {
   const [mode, setMode] = useState<keyof typeof modes>("slot");
   const [count, setCount] = useState("1");
   const [replacement, setReplacement] = useState(false);
@@ -106,7 +106,7 @@ export function StudentPicker({ classrooms }: { classrooms: { id: string; name: 
     </div>;
   }
 
-  return <RandomizerLayout title="Phiên gọi tên" classrooms={classrooms} locked={busy} renderStage={renderStage}
+  return <RandomizerLayout title="Phiên gọi tên" classrooms={classrooms} embedded={embedded} locked={busy} renderStage={renderStage}
     renderSettings={() => <>
       <label>Số lượt gọi<input type="number" min={1} max={200} step={1} value={count} onChange={event => setCount(event.target.value)}/></label>
       <label className="check"><input type="checkbox" checked={replacement} onChange={event => setReplacement(event.target.checked)}/> Chọn có hoàn lại</label>

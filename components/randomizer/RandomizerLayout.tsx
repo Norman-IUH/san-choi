@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useId, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { createSession, remaining, reset, undo, type RandomizerSession } from "@/lib/randomizer";
 import { ParticipantSelector } from "./ParticipantSelector";
 import { PresentationStage } from "@/components/teaching/PresentationStage";
@@ -23,14 +23,16 @@ export type StageControls = {
   rosterLoading: boolean;
 };
 
-export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", renderStage, renderSettings, renderHistory, locked }: {
+export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", renderStage, renderSettings, renderHistory, locked, embedded }: {
   classrooms: { id: string; name: string }[];
   title?: string;
   renderStage?: (controls: StageControls) => ReactNode;
   renderSettings?: (controls: StageControls) => ReactNode;
   renderHistory?: (controls: StageControls) => ReactNode;
   locked?: boolean;
+  embedded?: boolean;
 }) {
+  const titleId = useId();
   const [session, setSession] = useState(() => createSession([]));
   const [sound, setSound] = useState(false);
   const [reduce, setReduce] = useState(false);
@@ -63,13 +65,13 @@ export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", re
     </div>
   </fieldset>;
 
-  return <section id="randomizer-session" className="stack" aria-labelledby="randomizer-session-title"
+  return <section id={embedded ? undefined : "randomizer-session"} className="stack" aria-labelledby={titleId}
     data-reduced-motion={reducedMotion} data-sound={sound}>
-    <header className="randomizer-session-header"><h2 id="randomizer-session-title">{title}</h2></header>
-    <div className="randomizer-workspace">
+    <header className="randomizer-session-header"><h2 id={titleId}>{title}</h2></header>
+    <div className={embedded ? "stack randomizer-embedded" : "randomizer-workspace"}>
       {renderSettings ? <details className="wheel-participants" ref={openParticipantsOnDesktop}><summary>Danh sách tham gia</summary>{selector}</details> : selector}
       <div className="stack randomizer-workspace-main">
-        <PresentationStage>{presentation}</PresentationStage>
+        {embedded ? presentation : <PresentationStage>{presentation}</PresentationStage>}
         {renderSettings ? <details className="panel wheel-details"><summary>Cài đặt phiên</summary>{settings}</details> :
           <section className="panel stack" aria-labelledby="randomizer-settings"><h3 id="randomizer-settings">Cài đặt phiên</h3>{settings}</section>}
         {renderHistory?.(controls)}

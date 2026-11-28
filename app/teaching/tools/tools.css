@@ -51,6 +51,28 @@
 .signal-message{width:min(100%,46rem);overflow-wrap:anywhere;padding:.5rem}
 .signal-message h2{font-size:clamp(1.5rem,6vw,3.9rem)}
 .classroom-signals .button[aria-pressed=true]{background:#d9f7a8;color:#18362d}
+.presentation-host,.presentation-content{width:100%;min-width:0}
+.classroom-screen{--screen-bg:#134154;--tile:#eef8f1;--tile-ink:#173042;min-width:0;padding:.65rem;border-radius:1rem;background:var(--screen-bg)}
+.classroom-screen[data-theme=paper]{--screen-bg:#7b593d;--tile:#fff4d9}
+.classroom-screen[data-theme=night]{--screen-bg:#202339;--tile:#dedcf1;--tile-ink:#302352}
+.classroom-screen[data-present=true]{min-height:min(56.25vw,78dvh)}
+.screen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.screen-widget{background:var(--tile);color:var(--tile-ink);padding:.75rem;min-width:0;border-radius:.8rem;overflow-wrap:anywhere}
+.screen-widget[data-wide=true]{grid-column:1/-1}
+.screen-widget h2{margin-bottom:.4rem}
+.screen-widget-tools{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.45rem}
+.screen-widget-tools .button{padding:.3rem .45rem;font-size:.8rem}
+.screen-widget img{max-width:100%;max-height:45dvh;object-fit:contain}
+.screen-widget .classroom-timeofday{font-size:clamp(2rem,7vw,5rem)}
+.screen-widget .classroom-timer{--diameter:min(38vw,32dvh,16rem)}
+.screen-widget .classroom-time-ring{width:min(100%,var(--diameter))}
+.screen-widget .classroom-time-ring strong{font-size:clamp(1.3rem,5vw,3rem)}
+.screen-widget .picker-stage{background:#184d55;color:#fff;border-radius:.6rem}
+.screen-widget .dice-total{color:#18362d}
+.screen-text-preview{white-space:pre-wrap;font-size:clamp(1.2rem,4vw,2.75rem)}
+[data-present=true] .screen-text-preview{margin:1rem 0}
+[data-present=true] .screen-widget:has(.screen-text-preview) label:has(textarea){display:none}
+@media(max-width:650px){.screen-grid{grid-template-columns:minmax(0,1fr)}}
 @media print{
   body:has(.seating-workspace) :is(header,footer,.wheel-participants,.randomizer-session-header,.wheel-details,.classroom-controls,.seat-card .check,.randomizer-stage>.button){display:none!important}
   body:has(.seating-workspace) .randomizer-workspace{display:block}

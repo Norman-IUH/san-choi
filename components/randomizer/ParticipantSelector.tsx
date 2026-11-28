@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition, type Dispatch, type SetStateAction } from "react";
+import { useId, useRef, useState, useTransition, type Dispatch, type SetStateAction } from "react";
 import { appendParticipantNames } from "@/lib/randomizer-editor";
 import { exclude, fromClassroomRoster, MAX_PARTICIPANTS, parseParticipants, participantNameSchema, remaining, restore,
   createSession, type ClassroomRosterRow, type RandomizerSession } from "@/lib/randomizer";
@@ -14,6 +14,7 @@ type Props = {
 };
 
 export function ParticipantSelector({ classrooms, session, setSession, locked, onLoading }: Props) {
+  const titleId = useId();
   const [classroom, setClassroom] = useState("");
   const [names, setNames] = useState("");
   const [search, setSearch] = useState("");
@@ -60,8 +61,8 @@ export function ParticipantSelector({ classrooms, session, setSession, locked, o
     }
   }
 
-  return <section aria-labelledby="randomizer-participants" className="panel stack randomizer-participants">
-    <h3 id="randomizer-participants">Người tham gia</h3>
+  return <section aria-labelledby={titleId} className="panel stack randomizer-participants">
+    <h3 id={titleId}>Người tham gia</h3>
     <fieldset className="stack randomizer-fields" disabled={loading || locked}>
       <div className="stack">
         <label>Lớp học<select aria-label="Lớp học" value={classroom} onChange={event => setClassroom(event.target.value)}>
