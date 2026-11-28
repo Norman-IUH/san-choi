@@ -2,6 +2,15 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7A.1] — Shared Classroom Randomizer Engine (`feat/v17a-classroom-randomizer`)
+
+- Thêm Shared Classroom Randomizer Engine trong `lib/randomizer/` (độc lập React/Next.js/Supabase/DOM/animation): participant model (`types.ts`, `participants.ts`), random algorithms không thiên lệch (`random.ts`), chia đội cân bằng (`teams.ts`) và session state bất biến (`session.ts`), re-export qua `index.ts`.
+- Participant model hỗ trợ ID ổn định, tên hiển thị, active/inactive, trọng số nguyên dương tùy chọn, chuyển đổi từ roster lớp học (`fromClassroomRoster`), tối đa 200 người; không dùng tên làm khóa và không chứa mã học sinh/secret/dữ liệu phụ huynh.
+- Random: `randomInt` (rejection sampling tránh modulo bias), uniform/weighted pick, Fisher–Yates shuffle, sampling không hoàn lại, random permutation cho kết quả đua; nguồn mặc định Web Crypto + dependency injection cho nguồn random.
+- Session state: chọn có/không hoàn lại, loại người đã chọn, khôi phục, undo, reset, đếm người còn lại và trạng thái exhausted.
+- Chia đội theo số đội (`splitByTeams`) hoặc số thành viên (`splitBySize`), chênh lệch thành viên ≤ 1, không bỏ sót/nhân đôi, loại inactive.
+- Bổ sung `tests/randomizer.test.ts` (41 test) và `docs/CLASSROOM_RANDOMIZER.md`. Chưa triển khai UI (V1.7A.2).
+
 ## [V1.6D] — Stabilization & AI Handoff (`feat/v16d-stabilization-handoff`)
 
 - Kiểm tra và lập hồ sơ bàn giao chi tiết trong `HANDOFF.md`, đồng bộ `CHANGELOG.md`, `README.md`, `AGENTS.md`, `docs/FEATURE_MATRIX.md`, `docs/UPGRADE_ROADMAP.md`, `docs/LIMITATIONS.md`, `docs/DEPLOYMENT.md` và `docs/TEST_RESULTS.md`.

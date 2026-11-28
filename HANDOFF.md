@@ -7,9 +7,9 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 ## 1. Tóm tắt trạng thái hiện tại
 
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
-- **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration).
-- **Mốc hiện tại:** **V1.6D — Stabilization & AI Handoff** trên nhánh `feat/v16d-stabilization-handoff` (tách từ `codex/v16c-live-classroom` @ `4cf508d`).
-- **Mốc kế tiếp theo roadmap:** **V1.7A — Classroom Randomizer Tools** (chưa triển khai trong V1.6D).
+- **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
+- **Mốc hiện tại:** **V1.7A.1 — Shared Randomizer Engine** trên nhánh `feat/v17a-classroom-randomizer` (tách từ `feat/v16d-stabilization-handoff` @ `c2850b4`). Core engine `lib/randomizer/` + 41 unit test đã xong; chưa có UI.
+- **Mốc kế tiếp:** **V1.7A.2** — Tools Hub + UI cho Random Wheel, Random Student Picker, Duck Race, Horse Race và Random Team Generator dựa trên engine.
 
 ---
 
@@ -70,6 +70,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 | `app/classrooms/` | Quản lý lớp, hồ sơ học sinh, mã cá nhân, dashboard tiến độ, xuất PDF/XLSX giáo viên & phụ huynh |
 | `app/live/` | Nhập mã phòng (`/live`), host điều khiển (`/live/host/[id]`), học sinh chơi Realtime (`/live/join/[code]`) |
 | `app/embed/[id]/` & `app/resource/[id]/` | Nhúng iframe công khai (`public` only) và xem học liệu `public`/`unlisted` |
+| `lib/randomizer/` | Shared Classroom Randomizer Engine (participant model, random algorithms, session state, team grouping) — V1.7A.1 |
 | `supabase/migrations/` | 14 migration SQL additive theo thứ tự thời gian |
 | `scripts/vocabulary-coverage.mjs` | Kiểm tra độ phủ 440 mục từ + 194 mục lô B2 |
 
@@ -142,8 +143,9 @@ node -e "const {spawnSync}=require('child_process'); const r=spawnSync('npx.cmd'
 
 ## 9. Lộ trình tiếp theo & Yêu cầu cho V1.7
 
-- **V1.6D** — Stabilization & AI Handoff *(nhánh hiện tại)*
-- **V1.7A** — Classroom Randomizer Tools: `Random Wheel`, `Duck Race`, `Horse Race`, `Random Student Picker`, `Random Team Generator`
+- **V1.6D** — Stabilization & AI Handoff *(đã nghiệm thu)*
+- **V1.7A.1** — Shared Randomizer Engine *(nhánh hiện tại; core engine + tests xong, chưa có UI)*
+- **V1.7A.2** — Classroom Randomizer Tools: `Random Wheel`, `Duck Race`, `Horse Race`, `Random Student Picker`, `Random Team Generator`
 - **V1.7B** — Classroom Management Tools: `Classroom Timer`, `Team Scoreboard`, `Virtual Dice`, `Seating Planner`, `Traffic Light`
 - **V1.7C** — Interactive Classroom Experience: `Live Poll`, `Classroom Screen`
 - **V1.8** — English Content Expansion (bổ sung IPA/ví dụ/audio cho Movers & Flyers, kiểm duyệt từ vựng và audio Phonics)

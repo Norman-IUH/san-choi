@@ -1,5 +1,18 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7A.1 Shared Randomizer Engine · 28/11/2026
+
+| Hạng mục | Kết quả |
+|---|---|
+| Mã nguồn | Thêm `lib/randomizer/` (6 tệp) + `tests/randomizer.test.ts`. Không thay đổi app, kiến trúc hay framework hiện tại. |
+| Lint & Typecheck | `npm run lint` và `npm run typecheck` đạt (0 warning). |
+| Unit & DB Integration | `npm test` đạt **21/21 file, 144/144 test** (103 test cũ + 41 test randomizer mới). |
+| Vocabulary | `npm run vocabulary:check` đạt (440 mục từ, 194 mục lô B2). |
+| Build | `npm run build` đạt (Next.js 16.4.6 Turbopack, 65 trang static/SSG). |
+| Security Audit | `npm audit --omit=dev` báo **0 advisory**. |
+
+Phạm vi test randomizer: empty/single/trùng tên/trùng ID/inactive/trọng số sai, biên random integer, rejection sampling, weighted boundaries, Fisher–Yates, sampling không hoàn lại, chọn nhiều, session history/exhausted/restore/undo/reset, chia đội cân bằng, kích thước đội sai, xếp hạng đua, 200 người và nguồn random injected xác định.
+
 ## V1.6D Stabilization & AI Handoff · 28/11/2026
 
 | Hạng mục | Kết quả |
