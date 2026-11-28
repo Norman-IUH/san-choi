@@ -1,0 +1,73 @@
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+
+const teacher = "11111111-1111-4111-8111-111111111111";
+const own = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const foreign = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const first = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+const second = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const user = { id: teacher, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" };
+const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+const expires_at = Math.floor(Date.now() / 1000) + 3600;
+const access_token = encode({ alg: "HS256", typ: "JWT" }) + "." + encode({
+  sub: teacher, exp: expires_at, iat: expires_at - 3600, role: "authenticated", aud: "authenticated",
+}) + ".dGVzdA";
+const cookie = "base64-" + encode({ user, access_token, refresh_token: "loopback-only", expires_at, expires_in: 3600, token_type: "bearer" });
+let foreignRosterRead = false;
+const fixture = createServer((request, response) => {
+  const url = new URL(request.url, "http://127.0.0.1");
+  const json = (value, status = 200) => {
+    response.writeHead(status, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(value));
+  };
+  if (request.headers.authorization !== "Bearer " + access_token) return json({ message: "Fixture requires a synthetic session" }, 401);
+  if (url.pathname === "/auth/v1/user") return json(user);
+  if (url.pathname === "/rest/v1/profiles") return json({ role: "teacher", display_name: "Giáo viên mẫu" });
+  if (url.pathname === "/rest/v1/classrooms") {
+    if (url.searchParams.get("owner_id") !== "eq." + teacher || url.searchParams.get("archived_at") !== "is.null") return json({ message: "Missing classroom scope" }, 400);
+    const id = url.searchParams.get("id");
+    return json(!id || id === "eq." + own ? [{ id: own, name: "Lớp mẫu · Starters" }] : []);
+  }
+  if (url.pathname === "/rest/v1/classroom_members") {
+    if (url.searchParams.get("classroom_id") === "eq." + foreign) foreignRosterRead = true;
+    if (url.searchParams.get("classroom_id") !== "eq." + own || url.searchParams.get("owner_id") !== "eq." + teacher ||
+        url.searchParams.get("students.owner_id") !== "eq." + teacher || url.searchParams.get("removed_at") !== "is.null" ||
+        url.searchParams.get("students.archived_at") !== "is.null" ||
+        url.searchParams.get("select") !== "removed_at,students!inner(id,name,archived_at)") return json({ message: "Missing roster scope" }, 400);
+    return json([
+      { removed_at: null, students: { id: first, name: "Minh", archived_at: null } },
+      { removed_at: null, students: { id: second, name: "Minh", archived_at: null } },
+      { removed_at: "2026-01-01", students: { id: "removed", name: "Đã rời lớp", archived_at: null } },
+      { removed_at: null, students: { id: "archived", name: "Đã lưu trữ", archived_at: "2026-01-01" } },
+    ]);
+  }
+  return json({ message: "Fixture route unavailable" }, 404);
+});
+
+await new Promise((resolve, reject) => fixture.once("error", reject).listen(0, "127.0.0.1", resolve));
+const base = "http://localhost:3052";
+const env = {
+  ...process.env, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:" + fixture.address().port,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local-fixture", SUPABASE_SECRET_KEY: "",
+  TEACHING_MODE: "development", TEACHER_ACCOUNT_ID: "", VERCEL_ENV: "",
+  VOICE_RECORDING_ENABLED: "0", VOICE_RECORDING_RELEASE_APPROVED: "0", APP_URL: base,
+  PLAYWRIGHT_BASE_URL: base, RANDOMIZER_FIXTURE_COOKIE: cookie,
+};
+const run = args => spawn(process.execPath, args, { env, stdio: "inherit" });
+let app;
+try {
+  if (await fetch(base).then(() => true, () => false)) throw Error("Port 3052 already in use");
+  app = run(["node_modules/next/dist/bin/next", "dev", "--hostname", "localhost", "--port", "3052"]);
+  let ready = false;
+  for (let i = 0; i < 70; i++) {
+    if (await fetch(base + "/login").then(result => result.ok, () => false)) { ready = true; break; }
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+  if (!ready) throw Error("Local Next.js did not start");
+  const test = run(["node_modules/@playwright/test/cli.js", "test", "randomizer.spec.ts", "--workers=1", "--reporter=line", "--output=output/playwright/v17a2"]);
+  process.exitCode = await new Promise(resolve => test.on("exit", resolve));
+  if (foreignRosterRead) throw Error("The server queried a roster before confirming ownership");
+} finally {
+  app?.kill();
+  fixture.close();
+}

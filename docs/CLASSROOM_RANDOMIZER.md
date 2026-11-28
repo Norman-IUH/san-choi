@@ -1,8 +1,17 @@
-# Classroom Randomizer Engine — V1.7A.1
+# Classroom Randomizer — V1.7A.1 và V1.7A.2
 
 Tài liệu mô tả Shared Classroom Randomizer Engine dùng chung cho các công cụ lớp học V1.7 (Random Wheel, Random Student Picker, Duck Race, Horse Race, Random Team Generator và các công cụ random bổ sung).
 
-> **Trạng thái:** V1.7A.1 chỉ hoàn thành **core engine + unit tests**. Chưa có UI, Tools Hub, hay bất kỳ công cụ randomizer cụ thể nào. V1.7A chỉ hoàn tất khi các công cụ UI được xây dựng trên engine này (xem mục "Lộ trình tích hợp").
+> **Trạng thái:** V1.7A.1 cung cấp engine. V1.7A.2 cung cấp hub và giao diện chuẩn bị phiên tại `/teaching/randomizer`. Năm công cụ riêng vẫn hiện trạng thái **Đang phát triển**.
+
+## Sử dụng hub
+
+- Trong **Công cụ → Chuẩn bị phiên**, nhập mỗi tên một dòng hoặc tải lớp. Tải lớp thay thế danh sách phiên. Tên trùng nhau giữ ID riêng.
+- **Chọn tất cả** và **Bỏ chọn tất cả** áp dụng cho toàn bộ danh sách. Điều kiện tìm kiếm chỉ giới hạn phần hiển thị. Người đã đánh dấu vắng giữ trạng thái vắng cho đến khi khôi phục, hoàn tác hoặc đặt lại phiên.
+- **Đặt lại phiên** giữ danh sách, bật lại lựa chọn và xóa lịch sử vắng mặt. Danh sách nằm trong bộ nhớ tab và mất khi tải lại. Toàn màn hình chỉ hiện tổng số đang tham gia.
+- Máy chủ xác thực giáo viên và kiểm tra lớp thuộc quyền sở hữu trước khi đọc roster. Chỉ trả ID và tên của thành viên còn hoạt động, tối đa 200 người. Thiết lập âm thanh và giảm chuyển động dùng chung trong phiên. Sân khấu chuẩn bị hiện tại không phát hiệu ứng.
+- Công cụ cụ thể có thể truyền `renderStage` từ Client Component vào `RandomizerLayout` để dùng phiên, thiết lập và sân khấu toàn màn hình. `ParticipantSelector` cũng có thể dùng độc lập với session do công cụ quản lý.
+- Chạy `node scripts/randomizer-e2e.mjs` để kiểm tra bằng trình duyệt với Auth/REST fixture và dữ liệu tổng hợp trên loopback.
 
 ---
 
@@ -136,8 +145,8 @@ const sizedTeams = splitBySize(undefined, participants, 5);
 
 ## 8. Lộ trình tích hợp (V1.7A.2+)
 
-1. **Tools Hub / UI** — xây giao diện cho từng công cụ, gọi các hàm engine trên với `defaultRandomSource`.
-2. **Random Wheel** — `weightedPick` + `pick({ replacement })` cho vòng quay; kết quả lưu vào `session.history`.
+1. **Tools Hub / UI** — hub và giao diện phiên dùng chung đã có. Các công cụ cụ thể dùng `defaultRandomSource` khi thực hiện lượt chọn.
+2. **Random Wheel** — gọi `pick` với tùy chọn `weighted` và `replacement`; kết quả lưu vào `session.history` trước khi tạo animation.
 3. **Random Student Picker** — `pick({ count, replacement: false })` + `exclude`/`undo`/`reset`.
 4. **Duck Race / Horse Race** — `randomPermutation` để xếp hạng; `splitByTeams` cho chế độ đội.
 5. **Random Team Generator** — `splitByTeams` / `splitBySize`.

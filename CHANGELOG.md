@@ -2,6 +2,13 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7A.2] — Classroom Tools Hub & Participant Selector
+
+- Thêm **Công cụ** vào điều hướng và hub giáo viên `/teaching/randomizer`. Năm thẻ có bản xem trước và trạng thái đang phát triển.
+- Chọn người từ lớp đang hoạt động hoặc nhập tay, tối đa 200 người. Hỗ trợ sửa tên, tìm, chọn/bỏ chọn, đánh dấu vắng, khôi phục, hoàn tác và đặt lại phiên. Hai người trùng tên giữ ID riêng.
+- Thêm sân khấu 16:9, toàn màn hình, cài đặt phiên và giảm chuyển động theo thiết bị. Roster được kiểm tra quyền phía máy chủ và kết quả chỉ gồm ID và tên.
+- Thêm kiểm thử trình duyệt với fixture loopback. Xem [kết quả kiểm thử](docs/TEST_RESULTS.md).
+
 ## [V1.7A.1] — Shared Classroom Randomizer Engine (`feat/v17a-classroom-randomizer`)
 
 - Thêm Shared Classroom Randomizer Engine trong `lib/randomizer/` (độc lập React/Next.js/Supabase/DOM/animation): participant model (`types.ts`, `participants.ts`), random algorithms không thiên lệch (`random.ts`), chia đội cân bằng (`teams.ts`) và session state bất biến (`session.ts`), re-export qua `index.ts`.

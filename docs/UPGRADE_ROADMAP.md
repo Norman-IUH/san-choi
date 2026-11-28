@@ -16,7 +16,7 @@
 | V1.6B Lớp học & Tiến độ học sinh | Đạt trên nhánh review (`codex/v16b-classroom-progress`) | Lớp học, hồ sơ, mã cá nhân, bài giao lớp, dashboard và PDF/XLSX riêng. [Hướng dẫn](CLASSROOMS.md). |
 | V1.6C Live Classroom & Công cụ tạo bài | Đạt trên nhánh review (`codex/v16c-live-classroom`) | Phòng Realtime, bảng vinh danh tùy chọn, tạo bản nháp từ học liệu và iframe công khai. [Hướng dẫn](LIVE_CLASSROOM.md). |
 | **V1.6D Stabilization & AI Handoff** | **Đạt — đã nghiệm thu (`feat/v16d-stabilization-handoff`)** | Chuẩn hóa `HANDOFF.md`, `CHANGELOG.md`, đồng bộ tài liệu, security hardening & runbook bảo mật, hồi quy cục bộ đầy đủ và cập nhật roadmap V1.7–V2.0. |
-| V1.7A Classroom Randomizer Tools | Đang thực hiện (V1.7A.1 engine xong, chưa có UI) | V1.7A.1 đã thêm Shared Randomizer Engine `lib/randomizer/` + 41 unit test; V1.7A.2 sẽ xây UI Random Wheel, Duck Race, Horse Race, Random Student Picker, Random Team Generator. |
+| V1.7A Classroom Randomizer Tools | Engine và hub V1.7A.2 đã có | Năm công cụ hiện bản xem trước. V1.7A.3 sẽ triển khai Random Wheel trên nền phiên dùng chung. |
 | V1.7B Classroom Management Tools | Planned (Chưa triển khai) | Classroom Timer, Team Scoreboard, Virtual Dice, Seating Planner, Traffic Light. |
 | V1.7C Interactive Classroom Experience | Planned (Chưa triển khai) | Live Poll, Classroom Screen. |
 | V1.8 English Content Expansion | Planned (Chưa triển khai) | Mở rộng IPA, câu ví dụ, audio/ảnh cho A1 Movers & A2 Flyers, hoàn tất rà soát học liệu B2 & Phonics. |
@@ -25,7 +25,7 @@
 
 ---
 
-## Kế hoạch triển khai V1.7A–V1.7C (Dự kiến, chưa code)
+## Tiến độ và kế hoạch V1.7A–V1.7C
 
 ### Nguyên tắc kiến trúc & UX chung cho V1.7
 
@@ -36,7 +36,9 @@
 
 ### V1.7A — Classroom Randomizer Tools
 
-**V1.7A.1 (hoàn thành):** Shared Randomizer Engine trong `lib/randomizer/` — participant model, random algorithms, session state và team grouping (xem [CLASSROOM_RANDOMIZER.md](CLASSROOM_RANDOMIZER.md)). V1.7A.2 sẽ xây UI cho các công cụ bên dưới.
+**V1.7A.1 và V1.7A.2 đã hoàn thành:** Shared Randomizer Engine trong `lib/randomizer/`, hub giáo viên, chọn người, roster và sân khấu dùng chung. [Hướng dẫn](CLASSROOM_RANDOMIZER.md).
+
+**V1.7A.3:** Random Wheel lấy kết quả qua `pick`, tách kết quả khỏi animation, hỗ trợ giảm chuyển động, toàn màn hình và hoàn tác.
 
 1. **Random Wheel:** Vòng quay chọn ngẫu nhiên học sinh từ lớp đã chọn hoặc danh sách tùy chỉnh; hỗ trợ loại trừ người đã trúng lượt trước và giảm chuyển động.
 2. **Duck Race & Horse Race:** Trò chơi đua ngẫu nhiên trực quan cho lớp học (chọn thí sinh từ danh sách lớp/tổ, cài thời lượng ngắn 5–30s, chế độ giảm chuyển động hiển thị kết quả an toàn).

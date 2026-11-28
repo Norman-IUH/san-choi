@@ -17,7 +17,7 @@
 | Lớp học & Tiến độ học sinh | V1.6B | Đã triển khai | Lớp, hồ sơ học sinh, nhập CSV/XLSX, mã cá nhân dạng hash, bài giao lớp, dashboard & PDF/XLSX riêng |
 | Phòng trực tiếp, Tạo nhanh & Nhúng iframe | V1.6C | Đã triển khai | Phòng Realtime (4 mẫu, tối đa 30 người), bảng vinh danh tùy chọn, `/activities/generate`, `/embed/[id]` |
 | Ổn định hóa & Bàn giao AI | V1.6D | Đang nghiệm thu | `HANDOFF.md`, `CHANGELOG.md`, đồng bộ tài liệu, hardening server actions, runbook bảo mật & E2E cô lập |
-| Công cụ lớp học Randomizer, Quản lý & Tương tác | V1.7A–C | Kế hoạch (Roadmap) | 12 công cụ lớp học mới trên nền `classrooms`/`students` hiện có — chưa triển khai |
+| Công cụ lớp học Randomizer | V1.7A.2 | Hub và giao diện phiên đã có | `/teaching/randomizer`, roster theo quyền giáo viên, nhập tay, phiên dùng chung và toàn màn hình. Năm công cụ riêng đang phát triển. |
 | Mở rộng học liệu, RC & Production | V1.8–V2.0 | Kế hoạch (Roadmap) | Mở rộng IPA/audio Movers & Flyers, kiểm thử tải/thiết bị thật, tách project production & phát hành |
 
 ---
@@ -79,7 +79,7 @@
 | Phòng trực tiếp & Vinh danh (V1.6C) | Quiz, Gameshow, True/False, Image Quiz qua Realtime Broadcast (tối đa 30 người, hết hạn 4 giờ), bảng vinh danh cá nhân/2 đội tùy chọn |
 | Tạo nhanh & Nhúng (V1.6C) | `/activities/generate` tạo bản nháp từ quy tắc nội bộ; `/embed/[id]` cung cấp iframe cho hoạt động `public` đã xuất bản |
 
-### V1.7–V2.0 · Lộ trình dự kiến (Chưa triển khai)
+### V1.7–V2.0 · Lộ trình tiếp theo
 
 | Phiên bản | Công cụ / Hạng mục dự kiến | Ghi chú kiến trúc |
 |---|---|---|

@@ -1,5 +1,16 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7A.2 Classroom Tools Hub · 28/11/2026
+
+| Hạng mục | Kết quả |
+|---|---|
+| Cổng chất lượng | Lint, typecheck và production build đạt. Vitest **22 file, 146 bài**. Vocabulary check xác minh 440 mục và 194 mục lô B2. Audit dependency runtime báo 0 lỗ hổng. |
+| Hub và danh sách | 4 lượt Playwright đạt. Chạy Chromium desktop 1920 px, mobile 390 px và tablet 820 px. Hai bản sao của bài kiểm thử quyền chỉ chạy trên desktop. Xác nhận đủ năm thẻ đang phát triển, nhập/sửa/tìm/xóa tên, tên trùng có dòng riêng, chọn/bỏ chọn, vắng mặt, khôi phục, hoàn tác và đặt lại phiên. |
+| Roster và quyền | Fixture Auth/REST dùng HTTP loopback. Không có phiên nhận chuyển hướng đăng nhập. Lớp ngoài quyền nhận 404 trước khi đọc thành viên. Lớp của giáo viên loại người đã rời/lưu trữ, chỉ trả ID và tên, dùng cache riêng tư/no-store. Xác nhận trạng thái đang tải, biên 200 người và tải lại xóa danh sách phiên. |
+| Accessibility và trình chiếu | Kiểm tra nhãn, thao tác Enter, trả focus sau khi xóa/thoát toàn màn hình, không tràn ngang ở ba kích thước, giảm chuyển động theo thiết bị và hộp thoại dự phòng khi thiếu Fullscreen API. |
+
+Chạy lại bằng `node scripts/randomizer-e2e.mjs`. [Ảnh kiểm thử cục bộ](../output/playwright/v17a2). Chưa chạy trên Supabase hosted hoặc máy chiếu vật lý.
+
 ## V1.7A.1 Shared Randomizer Engine · 28/11/2026
 
 | Hạng mục | Kết quả |
