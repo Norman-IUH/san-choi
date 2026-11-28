@@ -43,6 +43,14 @@
 .seat-card .button{width:100%;overflow-wrap:anywhere;text-align:left}
 .seat-card .button[aria-pressed=true]{background:#c9f38f}
 .seat-card .check{padding:.3rem}
+.classroom-signals{width:100%;min-width:0;justify-items:center}
+.classroom-timeofday{font-variant-numeric:tabular-nums;font-weight:800;font-size:clamp(1.4rem,4vw,2.8rem)}
+.signal-lamps{display:flex;gap:clamp(.35rem,2vw,1rem);padding:.65rem;background:#0a1a28;border:3px solid #52738a;border-radius:2rem}
+.signal-lamps span{width:clamp(3rem,15vw,8rem);aspect-ratio:1;border-radius:50%;background:#2d4557;box-shadow:inset 0 .25rem .5rem #0005}
+.signal-lamps span[data-lit=true]{background:var(--lamp-color)}
+.signal-message{width:min(100%,46rem);overflow-wrap:anywhere;padding:.5rem}
+.signal-message h2{font-size:clamp(1.5rem,6vw,3.9rem)}
+.classroom-signals .button[aria-pressed=true]{background:#d9f7a8;color:#18362d}
 @media print{
   body:has(.seating-workspace) :is(header,footer,.wheel-participants,.randomizer-session-header,.wheel-details,.classroom-controls,.seat-card .check,.randomizer-stage>.button){display:none!important}
   body:has(.seating-workspace) .randomizer-workspace{display:block}

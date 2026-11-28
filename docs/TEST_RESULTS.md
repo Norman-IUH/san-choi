@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7B.5 Classroom Signals · 28/11/2026
+
+Unit test preset và thiết bị thiếu Web Audio đạt. Chromium **3/3** kiểm tra đồng hồ, tùy chỉnh thông điệp theo preset, bàn phím, âm mặc định tắt và trình chiếu. [Ảnh cục bộ](../output/playwright/classroom-signals).
+
 ## V1.7B.4 Seating Planner · 28/11/2026
 
 Unit test 200 ID, chỗ khóa và học sinh vắng đạt. Chromium **3/3** kiểm tra bỏ qua người vắng, tên trùng, hoán đổi bằng bàn phím, kéo thả desktop, khóa khi chia lại, hoàn tác, nhóm bàn và tải CSV. [Ảnh cục bộ](../output/playwright/classroom-seating).

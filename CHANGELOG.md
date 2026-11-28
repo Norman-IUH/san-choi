@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7B.5] — Classroom Signals
+
+- Thêm đèn trạng thái, đồng hồ và tín hiệu im lặng, thảo luận, làm bài, nghỉ. Mỗi tín hiệu có thông điệp và màu tùy chỉnh.
+
 ## [V1.7B.4] — Seating Planner
 
 - Thêm sơ đồ theo hàng, cột và nhóm bàn. Hỗ trợ xếp ngẫu nhiên, đổi chỗ bằng kéo thả hoặc bàn phím, khóa chỗ, hoàn tác, in và CSV.

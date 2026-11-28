@@ -15,3 +15,7 @@ Chọn kiểu mặt và số xúc xắc. Kiểu tùy chỉnh dùng một nội d
 ## Sơ đồ lớp học
 
 Tải một lớp hoặc nhập danh sách. Đánh dấu vắng trước khi xếp. Chọn số hàng và cột, rồi chọn **Xếp chỗ ngẫu nhiên**. Có thể xem theo hàng, cột hoặc nhóm bàn bốn chỗ. Kéo một chỗ sang chỗ khác hoặc kích hoạt lần lượt hai nút chỗ bằng bàn phím. Khóa chỗ để giữ vị trí, hoặc dùng hoàn tác, in và xuất CSV.
+
+## Tín hiệu lớp học
+
+Chọn **Im lặng**, **Thảo luận nhóm**, **Làm bài** hoặc **Nghỉ giải lao**. Mở **Cài đặt tín hiệu** để đổi riêng nội dung và màu của trạng thái đang chọn. Chuông mặc định tắt. Chọn một tiếng hoặc hai tiếng rồi bấm tín hiệu để phát âm.
