@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { available, defaultRandomSource, exclude } from "@/lib/randomizer";
-import { cancelRace, MAX_RACE_SECONDS, MIN_RACE_SECONDS, pauseRace, planRace, raceStandings, RACE_COUNTDOWN,
+import { cancelRace, MAX_RACE_SECONDS, MIN_RACE_SECONDS, pauseRace, planRace, raceRepresentatives, raceStandings, RACE_COUNTDOWN,
   resumeRace, startRace, updateRace, type RaceState } from "@/lib/randomizer/race";
 import { RandomizerLayout, type StageControls } from "./RandomizerLayout";
 
@@ -18,14 +18,29 @@ function Duck({ color }: { color: string }) {
   </svg>;
 }
 
-export function ClassroomRace({ classrooms }: { classrooms: { id: string; name: string }[] }) {
+function Horse({ color }: { color: string }) {
+  return <svg viewBox="0 0 84 55" aria-hidden="true" className="classroom-racer">
+    <path d="M24 26Q12 20 7 34" fill="none" stroke="#392a32" strokeWidth="5" strokeLinecap="round"/>
+    <path d="M18 34q-2-14 17-13h19l4-13 5 5 6-7 3 11 8 8-4 7-13-1q-3 8-12 9H34q-8 0-16-6Z" fill={color} stroke="#392a32" strokeWidth="2.4"/>
+    <path className="horse-legs" d="m29 37-7 12h-8m21-9 8 10h6m7-11-4 11h-5m15-13 6 10h7" fill="none" stroke="#392a32" strokeWidth="3" strokeLinecap="round"/>
+    <path d="M59 14q-9 7-7 14" fill="none" stroke="#392a32" strokeWidth="4"/>
+    <circle cx="69" cy="22" r="1.9" fill="#392a32"/>
+  </svg>;
+}
+
+export function ClassroomRace({ classrooms, kind = "duck" }: {
+  classrooms: { id: string; name: string }[];
+  kind?: "duck" | "horse";
+}) {
   const [duration, setDuration] = useState(15);
   const [confetti, setConfetti] = useState(false);
+  const [teamCount, setTeamCount] = useState(0);
   const [state, setState] = useState<RaceState | null>(null);
   const active = useRef<RaceState | null>(null);
   const audio = useRef<AudioContext | null>(null);
   const progressing = state?.phase === "countdown" || state?.phase === "running";
   const locked = progressing || state?.phase === "paused";
+  const Racer = kind === "duck" ? Duck : Horse;
 
   function stopAudio() {
     if (audio.current) void audio.current.close().catch(() => {});
@@ -69,13 +84,14 @@ export function ClassroomRace({ classrooms }: { classrooms: { id: string; name: 
     const finished = state?.phase === "finished";
     const elapsed = state?.elapsed ?? 0;
     const validDuration = Number.isInteger(duration) && duration >= MIN_RACE_SECONDS && duration <= MAX_RACE_SECONDS;
+    const validTeams = teamCount === 0 || (Number.isInteger(teamCount) && teamCount >= 2 && teamCount <= roster.length);
     const winner = ranked[0];
     const shown = ranked.slice(0, 8).sort((a, b) => a.lane - b.lane);
     const remaining = Math.ceil(Math.max(0, (state?.plan.duration ?? 0) - Math.max(0, elapsed - RACE_COUNTDOWN)) / 1000);
     function begin(replay = false) {
       const current = active.current;
       if (rosterLoading || (current && ["countdown", "running", "paused"].includes(current.phase))) return;
-      if (!replay && (!roster.length || !validDuration)) return;
+      if (!replay && (!roster.length || !validDuration || !validTeams)) return;
       stopAudio();
       if (sound) {
         try {
@@ -84,14 +100,21 @@ export function ClassroomRace({ classrooms }: { classrooms: { id: string; name: 
           void context.resume().catch(() => { if (audio.current === context) stopAudio(); });
         } catch { /* Optional sound. */ }
       }
-      const plan = replay && current ? current.plan : planRace(defaultRandomSource, roster, duration);
+      const plan = replay && current ? current.plan : planRace(defaultRandomSource, teamCount
+        ? raceRepresentatives(defaultRandomSource, roster, teamCount) : roster, duration);
       change(startRace(plan, performance.now()));
     }
-    return <div className="classroom-race" data-phase={state?.phase ?? "ready"} data-reduced={reducedMotion}>
+    return <div className="classroom-race" data-race={kind} data-phase={state?.phase ?? "ready"} data-reduced={reducedMotion}>
       <div className="classroom-race-controls">
         <label>Thời lượng (giây)<input type="number" min={5} max={120} value={duration || ""} disabled={locked}
           onChange={event => setDuration(Number(event.target.value))}/></label>
-        <button type="button" className="button primary" disabled={locked || rosterLoading || !validDuration || !roster.length}
+        {kind === "horse" && <label>Thi đấu<select value={teamCount ? "teams" : "individual"} disabled={locked}
+          onChange={event => setTeamCount(event.target.value === "teams" ? 2 : 0)}>
+          <option value="individual">Cá nhân</option><option value="teams">Đại diện đội</option>
+        </select></label>}
+        {teamCount !== 0 && <label>Số đội<input type="number" min={2} max={roster.length} value={teamCount} disabled={locked}
+          onChange={event => setTeamCount(Number(event.target.value) || 1)}/></label>}
+        <button type="button" className="button primary" disabled={locked || rosterLoading || !validDuration || !roster.length || !validTeams}
           onClick={() => begin()}>Bắt đầu cuộc đua</button>
         {progressing && <button type="button" className="button" onClick={() => change(pauseRace(active.current!, performance.now()))}>Tạm dừng</button>}
         {state?.phase === "paused" && <button type="button" className="button" onClick={() => change(resumeRace(active.current!, performance.now()))}>Tiếp tục</button>}
@@ -103,18 +126,19 @@ export function ClassroomRace({ classrooms }: { classrooms: { id: string; name: 
           !roster.some(person => person.id === row.participant.id))}
           onClick={() => begin(true)}>Chơi lại cuộc đua</button>}
       </div>
+      {!validTeams && <p role="alert">Cần ít nhất hai đội. Mỗi đội cần một người đại diện.</p>}
       <p className="classroom-race-status" role="status">
         {state?.phase === "countdown" ? `Xuất phát sau ${Math.ceil((RACE_COUNTDOWN - elapsed) / 1000)}` :
           state?.phase === "paused" ? "Đã tạm dừng" : state?.phase === "canceled" ? "Đã hủy cuộc đua" :
             finished ? "Đã về đích" : progressing ? `Còn ${remaining} giây` : `${roster.length} người sẵn sàng`}
       </p>
-      <div className="classroom-track" aria-label="Đường đua mặt nước">
+      <div className="classroom-track" aria-label={kind === "duck" ? "Đường đua mặt nước" : "Đường đua nhiều làn"}>
         {shown.length ? shown.map(row => <div className="classroom-lane" key={row.participant.id}>
           <div className="classroom-lane-racer" style={{ left: `${reducedMotion && !finished ? 0 : row.progress * 100}%` }}>
-            <Duck color={colors[row.lane % colors.length]}/>
+            <Racer color={colors[row.lane % colors.length]}/>
             <span title={row.participant.name}>{row.lane + 1}. {row.participant.name}</span>
           </div>
-        </div>) : <div className="classroom-lane classroom-lane-preview"><Duck color={colors[0]}/></div>}
+        </div>) : <div className="classroom-lane classroom-lane-preview"><Racer color={colors[0]}/></div>}
       </div>
       {ranked.length > 8 && <p>Đường đua theo dõi 8 vị trí đầu. Bảng dưới có đủ {ranked.length} người.</p>}
       {ranked.length > 0 && state?.phase !== "canceled" && <details className="classroom-standings" open>
@@ -134,7 +158,7 @@ export function ClassroomRace({ classrooms }: { classrooms: { id: string; name: 
     </div>;
   }
 
-  return <RandomizerLayout classrooms={classrooms} title="Phiên đua vịt" locked={locked} renderStage={renderStage}
+  return <RandomizerLayout classrooms={classrooms} title={kind === "duck" ? "Phiên đua vịt" : "Phiên đua ngựa"} locked={locked} renderStage={renderStage}
     renderSettings={() => <label className="check"><input type="checkbox" checked={confetti}
       onChange={event => setConfetti(event.target.checked)}/> Hiệu ứng giấy màu</label>}/>;
 }

@@ -71,11 +71,11 @@ export function ParticipantSelector({ classrooms, session, setSession, locked, o
         <button type="button" className="button" disabled={!classroom} onClick={load}>Dùng danh sách lớp</button>
         {session.participants.length > 0 && <small>Tải lớp sẽ thay thế danh sách trong phiên.</small>}
       </div>
-      <form className="stack" onSubmit={event => { event.preventDefault(); add(); }}>
+      <div className="stack">
         <label>Tên người tham gia, mỗi dòng một tên<textarea ref={namesRef} rows={3} maxLength={(MAX_PARTICIPANTS + 1) * 122}
           value={names} onChange={event => setNames(event.target.value)}/></label>
-        <button className="button" disabled={session.participants.length >= MAX_PARTICIPANTS}>Thêm tên</button>
-      </form>
+        <button className="button" type="button" onClick={add} disabled={!names.trim() || session.participants.length >= MAX_PARTICIPANTS}>Thêm tên</button>
+      </div>
       <p className="randomizer-count" role="status">
         {active} tham gia · {session.participants.length - active} bị loại · {session.participants.length}/{MAX_PARTICIPANTS}
       </p>

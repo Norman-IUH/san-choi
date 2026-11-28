@@ -36,7 +36,8 @@ export default async function RandomizerHub() {
         <div className="randomizer-card-copy"><h2><Icon aria-hidden="true" size={18}/>{name}</h2>
           <p>{description}</p>{art === "wheel" ? <Link className="button primary" href="/teaching/randomizer/wheel">Mở vòng quay</Link> :
             art === "picker" ? <Link className="button primary" href="/teaching/randomizer/picker">Mở công cụ gọi tên</Link> :
-              art === "duck" ? <Link className="button primary" href="/teaching/randomizer/duck">Mở đua vịt</Link> : <small>Đang phát triển</small>}
+              art === "duck" ? <Link className="button primary" href="/teaching/randomizer/duck">Mở đua vịt</Link> :
+                art === "horse" ? <Link className="button primary" href="/teaching/randomizer/horse">Mở đua ngựa</Link> : <small>Đang phát triển</small>}
         </div>
       </li>)}
     </ul>

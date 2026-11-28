@@ -1,7 +1,16 @@
 import { expect, it, vi } from "vitest";
-import { cancelRace, pauseRace, planRace, raceStandings, resumeRace, startRace, updateRace } from "@/lib/randomizer/race";
+import { cancelRace, pauseRace, planRace, raceRepresentatives, raceStandings, resumeRace, startRace, updateRace } from "@/lib/randomizer/race";
 
 const roster = Array.from({ length: 200 }, (_, index) => ({ id: String(index), name: "Minh", active: true }));
+
+it("appoints one representative per team with original IDs and excludes absent students", () => {
+  const participants = roster.slice(0, 4);
+  participants[0] = { ...participants[0], active: false };
+  const reps = raceRepresentatives(() => 0, participants, 3);
+  expect(reps.map(row => row.name)).toEqual(["Đội 1 · Minh", "Đội 2 · Minh", "Đội 3 · Minh"]);
+  expect(new Set(reps.map(row => row.id))).toEqual(new Set(["1", "2", "3"]));
+  expect(() => raceRepresentatives(() => 0, participants, 4)).toThrow();
+});
 
 it("fixes all 200 finish positions with one permutation before any animation", () => {
   const source = vi.fn(() => 0);

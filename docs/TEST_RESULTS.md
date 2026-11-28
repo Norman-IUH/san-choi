@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7A.7 Horse Race · 28/11/2026
+
+Bốn test logic đua đạt, gồm chọn đại diện duy nhất theo ID và bỏ qua người vắng. Playwright Duck/Horse Race **6/6** trên ba viewport. Horse Race kiểm tra tải roster, nhập bổ sung, giới hạn số đội, đua theo đội và cá nhân. Lượt này đi thẳng vào route Horse và kiểm tra đích link Hub riêng. Trong lượt chuẩn bị ở Next dev, tương tác ngay sau khi chuyển route từ Hub có lần mất trạng thái danh sách. Cần kiểm tra lại luồng điều hướng trong checkpoint A.9. [Ảnh cục bộ](../output/playwright/v17).
+
 ## V1.7A.6 Duck Race · 28/11/2026
 
 Vitest đạt **157/157 trên 25 file**. Playwright Duck Race **3/3** trên Chromium desktop, tablet và mobile. Kiểm tra đếm ngược, bấm đúp, đồng hồ tạm dừng, nhảy thời gian khi tab bị chậm, chơi lại cùng thứ tự, loại người thắng và hủy. [Ảnh cục bộ](../output/playwright/v17).

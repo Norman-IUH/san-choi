@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7A.7] — Horse Race
+
+- Mở đua ngựa nhiều làn với cổng xuất phát, hình ngựa và động tác chạy riêng. Hỗ trợ cá nhân hoặc một đại diện cho mỗi đội được chia từ danh sách tham gia.
+
 ## [V1.7A.6] — Duck Race
 
 - Mở đường đua mặt nước, đội hình vịt SVG, bảng thứ hạng đủ người và bục vinh danh. Giáo viên có thể chơi lại cùng kế hoạch hoặc loại người thắng trước lượt mới.

@@ -5,7 +5,6 @@ test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Dùng fixture loopback.");
 
 test("duck race can pause, resume, finish, replay and exclude the winner", async ({ page, context, baseURL }, info) => {
   await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
-  await page.clock.install();
   await page.goto("/teaching/randomizer");
   await page.getByRole("link", { name: "Mở đua vịt" }).click();
   const start = page.getByRole("button", { name: "Bắt đầu cuộc đua" });
@@ -16,6 +15,7 @@ test("duck race can pause, resume, finish, replay and exclude the winner", async
   await page.getByRole("button", { name: "Thêm tên", exact: true }).click();
   if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
   await page.getByLabel("Thời lượng (giây)").fill("5");
+  await page.clock.install();
   await start.click({ clickCount: 2 });
   const stage = page.locator(".classroom-race");
   await expect(stage).toHaveAttribute("data-phase", "countdown");
@@ -40,4 +40,40 @@ test("duck race can pause, resume, finish, replay and exclude the winner", async
   await page.getByRole("button", { name: "Hủy cuộc đua" }).click();
   await expect(stage).toHaveAttribute("data-phase", "canceled");
   await expect(podium).toHaveCount(0);
+});
+
+test("horse race changes between individual and team modes and awards one place per team", async ({ page, context, baseURL }, info) => {
+  await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+  await page.goto("/teaching/randomizer/horse");
+  await expect(page.getByRole("heading", { name: "Đua ngựa", exact: true })).toBeVisible();
+  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  await page.getByLabel("Lớp học", { exact: true }).selectOption("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+  await page.getByRole("button", { name: "Dùng danh sách lớp" }).click();
+  await expect(page.getByText("Đã tải 2 học sinh.")).toBeVisible();
+  await page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" }).fill("Ánh\nBình");
+  await page.getByRole("button", { name: "Thêm tên", exact: true }).press("Enter");
+  await expect(page.getByText("4 người sẵn sàng")).toBeVisible();
+  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  const start = page.getByRole("button", { name: "Bắt đầu cuộc đua" });
+  await page.getByLabel("Thi đấu").selectOption("teams");
+  await page.getByLabel("Số đội").fill("5");
+  await expect(start).toBeDisabled();
+  await page.getByLabel("Số đội").fill("2");
+  await page.getByLabel("Thời lượng (giây)").fill("5");
+  await page.clock.install();
+  await start.click();
+  await page.clock.fastForward(4000);
+  await expect(page.locator(".classroom-race")).toHaveAttribute("data-phase", "running");
+  await page.screenshot({ path: info.outputPath("horse-running.png"), scale: "css", caret: "initial" });
+  await page.clock.fastForward(5000);
+  const podium = page.locator("[data-racer-id]");
+  await expect(podium).toHaveCount(2);
+  await expect(podium.filter({ hasText: "Đội 1" })).toHaveCount(1);
+  await expect(podium.filter({ hasText: "Đội 2" })).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath("horse-podium.png"), scale: "css", caret: "initial" });
+  await page.getByLabel("Thi đấu").selectOption("individual");
+  await start.click();
+  await page.clock.fastForward(9000);
+  await expect(podium).toHaveCount(3);
+  await expect(podium.filter({ hasText: "Đội" })).toHaveCount(0);
 });

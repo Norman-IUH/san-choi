@@ -22,3 +22,10 @@
 .classroom-podium{position:relative;isolation:isolate;overflow:hidden;background:#fff0b4}
 .classroom-podium h3{font-size:clamp(1.3rem,4vw,2.1rem)}
 .classroom-podium ol{max-width:25rem;margin:.35rem auto}
+.horse-workspace .randomizer-stage{background:#543b2e}
+[data-race=horse] .classroom-track{background:repeating-linear-gradient(0deg,#e3aa71 0 10px,#edbd86 10px 12px,#e3aa71 12px 18px)}
+[data-race=horse] .classroom-track::before{content:"";position:absolute;left:clamp(2rem,6vw,4.5rem);inset-block:0;width:.35rem;background:#896545;transform-origin:top;transition:scale .25s}
+[data-race=horse][data-phase=running] .classroom-track::before{scale:1 .15}
+[data-race=horse] .classroom-lane{border-bottom:2px solid #fff3d2}
+[data-race=horse][data-phase=running][data-reduced=false] .horse-legs{transform-origin:50% 68%;animation:horse-stride .18s infinite alternate ease-in-out}
+@keyframes horse-stride{from{transform:skewX(-12deg)}to{transform:skewX(17deg)}}

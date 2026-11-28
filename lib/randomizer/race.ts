@@ -1,5 +1,6 @@
 import { parseParticipants } from "./participants";
 import { randomPermutation } from "./random";
+import { splitByTeams } from "./teams";
 import type { Participant, RandomSource } from "./types";
 
 export const RACE_COUNTDOWN = 3000;
@@ -31,6 +32,14 @@ export function planRace(source: RandomSource, participants: readonly Participan
       finishAt: duration * (0.79 + 0.21 * (index + 1) / order.length),
     })),
   };
+}
+
+export function raceRepresentatives(source: RandomSource, roster: readonly Participant[], count: number): Participant[] {
+  const active = roster.filter(row => row.active);
+  if (!Number.isInteger(count) || count < 2 || count > active.length) throw Error("Số đội phải từ 2 đến số người sẵn sàng.");
+  return splitByTeams(source, active, count).map((team, index) => ({
+    ...team[0], name: `Đội ${index + 1} · ${team[0].name.slice(0, 100).replace(/[\uD800-\uDBFF]$/u, "")}`,
+  }));
 }
 
 export function startRace(plan: RacePlan, now: number): RaceState {
