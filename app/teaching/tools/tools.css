@@ -82,6 +82,23 @@
 .whiteboard-canvas-wrap canvas:focus-visible{outline:3px solid #7256ba;outline-offset:-3px}
 .whiteboard-cursor{position:absolute;width:.65rem;height:.65rem;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;outline:1px solid #57398e;background:#57398e;display:none;pointer-events:none}
 .whiteboard-canvas-wrap canvas:focus-visible+.whiteboard-cursor{display:block}
+.classroom-rewards{width:100%;min-width:0;justify-items:center}
+.reward-display{width:min(100%,48rem);min-height:13rem;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:1rem;background:#3b2e68;color:#fff4d9;padding:1rem}
+.reward-celebration{display:grid;justify-items:center;overflow-wrap:anywhere;position:relative;width:100%}
+.reward-celebration strong{font-size:clamp(1.6rem,6.5vw,4.8rem);line-height:1.05}
+.reward-mark{font-size:clamp(3rem,8vw,7rem);line-height:1;color:#ffe285}
+.reward-celebration[data-effect=medal] .reward-mark{border-radius:50%;border:.3rem solid #ffe285;padding:.2rem .45rem}
+.reward-celebration[data-effect=star] .reward-mark,.reward-celebration[data-effect=medal] .reward-mark{animation:reward-pop .55s ease-out both}
+.reward-particles{position:absolute;inset:0;pointer-events:none;z-index:1}
+.reward-particles i{position:absolute;top:0;left:calc(3% + var(--particle)*6.5%);width:.55rem;height:.9rem;animation:reward-fall .85s ease-out both;animation-delay:calc(var(--particle)*15ms)}
+[data-effect=burst] .reward-particles i{left:50%;top:50%;animation-name:reward-burst}
+.reward-list{background:#f5f9ed;color:#183549;padding:.75rem;border-radius:.7rem;width:min(100%,40rem);overflow-wrap:anywhere}
+.reward-list ul{list-style:none;padding:0;max-height:15rem;overflow:auto}
+.reward-list li{display:flex;justify-content:space-between;align-items:center;gap:.45rem;padding:.25rem 0;border-bottom:1px solid #d1ddd3;text-align:left}
+@keyframes reward-pop{from{transform:scale(.65)}75%{transform:scale(1.1)}to{transform:scale(1)}}
+@keyframes reward-fall{from{transform:translateY(-2rem) rotate(0);opacity:.85}to{transform:translateY(10rem) rotate(270deg);opacity:0}}
+@keyframes reward-burst{from{transform:rotate(calc(var(--particle)*24deg)) translateX(0);opacity:1}to{transform:rotate(calc(var(--particle)*24deg)) translateX(8rem);opacity:0}}
+@media(prefers-reduced-motion:reduce){.reward-particles{display:none}.reward-celebration .reward-mark{animation:none!important}}
 .lesson-session{width:100%;min-width:0}
 .lesson-session-panel[hidden]{display:none}
 .lesson-session-panel .classroom-poll,.lesson-randomizer .randomizer-participants,.lesson-randomizer .wheel-details{color:var(--ink)}

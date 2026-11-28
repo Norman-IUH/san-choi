@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7C.4 Classroom Rewards & Effects · 28/11/2026
+
+Unit test điểm dương và trần điểm đạt. Chromium **3/3** kiểm tra thêm đội, chặn điểm âm, cộng điểm, huy chương, reduced motion và chế độ ẩn bảng điểm. [Ảnh cục bộ](../output/playwright/classroom-rewards).
+
 ## V1.7C.3 Interactive Presentation · 28/11/2026
 
 PGlite kiểm tra trigger nhận công cụ hợp lệ và từ chối công cụ ngoài danh mục. Chromium **3/3** cho tạo giáo án, ghi bước Timer và Dice vào cơ sở dữ liệu local, trình chiếu, chuyển bước, giữ kết quả xúc xắc và fullscreen. Lint và typecheck đạt. [Ảnh cục bộ](../output/playwright/classroom-lesson).

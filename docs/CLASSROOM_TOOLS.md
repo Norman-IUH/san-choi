@@ -37,3 +37,7 @@ Chọn dụng cụ, nền, màu và độ dày. Vẽ trực tiếp bằng chuộ
 ## Trình chiếu giáo án tương tác
 
 Mở sửa giáo án, chọn công cụ rồi bấm **Thêm công cụ**. Bình chọn cần chọn một phòng của giáo viên đã tạo. Lưu giáo án và mở **Trình chiếu**. Dùng **Bước trước** và **Bước tiếp theo** để di chuyển. Trạng thái của bước công cụ đã ghé qua được giữ trong phiên. Các bước game hoặc bài giao dùng luồng sẵn có. Bản in hiển thị tên và thời lượng của bước công cụ.
+
+## Khen thưởng lớp học
+
+Nhập tên hiển thị cho cá nhân hoặc đội, đặt số điểm khen rồi chọn **Khen**. Có thể chọn giấy màu, pháo giấy, ngôi sao hoặc huy chương. Chuyển động và âm thanh mặc định tắt. **Chỉ trình chiếu lời khen** ẩn danh sách và điểm. Điểm khen chỉ tăng và thuộc phiên lớp học.
