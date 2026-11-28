@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7C.3] — Interactive Presentation
+
+- Lesson Builder hỗ trợ các bước đồng hồ, vòng quay, gọi tên, xúc xắc, bảng điểm và bình chọn đã tạo. Phiên trình chiếu giữ trạng thái công cụ khi chuyển qua lại.
+
 ## [V1.7C.2] — Interactive Whiteboard
 
 - Thêm bảng vẽ canvas, bút, tẩy, dạ quang, hình, chữ, bốn nền, hoàn tác, làm lại và PNG. Hỗ trợ pointer và bàn phím.

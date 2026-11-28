@@ -294,6 +294,16 @@ test("migration provisions accounts, locks teacher rows and allows one authorita
     expect((await votePoll(another, [1])).rows).toEqual([{ status: "closed" }]);
     expect((await db.query("select choices from classroom_poll_voters where poll_id=$1 and token_hash=$2", [poll, hash])).rows)
       .toEqual([{ choices: [0, 2] }]);
+    await db.exec("reset role");
+    const toolSteps = migrationFiles.find(file => file.endsWith("_lesson_classroom_tool_steps.sql"));
+    if (!toolSteps) throw Error("Missing lesson tools migration");
+    await db.exec(await readFile("supabase/migrations/" + toolSteps, "utf8"));
+    await session(owner);
+    const createToolLesson = (source: string) => db.query(`insert into vocabulary_lessons(title,level,skill,topic,unit,difficulty,entry_keys,plan)
+      values ('Tools','Kids','Vocabulary','School','Unit 1','gentle','{}',$1::jsonb) returning id`,
+    [JSON.stringify({ version: 1, steps: [{ kind: "tool", source }] })]);
+    expect((await createToolLesson("timer")).rows).toHaveLength(1);
+    await expect(createToolLesson("invalid")).rejects.toThrow("invalid classroom tool step");
   } finally {
     await db.close();
   }

@@ -18,7 +18,7 @@
 | **V1.6D Stabilization & AI Handoff** | **Đạt — đã nghiệm thu (`feat/v16d-stabilization-handoff`)** | Chuẩn hóa `HANDOFF.md`, `CHANGELOG.md`, đồng bộ tài liệu, security hardening & runbook bảo mật, hồi quy cục bộ đầy đủ và cập nhật roadmap V1.7–V2.0. |
 | V1.7A Classroom Randomizer Tools | Hub và năm công cụ đã qua hồi quy Chromium A.9 | Tiếp theo là V1.7B.1 Classroom Timer và tích hợp bảng điểm ở B.2. |
 | V1.7B Classroom Management Tools | Sáu công cụ đã kiểm thử cục bộ | Timer, Scoreboard, Dice, Seating, Signals và Classroom Screen. |
-| V1.7C Interactive Classroom Experience | Live Poll và Interactive Whiteboard đã kiểm thử cục bộ | Tiếp theo là Interactive Presentation, Rewards và tích hợp Hub. |
+| V1.7C Interactive Classroom Experience | Live Poll, Whiteboard và Presentation đã kiểm thử cục bộ | Tiếp theo là Rewards và tích hợp Hub. |
 | V1.8 English Content Expansion | Planned (Chưa triển khai) | Mở rộng IPA, câu ví dụ, audio/ảnh cho A1 Movers & A2 Flyers, hoàn tất rà soát học liệu B2 & Phonics. |
 | V1.9 Release Candidate | Planned (Chưa triển khai) | Hợp nhất nhánh về `master`, kiểm thử tải 100 học sinh / 30 thiết bị Realtime, kiểm thử phần cứng iOS/Android & máy chiếu, chốt security gate. |
 | V2.0 Production Release | Not Started | Project Supabase production riêng biệt, xoay secret key, cấu hình `TEACHING_MODE=single`, backup/rollback drill và triển khai HTTPS chính thức. |

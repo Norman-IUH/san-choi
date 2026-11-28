@@ -3,15 +3,18 @@ import { useActionState, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
 import { savePlan } from "@/app/library/plan-actions";
 import { levels, skills } from "@/lib/game";
-import { lessonPhases, type LessonDetails, type LessonPlan } from "@/lib/lesson-plan";
+import { lessonPhases, lessonTools, type LessonDetails, type LessonPlan, type LessonTool } from "@/lib/lesson-plan";
 
-export function LessonPlanEditor({ id, sample, initial, startingPlan, activities, sampleTitles }: {
+export function LessonPlanEditor({ id, sample, initial, startingPlan, activities, sampleTitles, polls }: {
   id: string | null; sample: string | null; initial: LessonDetails; startingPlan: LessonPlan;
   activities: { id: string; title: string; draft: boolean }[]; sampleTitles: Record<string, string>;
+  polls: { id: string; question: string }[];
 }) {
   const [plan, setPlan] = useState(startingPlan);
   const [details, setDetails] = useState(initial);
   const [selected, setSelected] = useState("");
+  const [tool, setTool] = useState<LessonTool>("timer");
+  const [poll, setPoll] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const [problem, submit, pending] = useActionState(savePlan.bind(null, id, sample), "");
   const titles = new Map(activities.map(activity => [activity.id, activity.title]));
@@ -50,7 +53,7 @@ export function LessonPlanEditor({ id, sample, initial, startingPlan, activities
             event.dataTransfer.setData("application/x-sanchoi-step", step.id);
             event.dataTransfer.effectAllowed = "move";
           }}><GripVertical size={18} aria-hidden="true"/></span>
-          <strong>{step.kind === "sample" ? sampleTitles[step.source] : titles.get(step.source) ?? "Hoạt động không khả dụng"}</strong>
+          <strong>{step.kind === "tool" ? lessonTools[step.source] : step.kind === "sample" ? sampleTitles[step.source] : titles.get(step.source) ?? "Hoạt động không khả dụng"}</strong>
           <div className="inline-actions">
             <button type="button" className="icon-button" aria-label={`Đưa hoạt động ${index + 1} lên`} disabled={index === 0}
               onClick={() => move(step.id, index - 1)}><ArrowUp size={16}/></button>
@@ -75,6 +78,18 @@ export function LessonPlanEditor({ id, sample, initial, startingPlan, activities
         setPlan({ ...plan, steps: [...plan.steps, { id: crypto.randomUUID(), kind: "activity", source: selected, phase: "practice", minutes: 5 }] });
         setSelected("");
       }}><Plus size={17}/> Thêm hoạt động</button></div>
+      <div className="inline-actions">
+        <label>Công cụ lớp học<select aria-label="Công cụ lớp học" value={tool} onChange={event => setTool(event.target.value as LessonTool)}>
+          {Object.entries(lessonTools).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+        {tool === "poll" && <label>Bình chọn đã tạo<select aria-label="Bình chọn đã tạo" value={poll} onChange={event => setPoll(event.target.value)}>
+          <option value="">Chọn bình chọn</option>{polls.map(row => <option value={row.id} key={row.id}>{row.question}</option>)}
+        </select></label>}
+        <button type="button" className="button" disabled={plan.steps.length >= 30 || (tool === "poll" && !poll)} onClick={() => {
+          setPlan({ ...plan, steps: [...plan.steps, { id: crypto.randomUUID(), kind: "tool", source: tool,
+            ...(tool === "poll" ? { pollId: poll } : {}), phase: "practice", minutes: 3 }] });
+        }}><Plus size={17}/> Thêm công cụ</button>
+      </div>
     </section>
     <label className="panel">Bài tập về nhà<textarea name="homework" maxLength={1200} value={plan.homework} onChange={event => setPlan({ ...plan, homework: event.target.value })}/></label>
     <input type="hidden" name="steps" value={JSON.stringify(plan.steps)}/>

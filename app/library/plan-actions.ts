@@ -2,7 +2,7 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { insertAssignment } from "@/lib/assignment-server";
-import { account, check } from "@/lib/supabase";
+import { account, check, privilegedDatabase, serverConfigured } from "@/lib/supabase";
 import { lessonDetailsSchema, lessonPlanSchema } from "@/lib/lesson-plan";
 import { samplePlan, sampleStep } from "@/lib/lesson-plan-samples";
 import { lessonActivity } from "@/lib/lesson-plan-server";
@@ -29,6 +29,12 @@ export async function savePlan(id: string | null, initialSample: string | null, 
     check(error, "check_plan_activities");
     if (data?.length !== ids.length) return "Có hoạt động không còn trong thư viện. Hãy bỏ mục đó rồi lưu lại.";
   }
+  const polls = [...new Set(plan.data.steps.flatMap(step => step.kind === "tool" && step.pollId ? [step.pollId] : []))];
+  if (polls.length) {
+    if (!serverConfigured) return "Máy chủ bình chọn chưa được cấu hình.";
+    const { data, error } = await privilegedDatabase().from("classroom_polls").select("id").eq("owner_id", user.id).in("id", polls);
+    if (error || data?.length !== polls.length) return "Có bình chọn không thuộc tài khoản này hoặc không còn khả dụng.";
+  }
   const row = { ...details.data, plan: plan.data };
   const operation = id ? db.from("vocabulary_lessons").update(row).eq("id", id).eq("owner_id", user.id) :
     db.from("vocabulary_lessons").insert({ ...row, difficulty: "gentle", entry_keys: initialSample ? samplePlan(initialSample)?.lesson.entry_keys ?? [] : [] });
@@ -51,7 +57,7 @@ export async function duplicatePlan(id: string) {
   const existing = activityIds.length ? await db.from("activities").select("id").eq("owner_id", user.id).is("deleted_at", null).in("id", activityIds) : null;
   check(existing?.error ?? null, "find_duplicated_plan_activities");
   const available = new Set(existing?.data?.map(row => row.id));
-  const steps = plan.steps.filter(step => step.kind === "sample" ? Boolean(sampleStep(step.source)) : available.has(step.source));
+  const steps = plan.steps.filter(step => step.kind === "tool" || (step.kind === "sample" ? Boolean(sampleStep(step.source)) : available.has(step.source)));
   const result = await db.from("vocabulary_lessons").insert({ ...lesson, title: lesson.title.slice(0, 90) + " (bản sao)",
     plan: { ...plan, draft: true, steps },
   }).select("id").single();

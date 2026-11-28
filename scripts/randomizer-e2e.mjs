@@ -8,7 +8,7 @@ const foreign = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const first = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const second = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const specs = process.argv.slice(2);
-const pollFixture = !specs.length || specs.some(spec => spec.includes("classroom-poll")) ? await createPollFixture(teacher, own, first) : null;
+const pollFixture = !specs.length || specs.some(spec => /classroom-(poll|lesson)/.test(spec)) ? await createPollFixture(teacher, own, first) : null;
 const user = { id: teacher, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" };
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
 const expires_at = Math.floor(Date.now() / 1000) + 3600;
@@ -30,6 +30,11 @@ const fixture = createServer((request, response) => {
   if (request.headers.authorization !== "Bearer " + access_token) return json({ message: "Fixture requires a synthetic session" }, 401);
   if (url.pathname === "/auth/v1/user") return json(user);
   if (url.pathname === "/rest/v1/profiles") return json({ role: "teacher", display_name: "Giáo viên mẫu" });
+  if (pollFixture && url.pathname === "/rest/v1/vocabulary_lessons") {
+    void pollFixture.lesson(request, url, json);
+    return;
+  }
+  if (pollFixture && url.pathname === "/rest/v1/activities") return json([]);
   if (url.pathname === "/rest/v1/classrooms") {
     if (url.searchParams.get("owner_id") !== "eq." + teacher || url.searchParams.get("archived_at") !== "is.null") return json({ message: "Missing classroom scope" }, 400);
     const id = url.searchParams.get("id");
@@ -75,7 +80,7 @@ try {
     ...(specs.length ? specs : ["randomizer.spec.ts", "randomizer-wheel.spec.ts", "randomizer-picker.spec.ts", "randomizer-race.spec.ts",
       "randomizer-teams.spec.ts", "classroom-timer.spec.ts", "classroom-scoreboard.spec.ts",
       "classroom-dice.spec.ts", "classroom-seating.spec.ts", "classroom-signals.spec.ts", "classroom-screen.spec.ts",
-      "classroom-poll.spec.ts", "classroom-whiteboard.spec.ts"]),
+      "classroom-poll.spec.ts", "classroom-whiteboard.spec.ts", "classroom-lesson.spec.ts"]),
     "--workers=1", "--reporter=line", "--output=output/playwright/" +
     (specs.find(spec => /^classroom-[\w-]+\.spec\.ts$/.test(spec))?.replace(".spec.ts", "") ?? "v17")]);
   process.exitCode = await new Promise(resolve => test.on("exit", resolve));

@@ -19,7 +19,7 @@ export function boardEdit(state: BoardHistory, action: BoardAction): BoardHistor
   }
   if (action.type === "clear" && !state.marks.length) return state;
   if (action.type === "add" && state.marks.length >= 400) return state;
-  return { past: [...state.past.slice(-59), state.marks], marks: action.type === "clear" ? [] : [...state.marks, action.mark], future: [] };
+  return { past: [...state.past.slice(-59), state.marks], marks: action.type === "add" ? [...state.marks, action.mark] : [], future: [] };
 }
 
 export function pointWithin(x: number, y: number): Point {

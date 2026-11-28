@@ -4,7 +4,7 @@ import { account, check } from "./supabase";
 import { cambridgePapers } from "./cambridge-papers";
 import { cambridgeLevelSchema, starterPaperSchema } from "./games/starters";
 import { contentSchema, isTemplate, type Item, type Template } from "./game";
-import { lessonPlanSchema, lessonPhases } from "./lesson-plan";
+import { lessonPlanSchema, lessonPhases, lessonTools } from "./lesson-plan";
 import { lessonActivity } from "./lesson-plan-server";
 import { lessonSchema } from "./vocabulary-bank";
 import { loadWords } from "./vocabulary-server";
@@ -63,7 +63,7 @@ export async function printable({ source, id }: PrintParams, query: URLSearchPar
     { text: [lesson.level, lesson.unit, lesson.topic, lesson.skill].join(" · ") + (plan ? ` · ${plan.minutes} phút` : "") },
     ...(plan?.objectives ? [{ heading: "Mục tiêu", text: plan.objectives }] : []),
     ...(plan?.steps ?? []).map((step, i) => ({ heading: `${i + 1}. ${lessonPhases[step.phase]} · ${step.minutes} phút`,
-      text: steps[i]?.title ?? "Hoạt động hiện không khả dụng." })),
+      text: step.kind === "tool" ? lessonTools[step.source] : steps[i]?.title ?? "Hoạt động hiện không khả dụng." })),
     ...(plan?.notes ? [{ heading: "Ghi chú của giáo viên", text: plan.notes }] : []),
     ...(plan?.homework ? [{ heading: "Bài về nhà", text: plan.homework }] : []),
     ...(words.length ? [{ heading: "Từ vựng" }, ...words.map(word => ({ heading: word.word, text: [word.meaning, word.ipa, word.example].filter(Boolean).join("\n") }))] : []),

@@ -82,6 +82,10 @@
 .whiteboard-canvas-wrap canvas:focus-visible{outline:3px solid #7256ba;outline-offset:-3px}
 .whiteboard-cursor{position:absolute;width:.65rem;height:.65rem;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;outline:1px solid #57398e;background:#57398e;display:none;pointer-events:none}
 .whiteboard-canvas-wrap canvas:focus-visible+.whiteboard-cursor{display:block}
+.lesson-session{width:100%;min-width:0}
+.lesson-session-panel[hidden]{display:none}
+.lesson-session-panel .classroom-poll,.lesson-randomizer .randomizer-participants,.lesson-randomizer .wheel-details{color:var(--ink)}
+.lesson-randomizer .wheel-stage,.lesson-randomizer .picker-stage{background:#332759;border-radius:1rem;padding:1rem}
 @media print{
   body:has(.seating-workspace) :is(header,footer,.wheel-participants,.randomizer-session-header,.wheel-details,.classroom-controls,.seat-card .check,.randomizer-stage>.button){display:none!important}
   body:has(.seating-workspace) .randomizer-workspace{display:block}

@@ -87,7 +87,7 @@ function WinnerDialog({ winner, confetti, close, choose, returnFocus }: {
   </dialog>;
 }
 
-export function RandomizerWheel({ classrooms }: { classrooms: { id: string; name: string }[] }) {
+export function RandomizerWheel({ classrooms, embedded }: { classrooms: { id: string; name: string }[]; embedded?: boolean }) {
   const [duration, setDuration] = useState(5);
   const [confetti, setConfetti] = useState(false);
   const [palette, setPalette] = useState<keyof typeof palettes>("festival");
@@ -245,7 +245,7 @@ export function RandomizerWheel({ classrooms }: { classrooms: { id: string; name
     </div>;
   }
 
-  return <RandomizerLayout classrooms={classrooms} title="Phiên vòng quay" locked={spinning || Boolean(winner)} renderStage={renderStage}
+  return <RandomizerLayout classrooms={classrooms} title="Phiên vòng quay" embedded={embedded} locked={spinning || Boolean(winner)} renderStage={renderStage}
     renderSettings={({ session }) => <>
       <label>Thời lượng quay<select value={duration} onChange={event => setDuration(Number(event.target.value))}>
         {Array.from({ length: 13 }, (_, index) => index + 3).map(seconds =>

@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { privilegedDatabase } from "./supabase";
+import { privilegedDatabase, serverConfigured } from "./supabase";
 import { studentCodeHash } from "./student-code";
 import { countPollVotes, pollPhases, type PollState } from "./poll";
 
@@ -12,6 +12,13 @@ const pollRow = z.object({
   phase: pollPhases, guest_topic: z.uuid(), host_topic: z.uuid(), expires_at: z.string(),
 });
 type PollRow = z.infer<typeof pollRow>;
+
+export async function ownedPolls(owner: string) {
+  if (!serverConfigured) return [];
+  const { data } = await privilegedDatabase().from("classroom_polls").select("id,question").eq("owner_id", owner)
+    .gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(50);
+  return (data ?? []) as { id: string; question: string }[];
+}
 
 export async function findPoll(field: "id" | "code", value: string, owner?: string) {
   let query = privilegedDatabase().from("classroom_polls").select("id,code,classroom_id,question,kind,options,phase,guest_topic,host_topic,expires_at").eq(field, value);

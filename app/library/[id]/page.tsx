@@ -11,6 +11,7 @@ import { loadWords } from "@/lib/vocabulary-server";
 import { createLessonGame } from "../actions";
 import { emptyPlan, lessonPlanSchema } from "@/lib/lesson-plan";
 import { PlanEdit, PlanView, type LessonQuery } from "./plan";
+import { InteractiveLesson } from "./presentation";
 
 export default async function Lesson({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<LessonQuery>;
@@ -24,6 +25,9 @@ export default async function Lesson({ params, searchParams }: {
   const lesson = lessonSchema.parse(data);
   const plan = data.plan ? lessonPlanSchema.parse(data.plan) : null;
   if (query.mode === "edit") return <PlanEdit db={db} owner={user.id} id={id} initial={lesson} startingPlan={plan ?? emptyPlan}/>;
+  if (query.mode === "present" && plan?.steps.some(step => step.kind === "tool")) {
+    return <InteractiveLesson id={id} title={lesson.title} plan={plan} stepId={query.step} db={db} owner={user.id}/>;
+  }
   if (query.mode === "present" && plan) return <div className="page stack lesson-presentation">
     <PlanView db={db} owner={user.id} id={id} plan={plan} lesson={lesson} query={query}/>
   </div>;

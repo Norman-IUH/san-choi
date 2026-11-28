@@ -5,6 +5,7 @@ import type { LessonStep } from "./lesson-plan";
 import { check, type database } from "./supabase";
 
 export async function lessonActivity(db: Awaited<ReturnType<typeof database>>, owner: string, step: LessonStep) {
+  if (step.kind === "tool") return null;
   if (step.kind === "sample") {
     const sample = sampleStep(step.source);
     return sample ? { ...sample, activityId: null, draft: false } : null;

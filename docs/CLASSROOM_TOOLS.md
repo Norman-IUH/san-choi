@@ -33,3 +33,7 @@ Migration Live Poll được kiểm tra cục bộ bằng PGlite. Kênh Realtime
 ## Bảng tương tác
 
 Chọn dụng cụ, nền, màu và độ dày. Vẽ trực tiếp bằng chuột, chạm hoặc bút. Khi focus ở bảng, các phím mũi tên di chuyển điểm và phím cách bắt đầu hoặc kết thúc nét. **Xuất PNG** lấy bản vẽ cùng nền. Bảng hỗ trợ 400 nét và tối đa 60 thao tác hoàn tác. Dữ liệu chỉ nằm trong phiên.
+
+## Trình chiếu giáo án tương tác
+
+Mở sửa giáo án, chọn công cụ rồi bấm **Thêm công cụ**. Bình chọn cần chọn một phòng của giáo viên đã tạo. Lưu giáo án và mở **Trình chiếu**. Dùng **Bước trước** và **Bước tiếp theo** để di chuyển. Trạng thái của bước công cụ đã ghé qua được giữ trong phiên. Các bước game hoặc bài giao dùng luồng sẵn có. Bản in hiển thị tên và thời lượng của bước công cụ.

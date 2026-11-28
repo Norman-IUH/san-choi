@@ -10,13 +10,15 @@ export async function createPollFixture(teacher, classroom, student) {
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create table auth.users (id uuid primary key);
-    create function auth.uid() returns uuid language sql as $$ select null::uuid $$;
+    create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+    grant usage on schema auth to authenticated;
     create schema realtime;
     create function realtime.send(jsonb,text,text,boolean) returns void language plpgsql as $$begin return; end;$$;
     grant usage on schema realtime to service_role;
   `);
   const migrationNames = await readdir("supabase/migrations");
-  for (const suffix of ["_foundation.sql", "_attempt_rate_limits.sql", "_classroom_roster.sql", "_classroom_assignments.sql", "_classroom_live_poll.sql"]) {
+  for (const suffix of ["_foundation.sql", "_attempt_rate_limits.sql", "_english_learning_library.sql", "_lesson_builder.sql",
+    "_classroom_roster.sql", "_classroom_assignments.sql", "_classroom_live_poll.sql", "_lesson_classroom_tool_steps.sql"]) {
     const name = migrationNames.find(file => file.endsWith(suffix));
     if (!name) throw Error("Missing fixture migration " + suffix);
     await db.exec(await readFile("supabase/migrations/" + name, "utf8"));
@@ -28,6 +30,27 @@ export async function createPollFixture(teacher, classroom, student) {
   await db.query("insert into classroom_members(owner_id,classroom_id,student_id) values ($1,$2,$3)", [teacher, classroom, student]);
   await db.exec("set role service_role");
   return {
+    async lesson(request, url, json) {
+      try {
+        const rows = await db.transaction(async tx => {
+          await tx.exec("set local role authenticated");
+          await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [teacher]);
+          if (request.method === "GET") {
+            const id = url.searchParams.get("id")?.replace(/^eq\./, "");
+            return (await tx.query("select * from vocabulary_lessons where id=$1 and owner_id=$2", [id, teacher])).rows;
+          }
+          const chunks = [];
+          for await (const chunk of request) chunks.push(chunk);
+          const input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          const values = [input.title, input.level, input.skill, input.topic, input.unit, JSON.stringify(input.plan), teacher];
+          const sql = "insert into vocabulary_lessons(title,level,skill,topic,unit,difficulty,entry_keys,plan,owner_id) " +
+            "values ($1,$2,$3,$4,$5,'gentle','{}',$6::jsonb,$7) returning id";
+          return (await tx.query(sql, values)).rows;
+        });
+        return json(request.headers.accept?.includes("application/vnd.pgrst.object") ? rows[0] ?? null : rows);
+      }
+      catch { return json({ message: "Lesson fixture database request failed" }, 500); }
+    },
     async handle(request, url, json) {
       if (request.headers.authorization !== "Bearer " + localSecret) return json({ message: "Fixture service required" }, 401);
       try {
