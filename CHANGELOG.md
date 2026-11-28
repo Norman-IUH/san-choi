@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7A.8] — Random Team Generator
+
+- Mở chia nhóm cân bằng theo số đội hoặc sức chứa. Thêm đổi thành viên, khóa đội và người, tùy chỉnh đội, sao chép, CSV và bản in.
+
 ## [V1.7A.7] — Horse Race
 
 - Mở đua ngựa nhiều làn với cổng xuất phát, hình ngựa và động tác chạy riêng. Hỗ trợ cá nhân hoặc một đại diện cho mỗi đội được chia từ danh sách tham gia.

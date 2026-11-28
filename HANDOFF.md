@@ -8,8 +8,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
-- **Mốc hiện tại:** **V1.7A.7 — Horse Race** trên nhánh `feat/v17a-classroom-randomizer`. Duck Race và Horse Race dùng cùng `ClassroomRace` và `lib/randomizer/race.ts`. Horse Race hỗ trợ đua cá nhân hoặc chia đội và chọn một đại diện mỗi đội.
-- **Mốc kế tiếp:** **V1.7A.8 Team Generator**, Randomizer Polish, V1.7B.1–B.6 và V1.7C.1–C.5.
+- **Mốc hiện tại:** **V1.7A.8 — Team Generator** trên nhánh `feat/v17a-classroom-randomizer`. Hub mở cả năm công cụ. Team Generator chia đều, giữ khóa, đổi thành viên và xuất danh sách.
+- **Mốc kế tiếp:** **V1.7A.9 Randomizer Polish**, V1.7B.1–B.6 và V1.7C.1–C.5. Gắn chuyển đội sang Scoreboard ở B.2, khi trang nhận có sẵn.
 
 ---
 

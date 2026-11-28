@@ -1,0 +1,19 @@
+.teams-workspace .randomizer-stage{background:#263a53}
+.team-generator{width:100%;min-width:0;text-align:left}
+.team-controls{display:flex;align-items:end;flex-wrap:wrap;gap:.6rem}
+.team-controls label{display:grid;gap:.2rem;min-width:0;max-width:100%}
+.team-controls select,.team-controls input{color:#192e43}
+.team-controls input[type=number]{max-width:9rem}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem}
+.team-sheet{background:#fbf7ed;color:#263a53;border-top:6px solid;border-radius:.8rem;min-width:0;padding:.7rem;overflow-wrap:anywhere}
+.team-sheet h3{font-size:clamp(1.2rem,3vw,2rem)}
+.team-sheet summary{cursor:pointer}
+.team-sheet ul{list-style:none;padding:0}
+.team-sheet li{display:flex;justify-content:space-between;gap:.45rem;padding:.35rem 0;border-bottom:1px solid #dbcfc0}
+.team-sheet .check{flex:none;font-size:.8rem}
+@media print{
+  body:has(.teams-workspace) :is(header,footer,.randomizer-session-header,.wheel-participants,.wheel-details,.team-controls,.team-export,.team-sheet details,.team-sheet .check,.randomizer-stage>.button){display:none!important}
+  body:has(.teams-workspace) .randomizer-workspace{display:block}
+  body:has(.teams-workspace) .randomizer-stage{background:#fff;color:#111}
+  .team-sheet{break-inside:avoid}
+}

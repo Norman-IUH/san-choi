@@ -16,7 +16,7 @@
 | V1.6B Lớp học & Tiến độ học sinh | Đạt trên nhánh review (`codex/v16b-classroom-progress`) | Lớp học, hồ sơ, mã cá nhân, bài giao lớp, dashboard và PDF/XLSX riêng. [Hướng dẫn](CLASSROOMS.md). |
 | V1.6C Live Classroom & Công cụ tạo bài | Đạt trên nhánh review (`codex/v16c-live-classroom`) | Phòng Realtime, bảng vinh danh tùy chọn, tạo bản nháp từ học liệu và iframe công khai. [Hướng dẫn](LIVE_CLASSROOM.md). |
 | **V1.6D Stabilization & AI Handoff** | **Đạt — đã nghiệm thu (`feat/v16d-stabilization-handoff`)** | Chuẩn hóa `HANDOFF.md`, `CHANGELOG.md`, đồng bộ tài liệu, security hardening & runbook bảo mật, hồi quy cục bộ đầy đủ và cập nhật roadmap V1.7–V2.0. |
-| V1.7A Classroom Randomizer Tools | Engine, hub, Random Wheel, Random Student Picker, Duck Race và Horse Race đã có | Tiếp theo là Team Generator V1.7A.8. |
+| V1.7A Classroom Randomizer Tools | Hub và cả năm công cụ đã có | Tiếp theo là Randomizer Polish V1.7A.9 và tích hợp bảng điểm ở B.2. |
 | V1.7B Classroom Management Tools | Planned (Chưa triển khai) | Classroom Timer, Team Scoreboard, Virtual Dice, Seating Planner, Traffic Light. |
 | V1.7C Interactive Classroom Experience | Planned (Chưa triển khai) | Live Poll, Classroom Screen. |
 | V1.8 English Content Expansion | Planned (Chưa triển khai) | Mở rộng IPA, câu ví dụ, audio/ảnh cho A1 Movers & A2 Flyers, hoàn tất rà soát học liệu B2 & Phonics. |

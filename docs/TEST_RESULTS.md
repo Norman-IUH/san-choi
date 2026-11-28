@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7A.8 Random Team Generator · 28/11/2026
+
+Vitest **160/160 trên 26 file**. Playwright **3/3** kiểm tra chia nhóm, đổi người, giữ nguyên đội khóa khi chia lại, tải và đọc nội dung CSV tiếng Việt trên Chromium desktop, tablet và mobile. Lint và typecheck đạt. [Ảnh cục bộ](../output/playwright/v17).
+
 ## V1.7A.7 Horse Race · 28/11/2026
 
 Bốn test logic đua đạt, gồm chọn đại diện duy nhất theo ID và bỏ qua người vắng. Playwright Duck/Horse Race **6/6** trên ba viewport. Horse Race kiểm tra tải roster, nhập bổ sung, giới hạn số đội, đua theo đội và cá nhân. Lượt này đi thẳng vào route Horse và kiểm tra đích link Hub riêng. Trong lượt chuẩn bị ở Next dev, tương tác ngay sau khi chuyển route từ Hub có lần mất trạng thái danh sách. Cần kiểm tra lại luồng điều hướng trong checkpoint A.9. [Ảnh cục bộ](../output/playwright/v17).
