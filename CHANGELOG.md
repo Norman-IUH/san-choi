@@ -8,6 +8,7 @@ Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh t
 - Security hardening mã nguồn:
   - Xử lý an toàn `folder` không hợp lệ khi di chuyển hoạt động (`app/activities/actions.ts`) bằng `uuid.safeParse` thay vì throw lỗi chưa bắt.
   - Áp dụng giới hạn tần suất `student-code` (60 yêu cầu/phút theo phòng và IP) khi tham gia phòng trực tiếp gắn với lớp học (`app/live/actions.ts`).
+- Bổ sung regression test cho hai hardening server action trên trong `tests/actions-regression.test.ts`: folder UUID không hợp lệ chuyển hướng `?invalid=1` thay vì ném lỗi chưa bắt, và giới hạn `student-code` chỉ áp dụng cho phòng gắn lớp học (nâng tổng bộ test lên 20 file, 103 test).
 - Chuẩn bị runbook bảo mật vận hành trong `docs/DEPLOYMENT.md`: xoay `SUPABASE_SECRET_KEY`, thu hồi quyền `EXECUTE` trên `public.rls_auto_enable()`, bật Leaked Password Protection, lịch dọn `private.attempt_rate_limits` và `voice_recordings`, đánh giá 7 cảnh báo `devDependencies` (`minimatch`).
 - Cập nhật lộ trình chính thức từ `V1.6D` đến `V1.7A–C`, `V1.8`, `V1.9` và `V2.0`.
 - Chạy hồi quy cục bộ đầy đủ (`lint`, `typecheck`, `test`, `vocabulary:check`, `build`, `npm audit --omit=dev` và Playwright chế độ cô lập).

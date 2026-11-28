@@ -51,7 +51,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
   - `lib/supabase.ts`: `database()` (theo cookie user + RLS), `privilegedDatabase()` (`SUPABASE_SECRET_KEY`, `service_role`, chỉ dùng phía server), `account(teacher)` kiểm tra Auth + `allowedTeacher(user.id)` + `profile.role`.
   - **Không** dùng `privilegedDatabase()` ở Client Component hay trả trực tiếp đáp án/transcript ẩn/ghi chú riêng về trình duyệt trước khi nộp.
 - **Kiểm thử:**
-  - Unit & DB integration: `vitest` + `@electric-sql/pglite` (`tests/*.test.ts`, đặc biệt `tests/database.test.ts` chạy toàn bộ 14 migration và kiểm tra RLS/RPC).
+  - Unit & DB integration: `vitest` + `@electric-sql/pglite` (`tests/*.test.ts`, đặc biệt `tests/database.test.ts` chạy toàn bộ 14 migration và kiểm tra RLS/RPC; `tests/actions-regression.test.ts` kiểm tra hồi quy folder UUID validation và student-code rate limiting trên Server Actions).
   - E2E Browser: `@playwright/test` (`tests/browser/*.spec.ts`, 501 tests trong 28 files).
 
 ---
