@@ -1,5 +1,15 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.6D Stabilization & AI Handoff · 28/11/2026
+
+| Hạng mục | Kết quả |
+|---|---|
+| Kiểm tra tĩnh & Build | `npm run lint`, `npm run typecheck`, `npm run vocabulary:check` (440 mục từ, 194 mục lô B2) và `npm run build` (Next.js 16.4.6 Turbopack, 65 trang static/SSG) đều đạt sau chỉnh sửa cuối cùng. |
+| Unit & DB Integration | `npm test` đạt **19/19 file, 97/97 test** (Vitest + PGlite kiểm tra toàn bộ 14 migration, RLS, RPC và logic game/PDF/XLSX/Live). |
+| Security Audit | `npm audit --omit=dev` báo **0 advisory**. `npm audit` toàn bộ giữ 7 cảnh báo `moderate` thuộc devDependencies (`minimatch` qua `@typescript-eslint/*` và `eslint-config-next`). |
+| Playwright cục bộ (501 test / 28 file, 3 viewport Chromium) | **302 ca công khai/cục bộ đạt** sau khi tách riêng kiểm tra chế độ chưa cấu hình Supabase. Cụ thể: lượt chạy toàn bộ đạt **299 passed, 199 skipped, 3 failed** (3 ca `foundation.spec.ts:46` thất bại do PowerShell `$env:VAR=""` xóa biến khiến `@next/env` đọc `.env.local`); khi chạy lại `foundation.spec.ts` qua Node `spawnSync` truyền chuỗi rỗng `""` thực sự (`E2E_EXPECT_UNCONFIGURED=1`), **9/9 ca đạt** (desktop, mobile, tablet). |
+| Phân loại 199 ca Skipped / Blocked | **195 ca hosted** yêu cầu tài khoản `E2E_TEACHER_EMAIL` / `E2E_OTHER_EMAIL` cố ý không chạy để bảo vệ QuizStudy remote; **3 ca** `english.spec.ts:38` yêu cầu `E2E_SINGLE_TEACHER=1`; **1 ca** `game-shell.spec.ts:68` trên `desktop` chỉ chạy touch CDP trên `mobile`/`tablet`. WebKit (`E2E_WEBKIT=1`) chưa chạy trong đợt này. |
+
 ## V1.6C Live Classroom · 28/11/2026
 
 | Hạng mục | Kết quả |

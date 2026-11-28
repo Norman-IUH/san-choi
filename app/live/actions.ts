@@ -54,6 +54,10 @@ export async function joinLive(code:string, studentCode:string) {
   if (limit) return {error:limit};
   const room = await findRoom("code",parsed.data);
   if (!room) return {error:unavailable};
+  if (room.classroom_id) {
+    const codeLimit = await attemptLimit(db,room.id,"student-code");
+    if (codeLimit) return {error:codeLimit};
+  }
   const personal = joinCodeSchema.safeParse(studentCode);
   const token = await liveGuestToken(parsed.data) ?? randomBytes(32).toString("base64url");
   const {data,error} = await db.rpc("join_live_room",{p_room:room.id,p_hash:studentCodeHash(token),

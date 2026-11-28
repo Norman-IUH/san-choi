@@ -1,0 +1,59 @@
+# Changelog — Sân Chơi
+
+Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
+
+## [V1.6D] — Stabilization & AI Handoff (`feat/v16d-stabilization-handoff`)
+
+- Kiểm tra và lập hồ sơ bàn giao chi tiết trong `HANDOFF.md`, đồng bộ `CHANGELOG.md`, `README.md`, `AGENTS.md`, `docs/FEATURE_MATRIX.md`, `docs/UPGRADE_ROADMAP.md`, `docs/LIMITATIONS.md`, `docs/DEPLOYMENT.md` và `docs/TEST_RESULTS.md`.
+- Security hardening mã nguồn:
+  - Xử lý an toàn `folder` không hợp lệ khi di chuyển hoạt động (`app/activities/actions.ts`) bằng `uuid.safeParse` thay vì throw lỗi chưa bắt.
+  - Áp dụng giới hạn tần suất `student-code` (60 yêu cầu/phút theo phòng và IP) khi tham gia phòng trực tiếp gắn với lớp học (`app/live/actions.ts`).
+- Chuẩn bị runbook bảo mật vận hành trong `docs/DEPLOYMENT.md`: xoay `SUPABASE_SECRET_KEY`, thu hồi quyền `EXECUTE` trên `public.rls_auto_enable()`, bật Leaked Password Protection, lịch dọn `private.attempt_rate_limits` và `voice_recordings`, đánh giá 7 cảnh báo `devDependencies` (`minimatch`).
+- Cập nhật lộ trình chính thức từ `V1.6D` đến `V1.7A–C`, `V1.8`, `V1.9` và `V2.0`.
+- Chạy hồi quy cục bộ đầy đủ (`lint`, `typecheck`, `test`, `vocabulary:check`, `build`, `npm audit --omit=dev` và Playwright chế độ cô lập).
+
+## [V1.6C] — Live Classroom & Smart Teaching Tools (`codex/v16c-live-classroom`, `4cf508d`)
+
+- Phòng học trực tiếp Realtime (`live_rooms`, `live_players`, `live_answers`, migration `20261128011611_live_classroom.sql`) hỗ trợ `quiz`, `gameshow`, `true-false`, `image-quiz`, tối đa 30 người, hết hạn sau 4 giờ, hai nhịp giáo viên/học sinh và chế độ lớp học dùng mã cá nhân.
+- Bảng vinh danh phòng học tùy chọn (bí danh, cá nhân hoặc 2 đội, chuỗi 3 câu đúng +1 điểm thưởng) và trang vinh danh bài giao `/assignments/[id]/ranking`.
+- Tạo bản nháp hoạt động nhanh theo quy tắc nội bộ tại `/activities/generate` (chủ đề, danh sách từ, đoạn văn, giáo án, văn bản).
+- Nhúng iframe công khai cho hoạt động `public` đã xuất bản tại `/embed/[id]` với CSP riêng trong `next.config.ts`.
+
+## [V1.6B] — Classroom & Student Progress (`codex/v16b-classroom-progress`, `d1d41b2`)
+
+- Quản lý lớp học, hồ sơ học sinh, thành viên nhiều lớp, nhập CSV/XLSX (tối đa 200 dòng) và mã tham gia cá nhân 20 ký tự lưu dạng băm (`20261127165941_classroom_roster.sql`).
+- Giao bài theo lớp/cá nhân với snapshot người nhận, giới hạn lượt làm 1–20 và xác thực phiên lớp (`20261127165946_classroom_assignments.sql`).
+- Dashboard tiến độ lớp và từng học sinh, xuất báo cáo PDF/XLSX riêng cho giáo viên và bản PDF riêng cho phụ huynh.
+
+## [V1.6A] — Teaching Tools (`codex/v16a-teaching-tools`, `9cb7f06`)
+
+- Phiếu bài tập in và PDF (`pdfkit` + font Noto Sans + hình minh họa WebP) cho hoạt động, bài giao, giáo án và Cambridge Starters/Movers/Flyers (`/teaching/print/[source]/[id]`).
+- Tạo, tải PNG/SVG, in và trình chiếu mã QR theo origin hiện tại.
+- Xuất Excel 3 sheet (`Tổng quan`, `Kết quả`, `Chi tiết trả lời`) theo nhiều bài giao và ngày theo giờ Việt Nam (`/results/export/xlsx`).
+
+## [V1.5C1–V1.5C3] — Cambridge YLE Paper-based (`codex/v15c1-starters`, `a996eda`)
+
+- Hoàn thành 44 Part luyện tập và 9 Mock Test cho Pre A1 Starters (13 Part), A1 Movers (15 Part) và A2 Flyers (16 Part) tại `/samples/cambridge*`.
+- Hỗ trợ đồng hồ thi thử, giới hạn 2 lượt phát audio, lưu tạm bản làm trong phiên tab để khôi phục khi tải lại hoặc mất phản hồi mạng, tách điểm tự động và chấm thủ công.
+
+## [V1.5B1–V1.5B3] — English Skills, Lesson Builder & Manual Assessment (`codex/v15b-english-skills`, `8552b30`)
+
+- Luyện nghe (5 chế độ), Phonics (6 chế độ), Reading (6 chế độ với ngữ liệu chung), Grammar (21 chủ điểm) và Speaking/Writing (12 chế độ).
+- Lesson Builder đa bước với kéo thả/bàn phím và chế độ trình chiếu (`20261127064352_lesson_builder.sql`).
+- Chấm thủ công theo rubric (`20261127071851_manual_assessment.sql`), trang nhận xét cho học sinh và hạ tầng ghi âm riêng tư tắt mặc định (`20261127072702_voice_recording.sql`).
+- Lưu trữ và duyệt học liệu từ vựng theo giáo viên (`20261127022933_vocabulary_archive.sql`, `20261127111628_vocabulary_review.sql`).
+
+## [V1.5A] — English Vocabulary & Lesson Library (`codex/v15-english-learning`, `1384acb`)
+
+- Danh mục 440 mục từ vựng 4 cấp độ, kho từ riêng giáo viên, nhập/xuất CSV/XLSX, tạo và tái sử dụng bài học (`20261127021107_english_learning_library.sql`).
+
+## [V1.4A–V1.4D] — Game Engine, 34 Templates & Visual Polish (`codex/v14*`, `b4d275f`)
+
+- Kiến trúc `lib/games/*` và `components/games/*` mở rộng từ 12 lên 34 mẫu: 8 trò từ vựng (`V1.4A`), 7 câu đố tương tác (`V1.4B`), 7 trò arcade với Phaser lazy-load (`V1.4C`).
+- Bảo mật phiên Hangman phía server, cấp lại signed URL giới hạn tần suất (`20261126155849_secure_game_sessions.sql`).
+- Game Shell toàn màn hình, HUD thống nhất, thumbnail gameplay WebP và cải thiện thao tác cảm ứng/desktop (`V1.4D`).
+
+## [V1.1–V1.3] — Foundation, Single Teacher & Game Experience (`master` → `feat/v12-v13-game-experience`)
+
+- Foundation schema, Auth, RLS, thư mục, version snapshot, giao bài ẩn danh, chấm điểm RPC, giới hạn tần suất (`20261114113207_foundation.sql`, `20261126104943_attempt_rate_limits.sql`).
+- Chế độ một giáo viên (`TEACHING_MODE=single`), upload media riêng tư (`20261126113225_teaching_media.sql`), bộ 4 English decks mở đầu và xem lại câu sai (`20261126122018_assignment_answer_review.sql`).

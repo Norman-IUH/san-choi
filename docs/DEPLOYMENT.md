@@ -1,17 +1,64 @@
-# Triển khai Vercel và Supabase
+# Triển khai Vercel, Supabase và Bảo mật vận hành
 
-1. Chuẩn bị project Supabase staging đang hoạt động. Bật email/password và xác minh email. Xem migration trong `supabase/migrations`. Với Supabase CLI, chạy `npx supabase link --project-ref <ref>`, tiếp theo xem lệnh `npx supabase db push --help` và áp dụng migration cho đúng project. Kiểm thử dữ liệu/quyền trước khi lặp lại trên production.
-2. Import repo vào Vercel với preset Next.js. Dùng Node.js 24. Cấu hình `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` và `APP_URL` cho từng môi trường. Giá trị secret chỉ được dùng phía server. Project staging dùng riêng credentials và database.
-3. Trong Supabase Auth, đặt Site URL thành origin tương ứng. Allowlist `/auth/callback` và `/auth/callback?next=profile` trên origin đó. Với Google OAuth, cấu hình client, secret và URL callback Supabase theo tài liệu provider rồi đặt `GOOGLE_OAUTH_ENABLED=true`. Cấu hình SMTP để gửi email xác minh và khôi phục.
-4. Chạy các kiểm thử từ README. Theo dõi lỗi có cấu trúc trong Vercel Logs và Supabase Logs, mã lỗi RPC và tỷ lệ bài nộp trùng. Không ghi log dữ liệu học sinh hoặc credential.
-5. Trước khi dùng với học sinh, thực hiện đầy đủ cổng nghiệm thu Phase 5 trong roadmap, quy định lưu/xóa bài làm và diễn tập phục hồi dữ liệu từ backup staging.
+1. Chuẩn bị project Supabase staging/production riêng đang hoạt động. Bật email/password và xác minh email (hoặc tạo sẵn 1 tài khoản giáo viên cho production). Xem migration trong `supabase/migrations/`. Với Supabase CLI, chạy `npx supabase link --project-ref <ref>`, kiểm tra `npx supabase db push --help` và áp dụng đủ 14 migration theo đúng thứ tự. Kiểm thử dữ liệu và RLS trước khi lặp lại trên production.
+2. Import repo vào Vercel với preset Next.js, dùng Node.js 24. Cấu hình `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` và `APP_URL` cho từng môi trường. Giá trị secret chỉ được dùng phía server; tuyệt đối không lộ vào client hoặc tài liệu.
+3. Trong Supabase Auth, đặt Site URL thành origin tương ứng. Allowlist `/auth/callback` và `/auth/callback?next=profile` trên origin đó. Với Google OAuth (tùy chọn cho dev/multi-teacher), cấu hình client, secret và URL callback Supabase rồi đặt `GOOGLE_OAUTH_ENABLED=true`. Cấu hình SMTP để gửi email xác minh và khôi phục.
+4. Chạy các kiểm thử từ [README.md](../README.md). Theo dõi log có cấu trúc (`operation`, `code`) trong Vercel Logs và Supabase Logs. Không ghi log bài làm, email, mật khẩu hoặc mã cá nhân.
+5. Trước khi dùng với học sinh thật, hoàn tất cổng nghiệm thu V1.9/V2.0: kiểm thử tải 100 học sinh và 30 kết nối Realtime, quy định lưu/xóa bài làm và diễn tập phục hồi dữ liệu từ backup staging.
 
 [Next.js trên Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) · [Supabase local development](https://supabase.com/docs/guides/local-development) · [Supabase Auth SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs)
 
-## Production cá nhân và preview
+---
 
-- Dùng repo Git riêng tư. Kiểm tra `.env.local`, ZIP audit, kết quả Playwright và dữ liệu fixture nằm ngoài staged files trước khi push. Preview công khai chỉ dùng bộ học liệu gốc tích hợp. Preview có tính năng tạo/giao bài cần kết nối Supabase development riêng và kiểm soát quyền truy cập giáo viên.
-- Dùng Supabase project production riêng với QuizStudy development. Tạo sẵn đúng một tài khoản giáo viên trong Auth Dashboard, bật xác nhận cho tài khoản đó, đặt `TEACHING_MODE=single` và điền UUID vào `TEACHER_ACCOUNT_ID`. Tắt **Allow new users to sign up** và Google provider trong Supabase Dashboard để chặn cả Auth API. Vercel production tự yêu cầu chế độ một giáo viên. Thiếu UUID thì không cấp quyền giáo viên.
-- Áp dụng các migration gồm bucket `teaching-media` riêng tư. Lưu `APP_URL` thành HTTPS origin chính xác. Thử cả link đăng nhập khôi phục và link bài giao từ mạng di động. Tài khoản học sinh không cần cấu hình. Ưu tiên khóa server mới nếu khóa cũ từng được chia sẻ.
-- Vercel Hobby dành cho sử dụng cá nhân phi thương mại. Nếu website phục vụ lớp học thu phí hoặc hoạt động thương mại, chọn hosting/gói tương thích sau khi đối chiếu điều khoản và được chủ dự án chấp thuận chi phí. Chạy preview hoặc build không tự động kích hoạt gói trả phí. [Điều khoản Vercel Hobby](https://vercel.com/docs/plans/hobby).
-- Backup database và Storage theo phiên bản phát hành. Dùng deployment trước để rollback frontend khi cần và kiểm tra tương thích schema trước khi chuyển traffic. Thực hành khôi phục sang project riêng để bảo vệ dữ liệu đang sử dụng.
+## Production cá nhân (Single-Teacher Mode) và Preview
+
+- Dùng repo Git riêng tư. Kiểm tra `.env.local`, `SanChoi-Review.zip`, `output/`, `test-results/` và fixture không lọt vào staged files trước khi push.
+- **Tách biệt hoàn toàn Production với QuizStudy (development):** Tạo một project Supabase mới cho production. Tạo đúng một tài khoản giáo viên trong Auth Dashboard, xác nhận email cho tài khoản đó, đặt `TEACHING_MODE=single` và điền UUID vào `TEACHER_ACCOUNT_ID`. Tắt **Allow new users to sign up** và Google provider trong Supabase Dashboard để chặn cả Auth API (`GOOGLE_OAUTH_ENABLED=false`). Trên Vercel production, `VERCEL_ENV === "production"` tự ép `singleTeacher = true`; nếu thiếu `TEACHER_ACCOUNT_ID`, mọi đăng nhập giáo viên đều bị từ chối.
+- Đảm bảo 2 bucket riêng tư `teaching-media` (tối đa 3 MB) và `practice-voice` (tối đa 2 MB) được tạo từ migration. Giữ `VOICE_RECORDING_ENABLED=0` và `VOICE_RECORDING_RELEASE_APPROVED=0` cho tới khi vượt qua cổng bảo mật và kiểm thử microphone vật lý.
+- Đặt `APP_URL` thành HTTPS origin chính xác để link chia sẻ, QR và Auth callback hoạt động đúng trên mạng di động.
+
+---
+
+## Runbook Bảo mật & Bảo trì Database (V1.6D)
+
+> **Lưu ý:** Chỉ chủ dự án hoặc người được phê duyệt thực hiện các thao tác dưới đây trên Supabase Dashboard / SQL Editor của từng môi trường mục tiêu. Không chạy tự động từ môi trường local khi chưa được phép.
+
+### 1. Thu hồi và xoay `SUPABASE_SECRET_KEY` từng lộ
+
+1. Trên Supabase Dashboard của **QuizStudy** (development): vào **Project Settings → API Keys**, tạo Secret Key mới (hoặc xoay `service_role` key cũ), cập nhật lại biến `SUPABASE_SECRET_KEY` trên Vercel Preview/Development và `.env.local` của máy phát triển, sau đó **revoke/xóa** khóa cũ từng được chia sẻ.
+2. Khởi động lại server local và redeploy Vercel Preview để xác nhận `privilegedDatabase()` hoạt động bình thường với khóa mới.
+3. Tuyệt đối không dùng lại khóa hoặc dữ liệu từ QuizStudy cho project **Production**.
+
+### 2. Xử lý cảnh báo Advisor: `public.rls_auto_enable()` và Leaked Password Protection
+
+Trên QuizStudy (và kiểm tra tương tự khi khởi tạo project mới), Supabase Security Advisor báo cảnh báo `0028_anon_security_definer_function_executable` cho hàm event trigger `public.rls_auto_enable()` có sẵn:
+
+1. Kiểm tra định nghĩa hàm trước khi thu hồi quyền trong SQL Editor:
+   ```sql
+   select n.nspname, p.proname, pg_get_function_identity_arguments(p.oid) as args, p.prosecdef
+   from pg_proc p
+   join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname = 'rls_auto_enable';
+   ```
+2. Thu hồi quyền `EXECUTE` khỏi `public`, `anon` và `authenticated` (event trigger vẫn chạy nội bộ theo owner khi DDL thực thi):
+   ```sql
+   revoke all on function public.rls_auto_enable() from public, anon, authenticated;
+   ```
+3. Bật **Leaked Password Protection** trong **Supabase Dashboard → Authentication → Providers / Attack Protection** (hoặc Password Security Settings) cho môi trường staging/production.
+
+### 3. Lịch dọn dữ liệu định kỳ (`attempt_rate_limits` & `voice_recordings`)
+
+- **Dọn `private.attempt_rate_limits`:** Bảng lưu bộ đếm theo phút (khóa là HMAC-SHA256, không lưu IP thô). Chạy hằng ngày qua `pg_cron` (hoặc scheduled SQL job với quyền database owner):
+  ```sql
+  delete from private.attempt_rate_limits
+  where window_start < now() - interval '1 day';
+  ```
+- **Dọn `voice_recordings` & tệp rời trong `practice-voice`:**
+  - Giáo viên có thể bấm **Dọn bản ghi đã hết hạn** trong trang `/results` (chỉ hiển thị khi bật `VOICE_RECORDING_ENABLED=1` hoặc có query cleanup) để xóa tối đa 100 clip hết hạn và 100 tệp rời > 24h mỗi lượt.
+  - Nếu bật ghi âm dài hạn ở production, cấu hình thêm tác vụ định kỳ phía server/cron dọn các dòng `public.voice_recordings where expires_at <= now()` kèm xóa object tương ứng trong bucket `practice-voice`.
+
+### 4. Đánh giá 7 cảnh báo `devDependencies` (`npm audit`)
+
+- `npm audit --omit=dev` ghi nhận **0 cảnh báo** ở runtime production.
+- `npm audit` toàn bộ ghi nhận **7 cảnh báo mức `moderate`** liên quan `minimatch` (ReDoS via globparts amplification, `GHSA-g3hv-75wg-m249`) thông qua nhánh phát triển `typescript-eslint` / `@typescript-eslint/*` (thuộc `eslint-config-next`).
+- **Quy tắc xử lý:** **Không** chạy `npm audit fix --force` (có thể nâng major phá vỡ `eslint-config-next` `16.4.6`). Khi muốn khắc phục, nâng cấp `eslint-config-next` / `eslint` lên bản vá tương thích hoặc dùng `overrides` có kiểm soát cho `minimatch` trong `package.json`, sau đó chạy lại `npm run lint && npm run typecheck && npm test && npm run build` để xác nhận không gãy rule ESLint.

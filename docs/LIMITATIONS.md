@@ -1,12 +1,27 @@
-# Phạm vi còn lại
+# Phạm vi còn lại & Hạn chế hiện tại (V1.6D)
 
-- Đã nghiệm thu luồng giáo viên và học sinh trên QuizStudy development. Còn kiểm tra nhận thư và hoàn tất xác minh khi giáo viên tự đăng ký qua hộp thư thực. [Kết quả kiểm thử](TEST_RESULTS.md).
-- Thư viện đã có luồng CRUD, lọc, thư mục cấp con, yêu thích, thùng rác và quyền chia sẻ. Kéo thả, di chuyển hàng loạt, sắp xếp theo lượt dùng và giới hạn dung lượng dữ liệu theo tài khoản còn thiếu.
-- Editor đã có form theo cấu trúc, snapshot lịch sử và khôi phục dưới dạng bản nháp. Các phần còn thiếu gồm media, autosave, undo/redo và cấu hình thời gian, âm thanh, độ khó.
-- 12 trò cơ bản có demo và test cho luồng chính. Gameshow hỗ trợ nhân đôi điểm một câu. Các điều khiển gameshow nâng cao, feedback từng câu, xác nhận phiên làm khi mất kết nối và bảo toàn câu trả lời chưa nộp qua reload cần bổ sung.
-- Bài tập có deadline theo giờ Việt Nam, đặt biệt danh, đóng/mở và tùy chọn hiển thị điểm. Giới hạn lượt, chính sách lưu lượt và nhóm nhận bài còn thiếu.
-- Kết quả có số lượt nộp, chi tiết và CSV. Phân tích từng câu/lớp, bảng xếp hạng và XLSX còn thiếu.
-- Cộng đồng có danh sách công khai, lọc và mở hoạt động. Like, import bản sao, hồ sơ công khai, báo cáo và kiểm duyệt còn thiếu.
-- 22 trò nâng cao, Phaser, Storage, printable/PDF, QR, embed, AI, lớp học, realtime, Admin và kiểm thử tải còn trong backlog. Phân quyền Student/Admin ở mức dữ liệu, giao diện riêng chưa được triển khai.
-- V1.1 có giới hạn yêu cầu bắt đầu và nộp bài đã kiểm tra trên PostgreSQL nhúng và QuizStudy. Audit bảo mật toàn hệ thống, thử nghiệm mạng yếu, kiểm thử tải và triển khai production còn chờ.
-- Kiểm tra dependency runtime không phát hiện advisory tại thời điểm chạy. ESLint có 7 advisory mức trung bình trong phụ thuộc phát triển gián tiếp.
+## 1. Cổng bảo mật & Hạ tầng (Chặn phát hành Production)
+
+- **Secret Key từng được chia sẻ trên QuizStudy (development):** Vẫn chưa xoay/thu hồi; không được dùng lại project hoặc khóa này cho production.
+- **Project Supabase Production chưa khởi tạo:** Mốc `V2.0 Production Release` ở trạng thái *Not Started*. Cần tạo project riêng, bật `TEACHING_MODE=single`, điền `TEACHER_ACCOUNT_ID`, tắt signup công khai và Google OAuth, đồng thời diễn tập backup/rollback.
+- **Cảnh báo Supabase Advisor trên QuizStudy:** Hàm `public.rls_auto_enable()` (event trigger có sẵn của project) còn quyền `EXECUTE` cho `anon` và `authenticated`, và Leaked Password Protection đang tắt.
+- **Dọn dữ liệu định kỳ chưa có cron tự động:** Bảng `private.attempt_rate_limits` cần được dọn hằng ngày bằng SQL owner/pg_cron; các bản ghi `voice_recordings` hết hạn hiện phụ thuộc thao tác thủ công của giáo viên trên `/results`.
+- **Rate limit ngoài Vercel:** Trong `lib/attempt-rate.ts`, khi không có header `x-vercel-forwarded-for` (`VERCEL=1`), các yêu cầu chưa có session token dùng chung bucket theo `assignment:<id>` hoặc `"live"`.
+- **7 cảnh báo bảo mật mức trung bình (devDependencies):** Thuộc chuỗi `minimatch` (`GHSA-g3hv-75wg-m249`) trong `@typescript-eslint/*` và `eslint-config-next`. Kiểm tra runtime (`npm audit --omit=dev`) ghi nhận **0 cảnh báo**.
+
+## 2. Học liệu & Tính năng đang giới hạn
+
+- **Độ phủ học liệu tiếng Anh (`docs/VOCABULARY_COVERAGE.md`):**
+  - Tổng 440 mục: Kids và Starters đạt 220/220 IPA & câu ví dụ, nhưng **A1 Movers** và **A2 Flyers** mới có **5/110** mục có IPA, ví dụ và audio.
+  - Mới có 57/440 mục có cặp audio UK/US và 2/440 có ảnh theo từ.
+  - Lô B2 (194 mục) và các mẫu Phonics dùng audio tổng hợp eSpeak NG cần lượt rà soát nội dung của giáo viên.
+- **Ghi âm học sinh mặc định tắt:** `VOICE_RECORDING_ENABLED=0` và `VOICE_RECORDING_RELEASE_APPROVED=0` chờ kiểm thử microphone thật và vượt qua cổng bảo mật.
+- **Tạo hoạt động nhanh không dùng AI ngoài:** `/activities/generate` chạy theo quy tắc nội bộ từ kho từ vựng, giáo án hoặc đoạn văn; không gọi API LLM bên ngoài.
+- **Phạm vi sản phẩm cá nhân (`docs/PRD.md`):** Giao diện riêng cho role `student`/`admin`, cộng đồng nhiều giáo viên (like, báo cáo, kiểm duyệt) và SaaS billing nằm ngoài phạm vi cá nhân một giáo viên.
+- **Cải tiến Editor nhỏ chưa có:** Kéo thả di chuyển thư mục hàng loạt, autosave, undo/redo trực tiếp trong Editor (hiện dùng version snapshot thủ công).
+
+## 3. Kiểm thử thực tế còn chờ (Trước V1.9 / V2.0)
+
+- **Thiết bị vật lý & Lớp học thật:** Chưa kiểm thử thực tế trên iPhone/iPad/Android vật lý, microphone thật, máy in giấy và máy chiếu tại lớp học (các kiểm thử WebKit/iPhone trước đây chạy trên profile mô phỏng).
+- **Kiểm thử tải & mạng thực:** Chưa chạy kiểm thử tải đồng thời **100 học sinh** nộp bài cùng lúc, chưa kiểm thử **30 thiết bị** kết nối Realtime đồng thời qua mạng di động 4G/5G.
+- **Tài liệu & Quy trình Git:** Các nhánh `codex/*` (V1.3–V1.6C) và `feat/v16d-stabilization-handoff` chưa được merge về `master`. Tệp `SanChoi-Review.zip` cần giữ ngoài Git.

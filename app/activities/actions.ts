@@ -121,11 +121,12 @@ export async function changeActivity(id: string, command: string, form: FormData
     check(result.error, "purge_activity");
   } else {
     const folder = form.get("folder");
+    const parsedFolder = !folder ? { success: true as const, data: null } : uuid.safeParse(folder);
     const name = z.string().trim().min(1).max(120).safeParse(form.get("name"));
     const changes = command === "trash" ? { deleted_at: updated_at }
       : command === "restore" ? { deleted_at: null }
       : command === "favorite" ? { favorite: !row.favorite }
-      : command === "move" ? { folder_id: folder ? uuid.parse(folder) : null }
+      : command === "move" && parsedFolder.success ? { folder_id: parsedFolder.data }
       : command === "rename" && name.success ? { title: name.data }
       : null;
     if (!changes) redirect(`/activities/${id}?invalid=1`);

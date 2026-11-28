@@ -1,0 +1,156 @@
+# HANDOFF — Sân Chơi
+
+Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Google Antigravity, DeepSeek, v.v.) và kỹ sư tiếp quản dự án **Sân Chơi** tại `D:/Study/Web`.
+
+---
+
+## 1. Tóm tắt trạng thái hiện tại
+
+- **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
+- **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration).
+- **Mốc hiện tại:** **V1.6D — Stabilization & AI Handoff** trên nhánh `feat/v16d-stabilization-handoff` (tách từ `codex/v16c-live-classroom` @ `4cf508d`).
+- **Mốc kế tiếp theo roadmap:** **V1.7A — Classroom Randomizer Tools** (chưa triển khai trong V1.6D).
+
+---
+
+## 2. Cấu trúc Git & Quy tắc nhánh
+
+### Tình trạng nhánh tính tới V1.6D
+
+- `master` (`fb3ebda`): Đang dừng ở V1.2. Các nhánh sau tạo thành chuỗi tuyến tính nối tiếp nhau, **chưa merge lên `master`**:
+  1. `feat/v12-v13-game-experience` (`632b8e1`, V1.3)
+  2. `codex/v14-word-games` (`77743f5`, V1.4A)
+  3. `codex/v14b-puzzle-games` (`806e0a4`, V1.4B)
+  4. `codex/v14c-arcade-games` (`98ae902`, V1.4C)
+  5. `codex/v14d-visual-polish` (`b4d275f`, V1.4D)
+  6. `codex/v15-english-learning` (`1384acb`, V1.5A)
+  7. `codex/v15b-english-skills` (`8552b30`, V1.5B1–B3)
+  8. `codex/v15c1-starters` (`a996eda`, V1.5C1–C3)
+  9. `codex/v16a-teaching-tools` (`9cb7f06`, V1.6A)
+  10. `codex/v16b-classroom-progress` (`d1d41b2`, V1.6B)
+  11. `codex/v16c-live-classroom` (`4cf508d`, V1.6C)
+  12. `feat/v16d-stabilization-handoff` (nhánh V1.6D hiện tại)
+
+### Lưu ý Git quan trọng
+
+- **Không** rewrite/rebase/reset/force-push các branch `codex/*`.
+- Ở root có tệp untracked `SanChoi-Review.zip` (~4 MB). Không xóa tệp này tự ý, và **không** `git add` nó khi commit/push (chỉ stage các file mã nguồn/tài liệu chủ đích).
+
+---
+
+## 3. Kiến trúc & Công nghệ
+
+- **Frontend / App:** Next.js `16.4.6` (App Router, Turbopack), React `19.3.1`, TypeScript `6.0.3` (`strict: true`), Tailwind CSS v4 + CSS thuần (`app/globals.css`, `app/game-shell.css`, `app/starters.css`, `app/library/library.css`), `react-hook-form`, `zod`, `lucide-react`.
+- **Game Engine:**
+  - Registry & Validation tập trung trong `lib/games/registry.ts`, `model.ts`, `validation.ts`, `adapter.ts`, `scoring.ts`.
+  - 34 mẫu: 12 legacy + 8 word (`word-templates.ts`) + 7 puzzle (`puzzle-templates.ts`) + 7 arcade (`arcade-templates.ts`).
+  - `phaser` `3.90.0` chỉ được lazy-load trong `components/games/ArcadeCanvas.tsx` cho 5 game canvas.
+- **Backend / Server:** Next.js Server Actions (`app/**/actions.ts`) và Route Handlers (`app/**/route.ts`), `proxy.ts` (Next.js request proxy làm mới cookie Supabase Auth).
+- **Xử lý tài liệu & media:** `pdfkit` + font Noto Sans (`public/fonts/`), `write-excel-file`, `read-excel-file`, `csv-parse`, `qrcode`, `sharp` (re-encode ảnh sang WebP xóa EXIF), `file-type`, `music-metadata`.
+- **Supabase (PostgreSQL 17, Auth, Storage, Realtime):**
+  - `lib/supabase.ts`: `database()` (theo cookie user + RLS), `privilegedDatabase()` (`SUPABASE_SECRET_KEY`, `service_role`, chỉ dùng phía server), `account(teacher)` kiểm tra Auth + `allowedTeacher(user.id)` + `profile.role`.
+  - **Không** dùng `privilegedDatabase()` ở Client Component hay trả trực tiếp đáp án/transcript ẩn/ghi chú riêng về trình duyệt trước khi nộp.
+- **Kiểm thử:**
+  - Unit & DB integration: `vitest` + `@electric-sql/pglite` (`tests/*.test.ts`, đặc biệt `tests/database.test.ts` chạy toàn bộ 14 migration và kiểm tra RLS/RPC).
+  - E2E Browser: `@playwright/test` (`tests/browser/*.spec.ts`, 501 tests trong 28 files).
+
+---
+
+## 4. Bản đồ module chính
+
+| Thư mục / Tệp | Vai trò |
+|---|---|
+| `app/activities/` | Thư viện hoạt động, thư mục, thùng rác, editor, tạo hoạt động nhanh (`/activities/generate`), upload media (`/activities/media`) |
+| `app/assignments/[id]/` | Quản lý bài giao, link/QR, đóng/mở bài, bảng vinh danh bài giao |
+| `app/play/[id]/` | Trình chơi bài giao của học sinh, nhận xét biên nhận (`/review`), endpoint voice (`/voice/[item]`) |
+| `app/results/` | Tổng hợp kết quả, hàng chờ chấm Speaking/Writing, xuất CSV & XLSX (`/export`, `/export/xlsx`) |
+| `app/library/` | Kho từ vựng tiếng Anh, nhập/xuất CSV/XLSX, duyệt từ vựng (`/review`), Lesson Builder đa bước (`/[id]/plan.tsx`) |
+| `app/samples/` | 4 English starter decks + Cambridge YLE Starters/Movers/Flyers (44 Parts, 9 Mock Tests) |
+| `app/teaching/print/[source]/[id]/` | Xem trước và xuất PDF phiếu bài tập, đáp án, transcript, giáo án |
+| `app/classrooms/` | Quản lý lớp, hồ sơ học sinh, mã cá nhân, dashboard tiến độ, xuất PDF/XLSX giáo viên & phụ huynh |
+| `app/live/` | Nhập mã phòng (`/live`), host điều khiển (`/live/host/[id]`), học sinh chơi Realtime (`/live/join/[code]`) |
+| `app/embed/[id]/` & `app/resource/[id]/` | Nhúng iframe công khai (`public` only) và xem học liệu `public`/`unlisted` |
+| `supabase/migrations/` | 14 migration SQL additive theo thứ tự thời gian |
+| `scripts/vocabulary-coverage.mjs` | Kiểm tra độ phủ 440 mục từ + 194 mục lô B2 |
+
+---
+
+## 5. Biến môi trường (Tham chiếu `.env.example`)
+
+Tuyệt đối không lưu hoặc in giá trị thật của `.env.local` vào Git, log hoặc tài liệu. Các biến sử dụng:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY` (server-only)
+- `APP_URL` (mặc định `http://localhost:3000`, dùng cho callback Auth & share link fallback)
+- `GOOGLE_OAUTH_ENABLED` (`false` mặc định)
+- `TEACHING_MODE` (`development` hoặc `single`; `VERCEL_ENV=production` tự ép `single`)
+- `TEACHER_ACCOUNT_ID` (UUID giáo viên duy nhất khi `singleTeacher` bật)
+- `VOICE_RECORDING_ENABLED`, `VOICE_RECORDING_RELEASE_APPROVED`, `VOICE_RECORDING_RETENTION_DAYS`, `VOICE_RECORDING_FIXTURE_SHA256` (mặc định tắt `0`)
+- Biến E2E shell (chỉ dùng khi test có tài khoản trên Supabase dev/staging): `E2E_TEACHER_EMAIL`, `E2E_TEACHER_PASSWORD`, `E2E_OTHER_EMAIL`, `E2E_OTHER_PASSWORD`, `E2E_SINGLE_TEACHER`, `E2E_EXPECT_UNCONFIGURED`, `E2E_WEBKIT`, `PLAYWRIGHT_BASE_URL`
+
+---
+
+## 6. Danh sách 14 Migrations hiện có
+
+1. `20261114113207_foundation.sql` — `profiles`, `workspaces`, `folders`, `activities`, `activity_versions`, `assignments`, `attempts`, RLS & `finish_attempt`
+2. `20261126104943_attempt_rate_limits.sql` — `private.attempt_rate_limits`, `consume_attempt_limit`
+3. `20261126113225_teaching_media.sql` — bucket `teaching-media` riêng tư
+4. `20261126122018_assignment_answer_review.sql` — `assignments.show_review`
+5. `20261126155849_secure_game_sessions.sql` — `private.hangman_rounds`, `hangman_guess`, `hangman_history`, rate limit `media`
+6. `20261127021107_english_learning_library.sql` — `vocabulary_entries`, `vocabulary_lessons`, `activities.vocabulary_lesson_id`
+7. `20261127022933_vocabulary_archive.sql` — `archived_at`, `practice_activities_private` constraint
+8. `20261127064352_lesson_builder.sql` — `vocabulary_lessons.plan`, `assignments.lesson_id/lesson_step`
+9. `20261127071851_manual_assessment.sql` — `assignments.assessment`, `manual_reviews`
+10. `20261127072702_voice_recording.sql` — bucket `practice-voice`, `voice_recordings`, `attach_voice_clip`
+11. `20261127111628_vocabulary_review.sql` — `vocabulary_reviews` & trigger reset review
+12. `20261127165941_classroom_roster.sql` — `classrooms`, `students`, `classroom_members`, RPC import/clone/move
+13. `20261127165946_classroom_assignments.sql` — `assignment_students`, `open_classroom_attempt`, `assign_classroom`, `valid_classroom_attempt`, rate limit `student-code`
+14. `20261128011611_live_classroom.sql` — `live_rooms`, `live_players`, `live_answers`, Realtime signal triggers & RPC
+
+---
+
+## 7. Lệnh kiểm tra chuẩn
+
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run vocabulary:check
+npm run build
+npm audit --omit=dev
+```
+
+Chạy Playwright hoàn toàn cô lập trên Windows (dùng Node `spawnSync` truyền chuỗi rỗng `""` vì trong PowerShell `$env:VAR = ""` sẽ xóa biến và khiến `@next/env` đọc lại `.env.local`):
+
+```powershell
+node -e "const {spawnSync}=require('child_process'); const r=spawnSync('npx.cmd',['playwright','test','--reporter=list'],{stdio:'inherit',shell:true,env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:'',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'',SUPABASE_SECRET_KEY:'',E2E_EXPECT_UNCONFIGURED:'1',E2E_TEACHER_EMAIL:'',E2E_TEACHER_PASSWORD:'',E2E_OTHER_EMAIL:'',E2E_OTHER_PASSWORD:'',CI:'1'}}); process.exit(r.status??1);"
+```
+
+---
+
+## 8. Những vấn đề mở & Công việc cần chủ dự án thực hiện trước Production
+
+1. **Xoay / thu hồi Secret Key từng lộ trên QuizStudy** và thiết lập project Supabase Production tách biệt hoàn toàn với QuizStudy development.
+2. **Xử lý Advisor trên Supabase Dashboard/SQL Editor:** Thu hồi quyền `EXECUTE` trên `public.rls_auto_enable()` khỏi `public, anon, authenticated` và bật **Leaked Password Protection** (chi tiết SQL xem `docs/DEPLOYMENT.md`).
+3. **Lịch dọn dữ liệu tự động:** Thiết lập cron dọn `private.attempt_rate_limits` (> 1 ngày) và xử lý `voice_recordings` hết hạn trước khi bật tính năng ghi âm.
+4. **Cập nhật phụ thuộc dev (7 cảnh báo `moderate`):** Thuộc chuỗi `minimatch` trong `@typescript-eslint/*` / `eslint-config-next`. Không chạy `npm audit fix --force`; chỉ nâng cấp từng bước tương thích và chạy lại `npm run lint`.
+5. **Merge chuỗi nhánh `codex/*` → `feat/v16d-stabilization-handoff` lên `master`** theo quy trình review PR.
+6. **Kiểm thử thực tế cho V1.9 / V2.0:** Tải 100 học sinh, 30 thiết bị Realtime đồng thời, thiết bị iOS/Android thật, máy chiếu lớp học, máy in vật lý và diễn tập backup/rollback.
+
+---
+
+## 9. Lộ trình tiếp theo & Yêu cầu cho V1.7
+
+- **V1.6D** — Stabilization & AI Handoff *(nhánh hiện tại)*
+- **V1.7A** — Classroom Randomizer Tools: `Random Wheel`, `Duck Race`, `Horse Race`, `Random Student Picker`, `Random Team Generator`
+- **V1.7B** — Classroom Management Tools: `Classroom Timer`, `Team Scoreboard`, `Virtual Dice`, `Seating Planner`, `Traffic Light`
+- **V1.7C** — Interactive Classroom Experience: `Live Poll`, `Classroom Screen`
+- **V1.8** — English Content Expansion (bổ sung IPA/ví dụ/audio cho Movers & Flyers, kiểm duyệt từ vựng và audio Phonics)
+- **V1.9** — Release Candidate (tổng hợp QA, thiết bị thật, tải 100 học sinh / 30 Realtime)
+- **V2.0** — Production Release
+
+**Nguyên tắc bắt buộc khi triển khai V1.7:**
+- Tái sử dụng hệ thống `classrooms`, `students`, `classroom_members` và Design System hiện tại (`app/globals.css`, `app/game-shell.css`).
+- Responsive đầy đủ (desktop, tablet, mobile), chế độ `fullscreen` thân thiện máy chiếu lớp học, hỗ trợ bàn phím/accessibility và `prefers-reduced-motion`.
+- Giữ tương thích ngược 100% với các mẫu hoạt động, bài giao và dữ liệu lớp học từ V1.1–V1.6D.
