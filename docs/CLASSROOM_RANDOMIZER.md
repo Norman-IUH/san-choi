@@ -1,8 +1,8 @@
-# Classroom Randomizer — V1.7A.1 đến V1.7A.4
+# Classroom Randomizer — V1.7A.1 đến V1.7A.6
 
 Tài liệu mô tả Shared Classroom Randomizer Engine dùng chung cho các công cụ lớp học V1.7 (Random Wheel, Random Student Picker, Duck Race, Horse Race, Random Team Generator và các công cụ random bổ sung).
 
-> **Trạng thái:** Hub `/teaching/randomizer` mở Vòng quay may mắn tại `/teaching/randomizer/wheel` và Gọi học sinh ngẫu nhiên tại `/teaching/randomizer/picker`. Ba công cụ còn lại hiện trạng thái **Đang phát triển**.
+> **Trạng thái:** Hub `/teaching/randomizer` mở Vòng quay may mắn, Gọi học sinh ngẫu nhiên và Đua vịt. Đua ngựa và Chia nhóm hiện trạng thái **Đang phát triển**.
 
 ## Sử dụng hub
 
@@ -152,6 +152,8 @@ const sizedTeams = splitBySize(defaultRandomSource, participants, 5);
 4. **Shared Race Engine** — `race.ts` chốt thứ tự từ `randomPermutation`, lên lịch cán đích và dùng đồng hồ elapsed độc lập với trình vẽ. Tạm dừng giữ nguyên thời gian, chơi lại giữ nguyên kế hoạch. Duck Race và Horse Race dùng chung engine.
 5. **Random Team Generator** — `splitByTeams` / `splitBySize`.
 6. **Kết nối lớp học** — `fromClassroomRoster` từ dữ liệu `classrooms`/`students`/`classroom_members` hiện có.
+
+**Đua vịt:** Chọn thời lượng 5–120 giây rồi bắt đầu. Đường đua theo dõi tối đa tám vị trí đầu. Bảng xếp hạng giữ tất cả người tham gia. Nút chơi lại giữ kế hoạch về đích, còn bắt đầu cuộc đua mới tạo một hoán vị mới. Giáo viên có thể loại người thắng khỏi lượt kế tiếp và hoàn tác trong cài đặt phiên.
 
 ### Sử dụng vòng quay
 

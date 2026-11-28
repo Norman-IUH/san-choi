@@ -1,5 +1,9 @@
 # Kết quả kiểm thử ngày 14/11/2026
 
+## V1.7A.6 Duck Race · 28/11/2026
+
+Vitest đạt **157/157 trên 25 file**. Playwright Duck Race **3/3** trên Chromium desktop, tablet và mobile. Kiểm tra đếm ngược, bấm đúp, đồng hồ tạm dừng, nhảy thời gian khi tab bị chậm, chơi lại cùng thứ tự, loại người thắng và hủy. [Ảnh cục bộ](../output/playwright/v17).
+
 ## V1.7A.5 Shared Race Engine · 28/11/2026
 
 Ba test engine đua đạt. Kiểm tra hoán vị 200 ID, thứ tự cuối giống nhau khi cập nhật nhiều khung hình hoặc nhảy thẳng tới cuối, đồng hồ đếm ngược và thời gian chạy khi tạm dừng, hủy và các đầu vào sai. Kiểm tra trình duyệt thuộc các checkpoint tích hợp Duck Race và Horse Race.

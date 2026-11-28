@@ -66,7 +66,7 @@ try {
   if (!ready) throw Error("Local Next.js did not start");
   const specs = process.argv.slice(2);
   const test = run(["node_modules/@playwright/test/cli.js", "test",
-    ...(specs.length ? specs : ["randomizer.spec.ts", "randomizer-wheel.spec.ts", "randomizer-picker.spec.ts"]),
+    ...(specs.length ? specs : ["randomizer.spec.ts", "randomizer-wheel.spec.ts", "randomizer-picker.spec.ts", "randomizer-race.spec.ts"]),
     "--workers=1", "--reporter=line", "--output=output/playwright/v17"]);
   process.exitCode = await new Promise(resolve => test.on("exit", resolve));
   if (foreignRosterRead) throw Error("The server queried a roster before confirming ownership");

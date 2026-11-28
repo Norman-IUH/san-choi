@@ -65,5 +65,5 @@ export function raceStandings(state: RaceState) {
     const time = Math.min(1, elapsed / racer.finishAt);
     const surge = Math.sin(time * Math.PI * (2 + racer.lane % 4) + racer.lane) * time * (1 - time) * 0.32;
     return { ...racer, progress: time + surge };
-  }).sort((a, b) => b.progress - a.progress);
+  }).sort((a, b) => b.progress - a.progress || (a.progress === 1 ? a.finishAt - b.finishAt : a.lane - b.lane));
 }

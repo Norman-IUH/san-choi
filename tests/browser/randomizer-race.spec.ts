@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ trace: "off" });
+test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Dùng fixture loopback.");
+
+test("duck race can pause, resume, finish, replay and exclude the winner", async ({ page, context, baseURL }, info) => {
+  await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+  await page.clock.install();
+  await page.goto("/teaching/randomizer");
+  await page.getByRole("link", { name: "Mở đua vịt" }).click();
+  const start = page.getByRole("button", { name: "Bắt đầu cuộc đua" });
+  const podium = page.locator("[data-racer-id]");
+  await expect(start).toBeDisabled();
+  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" }).fill("Minh\nMinh\nÁnh");
+  await page.getByRole("button", { name: "Thêm tên", exact: true }).click();
+  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  await page.getByLabel("Thời lượng (giây)").fill("5");
+  await start.click({ clickCount: 2 });
+  const stage = page.locator(".classroom-race");
+  await expect(stage).toHaveAttribute("data-phase", "countdown");
+  await page.getByRole("button", { name: "Tạm dừng" }).click();
+  await page.clock.fastForward(20_000);
+  await expect(stage).toHaveAttribute("data-phase", "paused");
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await page.clock.fastForward(4_000);
+  await expect(stage).toHaveAttribute("data-phase", "running");
+  await page.screenshot({ path: info.outputPath("duck-running.png"), scale: "css", caret: "initial" });
+  await page.clock.fastForward(5_000);
+  await expect(podium).toHaveCount(3);
+  const order = await podium.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-racer-id")));
+  await page.screenshot({ path: info.outputPath("duck-podium.png"), scale: "css", caret: "initial" });
+  await page.getByRole("button", { name: "Chơi lại cuộc đua" }).click();
+  await page.clock.fastForward(9_000);
+  await expect(podium).toHaveCount(3);
+  expect(await podium.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-racer-id")))).toEqual(order);
+  await page.getByRole("button", { name: "Loại người thắng khỏi lượt sau" }).click();
+  await expect(page.getByRole("button", { name: "Chơi lại cuộc đua" })).toBeDisabled();
+  await start.click();
+  await page.getByRole("button", { name: "Hủy cuộc đua" }).click();
+  await expect(stage).toHaveAttribute("data-phase", "canceled");
+  await expect(podium).toHaveCount(0);
+});

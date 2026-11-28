@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.7A.6] — Duck Race
+
+- Mở đường đua mặt nước, đội hình vịt SVG, bảng thứ hạng đủ người và bục vinh danh. Giáo viên có thể chơi lại cùng kế hoạch hoặc loại người thắng trước lượt mới.
+
 ## [V1.7A.5] — Shared Race Engine
 
 - Chốt thứ tự về đích trước khi chạy, mô phỏng vượt lên bằng thời gian đã trôi qua, hỗ trợ tối đa 200 người và cuộc đua 5–120 giây.
