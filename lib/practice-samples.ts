@@ -1,24 +1,19 @@
 import { isPhonics, practiceModes, type AudioPracticeMode } from "./games/practice";
 import { levels, type Item } from "./game";
+import { phonicsSample } from "./phonics-samples";
 
 type Sample = [prompt: string, answer: string, distractors: string[], clip?: string];
-const examples: Record<AudioPracticeMode, Sample> = {
+const examples = {
   listen: ["Nghe và chọn đồ vật được nói đến.", "apple", ["book", "ruler"], "aa1000000001"],
   "listen-match": ["Nghe rồi ghép clip với thẻ đúng.", "kite", ["ball", "robot"], "aa1000000002"],
   colour: ["Nghe rồi tô màu quyển sách.", "blue", ["red", "green"], "aa1000000003"],
   dictation: ["Nghe và viết cả câu.", "I have two red cups.", [], "aa1000000004"],
   dialogue: ["Eli muốn ăn món gì vào buổi trưa?", "A cheese sandwich", ["Soup", "A banana"], "aa1000000005"],
-  "letter-sounds": ["Nghe âm, rồi chọn chữ biểu thị âm đó.", "m", ["s", "t"]],
-  beginning: ["Nghe âm đầu rồi chọn từ bắt đầu bằng âm đó.", "sun", ["hat", "dog"]],
-  ending: ["Nghe âm cuối rồi chọn từ kết thúc bằng âm đó.", "cat", ["dog", "fish"]],
-  blending: ["Nghe các âm tách rời rồi chọn từ khi ghép lại.", "cat", ["cap", "cup"]],
-  rhymes: ["Nghe từ rồi chọn từ có vần giống nhau.", "hat", ["dog", "fish"]],
-  discrimination: ["Nghe từ được đọc rồi chọn thẻ em nghe thấy.", "ship", ["sheep", "shop"]],
-};
+} satisfies Record<Exclude<AudioPracticeMode, Parameters<typeof phonicsSample>[0]>, Sample>;
 
 export function practiceSample(mode: AudioPracticeMode) {
+  if (isPhonics(mode)) return phonicsSample(mode);
   const [prompt, answer, distractors, clip] = examples[mode];
-  const phonics = isPhonics(mode);
   const item: Item = {
     version: 2, prompt, answers: [answer], options: distractors.length ? [answer, ...distractors] : [],
     ...(mode === "dictation" ? { alternatives: ["I have two red cups"] } : {}),
@@ -27,7 +22,7 @@ export function practiceSample(mode: AudioPracticeMode) {
       { option: "book", image: "/illustrations/practice/7350d77ab6ed.webp" },
       { option: "ruler", image: "/illustrations/practice/0ea031c679b5.webp" },
     ] } : {}),
-    english: { level: mode === "dialogue" ? levels[2] : levels[0], skill: phonics ? "Phonics" : "Listening" },
+    english: { level: mode === "dialogue" ? levels[2] : levels[0], skill: "Listening" },
     media: { audio: clip ? `/audio/practice/${clip}.wav` : undefined, image: mode === "colour" ? "/illustrations/practice/61fc3680dae2.webp" : undefined },
     practice: {
       version: 1, mode, maxPlays: 0, showTranscript: false, reviewedAudio: false,

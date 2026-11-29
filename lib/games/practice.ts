@@ -2,11 +2,17 @@ import { z } from "zod";
 import { productionSchema, speakingModes, writingModes } from "./productive";
 import { starterConfig, starterProjection } from "./starters";
 
+export const phonicsModes = {
+  "letter-sounds": "Letter Sounds", beginning: "Beginning Sounds", ending: "Ending Sounds",
+  cvc: "CVC Words", blending: "Blending", segmenting: "Segmenting", rhymes: "Rhyming Words",
+  "consonant-blends": "Consonant Blends", digraphs: "Digraphs", "short-long": "Short & Long Vowels",
+  "silent-e": "Silent E", discrimination: "Minimal Pairs", "word-families": "Word Families",
+} as const;
+export type PhonicsMode = keyof typeof phonicsModes;
 export const listeningModes = {
   listen: "Listen and Choose", "listen-match": "Listen and Match", colour: "Listen and Colour",
   dictation: "Dictation", dialogue: "Dialogue Comprehension",
-  "letter-sounds": "Letter Sounds", beginning: "Beginning Sounds", ending: "Ending Sounds",
-  blending: "Blending", rhymes: "Rhyming Words", discrimination: "Sound Discrimination",
+  ...phonicsModes,
 } as const;
 export const readingModes = {
   "sentence-matching": "Sentence Matching", "picture-reading": "Picture Comprehension",
@@ -29,6 +35,7 @@ export const practiceSchema = z.object({
   showTranscript: z.boolean().default(false),
   reviewedAudio: z.boolean().default(false),
   pictureChoices: z.boolean().optional(),
+  letters: z.array(z.string().regex(/^[a-z]{1,3}$/)).min(2).max(8).optional(),
   regions: z.array(z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100),
     width: z.number().min(1).max(100).default(15), height: z.number().min(1).max(100).default(15) })).min(2).max(8).optional(),
   correctRegion: z.number().int().min(1).max(8).optional(),
@@ -37,9 +44,7 @@ export const practiceSchema = z.object({
 });
 export type Practice = z.infer<typeof practiceSchema>;
 
-export const isPhonics = (mode: PracticeMode) =>
-  mode === "letter-sounds" || mode === "beginning" || mode === "ending" ||
-  mode === "blending" || mode === "rhymes" || mode === "discrimination";
+export const isPhonics = (mode: PracticeMode): mode is PhonicsMode => Object.hasOwn(phonicsModes, mode);
 export const isReading = (mode: PracticeMode): mode is ReadingMode => Object.hasOwn(readingModes, mode);
 export const isAudioPractice = (mode: PracticeMode): mode is AudioPracticeMode => Object.hasOwn(listeningModes, mode);
 export const grammarTemplates = ["quiz", "sentence", "type-answer", "unjumble", "word-magnets"] as const;
@@ -52,7 +57,8 @@ export function practiceTemplate(mode: PracticeMode): "type-answer" | "match-up"
     default: return "quiz";
   }
 }
-export const samplePracticeAudio = z.string().regex(/^\/audio\/practice\/[a-f0-9]{12}\.wav$/);
+export const phonicsAudio = z.string().regex(/^\/audio\/phonics\/[a-z-]+-[12]\.mp3$/);
+export const samplePracticeAudio = z.union([z.string().regex(/^\/audio\/practice\/[a-f0-9]{12}\.wav$/), phonicsAudio]);
 export const colourPalette: Record<string, string> = {
   red: "#bd383c", blue: "#2859bd", green: "#207449", yellow: "#f2c945", orange: "#d36524",
   pink: "#e685a9", purple: "#7546a0", brown: "#85513d", black: "#202333", white: "#fff", grey: "#8b929e",
@@ -64,7 +70,8 @@ export function publicPractice(practice: Practice) {
     starters: practice.starters && starterProjection(practice.starters),
     production: production && { limit: production.limit, objective: production.objective, hints: production.hints,
       example: production.example, preparation: production.preparation, duration: production.duration },
-    transcript: showTranscript && mode === "dialogue" ? transcript : undefined };
+    transcript: showTranscript && mode === "dialogue" ? transcript : undefined,
+    letters: practice.letters && [...practice.letters].sort() };
 }
 
 export const pictureToken = (index: number) => `image-${index + 1}`;

@@ -52,11 +52,25 @@ test("picture responses use neutral tokens and colour needs both the region and 
 
 test("phonics requires a teacher-reviewed clip and the only opt-in transcript is dialogue", () => {
   for (const mode of (Object.keys(listeningModes) as AudioPracticeMode[]).filter(isPhonics)) {
-    const item = practiceSample(mode).item;
-    expect(contentSchema("quiz").safeParse([item]).success).toBe(false);
-    item.media = { audio: "11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222.wav" };
-    item.practice!.reviewedAudio = true;
-    expect(contentSchema("quiz").safeParse([item]).success).toBe(true);
+    const { items } = practiceSample(mode);
+    expect(items).toHaveLength(2);
+    expect(contentSchema("quiz").safeParse(items).success).toBe(false);
+    for (const item of items) {
+      expect(existsSync("public" + item.media!.audio)).toBe(true);
+      item.practice!.reviewedAudio = true;
+    }
+    expect(contentSchema("quiz").safeParse(items).success).toBe(true);
+    expect(grade("quiz", items, [items[0].answers, [items[1].options[1]]]).score).toBe(1);
+    if (mode === "blending" || mode === "cvc") {
+      const view = makePlayItems("quiz", items)[0];
+      expect(view.practice?.letters).toEqual([...items[0].practice!.letters!].sort());
+      expect(view.options).toEqual([]);
+      expect(JSON.stringify(view)).not.toContain(JSON.stringify(items[0].answers[0]));
+    }
+    items[0].media = { audio: "/audio/practice/aa1000000001.wav" };
+    expect(contentSchema("quiz").safeParse(items).success).toBe(false);
+    items[0].media = { audio: "11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222.wav" };
+    expect(contentSchema("quiz").safeParse(items).success).toBe(true);
   }
   const dialogue = practiceSample("dialogue").item;
   dialogue.practice!.showTranscript = true;

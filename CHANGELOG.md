@@ -2,6 +2,11 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.8C] — Phonics Expansion
+
+- Thêm bộ ngữ âm công khai có 13 bài, 26 câu và audio UK. Học sinh luyện chọn âm, phân biệt từ và ghép từng chữ hoặc nhóm chữ.
+- Tái sử dụng Practice Engine, Player, Editor và chấm điểm. Giáo viên nghe và xác nhận từng clip trước khi xuất bản.
+
 ## [V1.8B] — Audio & Pronunciation
 
 - Tạo audio từ, câu ví dụ và hội thoại ngắn cho hai giọng Anh–Anh và Anh–Mỹ. Giao diện hỗ trợ phát chậm, phát lại và dừng.

@@ -15,3 +15,7 @@ npm run vocabulary:check
 ```
 
 Công cụ sinh audio bỏ qua clip đã tồn tại. Khi sửa lời thoại hoặc cách phát âm, bỏ riêng clip tương ứng và tạo lại. Checker kiểm tra đường dẫn, header MP3/WAV và báo cáo độ phủ. Ôn tập nội dung và nghe thử phát âm vẫn cần giáo viên.
+
+## Phonics
+
+[Bộ Phonics](/samples/phonics) có 13 bài, mỗi bài hai câu. 11 nhóm gồm Letter Sounds, CVC Words, Blending, Segmenting, Rhyming Words, Consonant Blends, Digraphs, Short & Long Vowels, Silent E, Minimal Pairs và Word Families. Beginning Sounds và Ending Sounds giữ từ luồng cũ. Clip Anh–Anh dùng đầu vào âm vị eSpeak cho các câu âm rời và dùng từ gốc cho câu nghe chọn từ. CVC và Blending có thẻ ghép từng chữ hoặc nhóm chữ. Giáo viên có thể dùng mẫu trong Editor, thay clip và xác nhận từng câu trước khi xuất bản.

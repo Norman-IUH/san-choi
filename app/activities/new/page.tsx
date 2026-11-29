@@ -42,7 +42,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<{
     const { title, item, items } = practiceSample(mode.data);
     return <div className="narrow wide stack"><Link className="back" href="/activities/new#english-practice">← Chọn bài luyện</Link>
       <h1 lang="en">{title}</h1>
-      {isPhonics(mode.data) && <p className="notice">Đính kèm clip đã kiểm tra. Dùng âm của chữ cái, âm đầu hoặc âm cuối theo câu hỏi.</p>}
+      {isPhonics(mode.data) && <p className="notice">Nghe và xác nhận từng clip mẫu trước khi xuất bản. Có thể thay bằng audio của bạn.</p>}
       <Editor id={null} template={practiceTemplate(mode.data)} practiceMode={mode.data} content={items}
         assets={builtInMediaUrls(items)} initial={{ title, subject: "English", description: "", grade: item.english!.level!,
           tags: item.english!.skill!, visibility: "private" }}/></div>;

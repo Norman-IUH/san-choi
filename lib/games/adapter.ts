@@ -48,7 +48,8 @@ export function makePlayItems(template: Template, items: Item[]): PlayItem[] {
     ...(item.practice && { practice: publicPractice(item.practice) }),
     vocabulary: template === "flash-cards" && item.english ? { ipa: item.english.ipa, example: item.english.example } : undefined,
     ...(kind === "choice" && { multiple: item.answers.length > 1 }),
-    options: kind === "choice" ? shuffle(item.practice?.pictureChoices ? item.options.map((_, index) => pictureToken(index)) : item.options) :
+    options: kind === "choice" ? (item.practice?.letters ? [] :
+      shuffle(item.practice?.pictureChoices ? item.options.map((_, index) => pictureToken(index)) : item.options)) :
       kind === "sequence" ? shuffle(item.answers) :
       kind === "word" ? shuffle(Array.from(item.answers[0].normalize("NFC"))) : pairOptions,
   }));

@@ -6,7 +6,7 @@ import { buildCrossword } from "./word-puzzles";
 import { isArcadeTemplate, riskMarker } from "./arcade-templates";
 import { pairOptions } from "./puzzle-templates";
 import { doubleMarker } from "./scoring";
-import { colourPalette, grammarTemplates, isAudioPractice, isPhonics, isReading, practiceTemplate, samplePracticeAudio } from "./practice";
+import { colourPalette, grammarTemplates, isAudioPractice, isPhonics, isReading, phonicsAudio, practiceTemplate, samplePracticeAudio } from "./practice";
 import { isProductive, isSpeaking } from "./productive";
 import { cambridgeCounts, starterAudio } from "./starters";
 
@@ -91,7 +91,10 @@ export function contentSchema(template: Template, draft = false) {
         .some(answer => normalize(prompt + " " + (practice.stimulus ?? "")).includes(normalize(answer)));
       if (practice && ((practice.mode === "grammar" ? !grammarTemplates.some(id => template === id) : practiceTemplate(practice.mode) !== template) ||
         (isAudioPractice(practice.mode) && (!media?.audio || answers.length !== 1)) ||
-        (isPhonics(practice.mode) && (!practice.reviewedAudio || samplePracticeAudio.safeParse(media?.audio).success)) ||
+        (isPhonics(practice.mode) && (!practice.reviewedAudio ||
+          (samplePracticeAudio.safeParse(media?.audio).success && !phonicsAudio.safeParse(media?.audio).success))) ||
+        (practice.letters && (!["cvc", "blending"].includes(practice.mode) ||
+          normalize(practice.letters.join("")) !== normalize(answers[0] ?? "") || practice.pictureChoices)) ||
         (practice.mode === "colour" && (!media?.image || options.some(option => !Object.hasOwn(colourPalette, normalize(option))))) ||
         (practice.showTranscript && (practice.mode !== "dialogue" || !practice.transcript)) ||
         (practice.regions && (practice.mode !== "colour" || !practice.correctRegion || practice.correctRegion > practice.regions.length ||

@@ -17,6 +17,7 @@ if (!modulePath || !ffmpegPath) throw new Error("Truyền đường dẫn tới 
 const { default: synthesize } = await import(pathToFileURL(resolve(modulePath)).href);
 const { vocabularyCatalog } = await import("../lib/vocabulary-catalog.ts");
 const { accents, dialogueClip, pronunciationDialogues, vocabularyClip } = await import("../lib/pronunciation-samples.ts");
+const { phonicsClips } = await import("../lib/phonics-samples.ts");
 const jobs = [
   ...vocabularyCatalog.flatMap(entry => accents.flatMap(accent => [
     [vocabularyClip(entry.id, "word", accent), entry.word, accent],
@@ -25,6 +26,7 @@ const jobs = [
   ...pronunciationDialogues.flatMap(dialogue => accents.map(accent => [
     dialogueClip(dialogue.id, accent), dialogue.turns.join(" "), accent,
   ])),
+  ...phonicsClips,
 ];
 if (new Set(jobs.map(([path]) => path)).size !== jobs.length) throw new Error("Đường dẫn audio trùng.");
 

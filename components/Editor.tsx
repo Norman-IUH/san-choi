@@ -14,12 +14,13 @@ import { defaultRubric, isProductive, isSpeaking } from "@/lib/games/productive"
 
 export type ActivityFields = { title: string; description: string; subject: string; grade: string; tags: string;
   visibility: "private" | "public" | "unlisted" };
-type Entry = Omit<Item, "answers" | "options" | "alternatives"> & { answers: string; options: string; alternatives: string };
+type Entry = Omit<Item, "answers" | "options" | "alternatives"> & { answers: string; options: string; alternatives: string; phonicsLetters?: string };
 type FormFields = ActivityFields & { content: Entry[] };
 const blank: Entry = { prompt: "", answers: "", options: "", alternatives: "" };
 const lines = (value: string) => value.split("\n").map(line => line.trim()).filter(Boolean);
 function entryFromItem(item: Item): Entry {
-  return { ...item, answers: item.answers.join("\n"), options: item.options.join("\n"), alternatives: item.alternatives?.join("\n") ?? "" };
+  return { ...item, answers: item.answers.join("\n"), options: item.options.join("\n"), alternatives: item.alternatives?.join("\n") ?? "",
+    phonicsLetters: item.practice?.letters?.join(" ") };
 }
 function hasEntry(item: Entry) {
   return [item.prompt, item.answers, item.options, item.alternatives, item.explanation,
@@ -94,7 +95,7 @@ export function Editor({ id, template, initial, content = [], assets: initialAss
     if (structureBusy) return;
     const draft = (event?.nativeEvent as SubmitEvent)?.submitter?.getAttribute("value") !== "publish";
     const source = draft && (reading || productive) ? data.content.filter(item => item.prompt.trim()) : data.content;
-    const entries = source.map(({ prompt, answers, options, alternatives, explanation, english, media, optionMedia, secondary, pin, math, practice, arcade: settings }, index) => {
+    const entries = source.map(({ prompt, answers, options, alternatives, explanation, english, media, optionMedia, secondary, pin, math, practice, phonicsLetters, arcade: settings }, index) => {
       const lexical = english && {
         level: english.level || undefined, skill: english.skill || undefined, meaning: english.meaning?.trim() || undefined,
         ipa: english.ipa?.trim() || undefined, example: english.example?.trim() || undefined, uk: english.uk, us: english.us,
@@ -104,6 +105,7 @@ export function Editor({ id, template, initial, content = [], assets: initialAss
         explanation: explanation?.trim() || undefined, alternatives: lines(alternatives ?? ""),
         english: lexical && Object.values(lexical).some(Boolean) ? lexical : undefined,
         practice: practice && { ...practice, stimulus: practice.stimulus?.trim() || undefined, transcript: practice.transcript?.trim() || undefined,
+          letters: phonicsLetters?.trim() ? phonicsLetters.trim().split(/\s+/) : undefined,
           ...(practice.production && { production: { ...practice.production, objective,
             hints: practice.production.hints?.trim() || undefined, example: practice.production.example?.trim() || undefined,
             rubric: index === 0 && !objective ? rubric : undefined } }),
@@ -225,6 +227,9 @@ export function Editor({ id, template, initial, content = [], assets: initialAss
         </>}
         {isPhonics(item.practice.mode) && <label className="check">
           <input type="checkbox" {...register(`content.${i}.practice.reviewedAudio`)}/> Tôi đã nghe và kiểm tra âm mẫu trong bản ghi
+        </label>}
+        {(item.practice.mode === "blending" || item.practice.mode === "cvc") && <label>Nhóm chữ theo thứ tự đáp án, cách nhau bằng dấu cách
+          <input {...register(`content.${i}.phonicsLetters`)} lang="en" placeholder="f i sh" maxLength={32}/>
         </label>}
         <p className="hint">Đính kèm clip trong Học liệu tiếng Anh và tệp.</p>
       </section>}

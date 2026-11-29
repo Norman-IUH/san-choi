@@ -1,5 +1,9 @@
 # Kết quả kiểm thử
 
+## V1.8C Phonics Expansion
+
+Lint, typecheck và vocabulary check đạt. Vitest đạt 170/170 trên 35 file. Kiểm tra 13 dạng và 26 tệp, chấm đúng/sai, xáo thứ tự nhóm chữ trong payload học sinh và cổng xác nhận của giáo viên. Playwright loopback đạt 5/5 cho danh sách bài, tải audio, ghép chữ bằng bàn phím/cảm ứng, sửa câu trả lời và kết quả 1/2 trên Chromium desktop/mobile/tablet và WebKit desktop/iPhone mô phỏng. Bài hosted trên QuizStudy nằm ngoài phạm vi V1.8.
+
 ## V1.8B Audio & Pronunciation
 
 Vitest đạt 170/170 trên 35 file. Vocabulary check xác minh 1.784 clip MP3 trong danh mục, gồm 888 clip từ, 888 clip ví dụ và tám clip hội thoại. Playwright loopback đạt 5/5 trên desktop, mobile, tablet Chromium và WebKit desktop/iPhone mô phỏng. Bài kiểm tra phát hai giọng, tốc độ 0,75×, dừng, phát lại, tải clip từ và ví dụ, và hiển thị bản dịch. Audit runtime báo 0 cảnh báo. Quy trình sinh file và nguồn giọng ở [Audio](PRONUNCIATION.md).

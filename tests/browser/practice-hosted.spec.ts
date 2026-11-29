@@ -22,7 +22,7 @@ for (const mode of Object.keys(listeningModes) as AudioPracticeMode[]) {
     if (mode === "listen") {
       const picture = await sharp("public/illustrations/practice/4b1c28ffa960.webp").png()
         .withExif({ IFD0: { ImageDescription: "PRIVATE IMAGE DESCRIPTION" } }).toBuffer();
-      await page.getByText("Học liệu tiếng Anh và tệp", { exact: true }).click();
+      await page.getByText("Học liệu tiếng Anh và tệp", { exact: true }).first().click();
       const apple = page.getByText("Tệp cho phương án apple", { exact: true });
       await apple.click();
       const field = apple.locator("..");
@@ -32,11 +32,11 @@ for (const mode of Object.keys(listeningModes) as AudioPracticeMode[]) {
     if (isPhonics(mode)) {
       await page.getByRole("button", { name: "Xuất bản", exact: true }).click();
       await expect(page.getByRole("alert").filter({ hasText: "Kiểm tra clip" })).toBeVisible();
-      await page.getByText("Học liệu tiếng Anh và tệp", { exact: true }).click();
+      await page.getByText("Học liệu tiếng Anh và tệp", { exact: true }).first().click();
       // This fixture verifies upload, author confirmation, playback and score persistence.
-      await page.getByLabel("Âm thanh câu hỏi", { exact: true }).setInputFiles("public/audio/vocabulary/cat-us.wav");
-      await expect(page.locator('audio[aria-label="Âm thanh câu hỏi"]')).toBeVisible();
-      await page.getByRole("checkbox", { name: /đã nghe và kiểm tra/ }).check();
+      await page.getByLabel("Âm thanh câu hỏi", { exact: true }).first().setInputFiles("public/audio/vocabulary/cat-us.wav");
+      await expect(page.locator('audio[aria-label="Âm thanh câu hỏi"]').first()).toBeVisible();
+      for (const confirmation of await page.getByRole("checkbox", { name: /đã nghe và kiểm tra/ }).all()) await confirmation.check();
     }
     await page.getByRole("button", { name: "Xuất bản", exact: true }).click();
     await page.getByRole("button", { name: "Tạo link giao bài", exact: true }).click();
@@ -98,12 +98,22 @@ for (const mode of Object.keys(listeningModes) as AudioPracticeMode[]) {
         await student.getByRole("button", { name: "Clip 2", exact: true }).click();
         await expect(student.getByRole("button", { name: "kite", exact: true })).toBeDisabled();
         await student.getByRole("button", { name: "apple", exact: true }).click();
+      } else if (isPhonics(mode)) {
+        const { items } = practiceSample(mode);
+        for (const [index, item] of items.entries()) {
+          const letters = item.practice?.letters;
+          if (letters) for (const letter of letters) {
+            await student.getByRole("button", { name: letter, exact: true }).click();
+          }
+          else await student.getByRole("button", { name: item.answers[0], exact: true }).click();
+          if (index + 1 < items.length) await student.getByRole("button", { name: "Tiếp theo", exact: true }).click();
+        }
       } else {
         if (mode === "colour") await student.getByRole("button", { name: "Vùng 1", exact: true }).click();
         await student.getByRole("button", { name: mode === "dialogue" ? "Soup" : sample.answers[0], exact: true }).click();
       }
       await student.getByRole("button", { name: "Hoàn thành", exact: true }).click();
-      const score = mode === "dialogue" ? "0/1" : mode === "listen-match" ? "2/2" : "1/1";
+      const score = mode === "dialogue" ? "0/1" : mode === "listen-match" || isPhonics(mode) ? "2/2" : "1/1";
       await expect(student.getByText(score + " điểm", { exact: true })).toBeVisible({ timeout: 30000 });
       await page.reload();
       await expect(page.getByRole("row").filter({ hasText: "Kiểm thử B1" })).toContainText(score);

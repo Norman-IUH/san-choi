@@ -41,6 +41,7 @@ function PracticeQuestion({ items, index, turn, assets, busy, bindFocus, next, p
   const [plays, setPlays] = useState(() => storedPlays(key));
   const [speed, setSpeed] = useState(1);
   const [answer, setAnswer] = useState(paired ?? "");
+  const [usedLetters, setUsedLetters] = useState<number[]>([]);
   const [region, setRegion] = useState<number>();
   const [error, setError] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -49,6 +50,12 @@ function PracticeQuestion({ items, index, turn, assets, busy, bindFocus, next, p
   const refresh = useContext(RefreshLessonMedia);
   const limited = practice.maxPlays > 0 && plays >= practice.maxPlays;
   const colour = practice.mode === "colour" ? colourPalette[normalize(answer)] : undefined;
+  const letters = practice.letters;
+  function chooseLetters(indices: number[]) {
+    if (!letters) return;
+    setUsedLetters(indices);
+    setAnswer(indices.map(position => letters[position]).join(""));
+  }
   function recover() {
     setPlaying(false);
     setError(true);
@@ -101,9 +108,20 @@ function PracticeQuestion({ items, index, turn, assets, busy, bindFocus, next, p
     {practice.transcript && <details><summary>Đọc transcript</summary><p lang="en">{practice.transcript}</p></details>}
     <form className="stack" onSubmit={event => {
       event.preventDefault();
-      if (!busy) next(!answer.trim() ? [] : region ? [answer, `Vùng ${region}`] : [answer]);
+      if (!busy && (!letters || !usedLetters.length || usedLetters.length === letters.length)) {
+        next(!answer.trim() ? [] : region ? [answer, `Vùng ${region}`] : [answer]);
+      }
     }}>
-      {practice.mode === "dictation" ?
+      {letters ? <fieldset className="stack">
+        <legend>Ghép từng chữ hoặc nhóm chữ</legend>
+        <output lang="en" className="lesson-text" aria-label="Từ đang ghép">{answer || "—"}</output>
+        <div className="inline-actions">
+          {letters.map((letter, position) => <button key={position} type="button" className="button" lang="en"
+            disabled={usedLetters.includes(position)} onClick={() => chooseLetters([...usedLetters, position])}>{letter}</button>)}
+        </div>
+        <button type="button" className="button" disabled={!usedLetters.length}
+          onClick={() => chooseLetters(usedLetters.slice(0, -1))}>Bỏ nhóm chữ cuối</button>
+      </fieldset> : practice.mode === "dictation" ?
         <label>Câu trả lời<input lang="en" value={answer} onChange={event => setAnswer(event.target.value)}
           autoComplete="off" spellCheck={false} maxLength={400}/></label> :
         <div className="options" role="group" aria-label="Phương án bài luyện">{(choices ?? item.options).map((option, position) => {
@@ -119,7 +137,8 @@ function PracticeQuestion({ items, index, turn, assets, busy, bindFocus, next, p
           </button>{media?.audio && <LessonMedia media={{ audio: media.audio }} assets={assets} label={`Nghe phương án ${position + 1}`}/>}</div>;
         })}</div>}
       {!choices && <div className="inline-actions">
-        {answer.trim() ? <button className="button primary" disabled={busy}>{turn + 1 === items.length ? "Hoàn thành" : "Tiếp theo"}</button> :
+        {answer.trim() ? <button className="button primary" disabled={busy || Boolean(letters && usedLetters.length < letters.length)}>
+          {turn + 1 === items.length ? "Hoàn thành" : "Tiếp theo"}</button> :
           <button className="button" disabled={busy}>{turn + 1 === items.length ? "Nộp và để trống" : "Bỏ qua câu này"}</button>}
       </div>}
     </form>
