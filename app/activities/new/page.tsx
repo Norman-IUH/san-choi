@@ -12,9 +12,20 @@ import { grammarSample, grammarTopics } from "@/lib/grammar-samples";
 import { levels } from "@/lib/game";
 import { isProductive, speakingModes, writingModes } from "@/lib/games/productive";
 import { productiveSample } from "@/lib/productive-samples";
-export default async function Create({ searchParams }: { searchParams: Promise<{ template?: string; practice?: string; grammar?: string; open?: string }> }) {
+import { isLearningTask, learningTask, learningTasks } from "@/lib/english-learning";
+export default async function Create({ searchParams }: { searchParams: Promise<{ template?: string; practice?: string; grammar?: string; open?: string; learning?: string }> }) {
   await account(true);
-  const { template, practice, grammar, open } = await searchParams;
+  const { template, practice, grammar, open, learning } = await searchParams;
+  if (learning && isLearningTask(learning)) {
+    const { items, template } = learningTask(learning);
+    const { title, level, skill } = learningTasks[learning];
+    return <div className="narrow wide stack">
+      <Link className="back" href={`/samples/learning/${learning}`}>← Về bài luyện tiếng Anh</Link>
+      <h1>{title}</h1>
+      <Editor id={null} template={template} content={items} assets={builtInMediaUrls(items)}
+        initial={{ title, subject: "English", description: "", grade: level, tags: skill, visibility: "private" }}/>
+    </div>;
+  }
   const grammarActivity = grammar ? grammarSample(grammar) : null;
   if (grammarActivity) return <div className="narrow wide stack">
     <Link className="back" href="/activities/new#grammar">← Chọn chủ điểm</Link><h1 lang="en">{grammarActivity.title}</h1>

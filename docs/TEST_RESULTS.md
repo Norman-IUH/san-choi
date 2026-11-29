@@ -1,5 +1,9 @@
 # Kết quả kiểm thử
 
+## V1.8F Teacher Content Management
+
+Vitest đạt 182/182 trên 37 file. PGlite áp dụng migration thứ 17 lên dữ liệu fixture có sẵn, kiểm tra giữ từ cũ, giới hạn đường dẫn media và quyền chỉnh sửa. Đổi IPA US hoặc bản dịch đưa mục về chờ duyệt. Kiểm tra đọc lại XLSX và ô nhập giống công thức được ghi dưới dạng văn bản. Playwright fixture đạt 2/2 trên Chromium và WebKit cho nhập XLSX, tìm kiếm, chuyển trạng thái duyệt, xuất CSV/XLSX, chặn khách tải tệp và mở Editor từ bài mẫu. [Ảnh kiểm thử](../output/playwright/v18-teacher)
+
 ## V1.8E English Learning Activities
 
 Lint, typecheck và vocabulary check đạt. Hai bài Vitest kiểm tra cấu hình và chấm điểm 10 bài, độ phủ 27 tranh và quy tắc lịch ôn. Playwright loopback đạt 15/15 trên Chromium desktop/mobile/tablet và WebKit desktop/iPhone mô phỏng. Kiểm thử tải ảnh và audio, đổi cấp độ, nhớ thẻ qua reload, bàn phím, toàn màn hình, reduced motion và xem lại câu sai trong dictation. [Ảnh kiểm thử](../output/playwright/v18-learning)

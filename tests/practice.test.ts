@@ -90,7 +90,7 @@ test("all six Reading modes score from the server source and project one shared 
 });
 
 test("all catalog pronunciation pointers exist and coverage counts are real", () => {
-  expect(vocabularyCatalog.filter(word => word.ipa && word.ipaUs && word.example && word.exampleVi)).toHaveLength(444);
+  expect(vocabularyCatalog.filter(word => word.ipa && word.ipa_us && word.example && word.example_vi)).toHaveLength(444);
   expect(vocabularyCatalog.filter(word => word.uk)).toHaveLength(444);
   expect(vocabularyCatalog.filter(word => word.us)).toHaveLength(444);
   for (const word of vocabularyCatalog) {

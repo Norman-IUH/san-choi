@@ -24,7 +24,7 @@ const batchIds = new Set();
 const variants = new Map();
 const spellings = new Map([["color", "colour"], ["gray", "grey"], ["yogurt", "yoghurt"], ["apologize", "apologise"]]);
 const publicRoot = new URL("../public/", import.meta.url);
-const fields = ["meaning", "part", "topic", "ipa", "ipaUs", "example", "exampleVi", "image", "uk", "us", "related"];
+const fields = ["meaning", "part", "topic", "ipa", "ipa_us", "example", "example_vi", "image", "uk", "us", "related"];
 const mediaFields = ["image", "uk", "us"];
 
 function verifyAsset(path, field) {
@@ -50,8 +50,8 @@ for (const [id, ipa, example] of vocabularyBatchB2.entries) {
 for (const word of vocabularyCatalog) {
   const schema = bankWordSchema.safeParse(word);
   if (!schema.success || !expectedParts.has(word.part) || !word.meaning.trim() || !word.topic.trim()) issues.push(`Kiểm tra nghĩa, từ loại, chủ đề và schema: ${word.id}`);
-  if (![word.ipa, word.ipaUs].every(ipa => ipa && /^\/[\p{L}\p{M}ˈˌː .]+\/$/u.test(ipa)) ||
-    !/^[A-Z].*[.!?]$/.test(word.example) || !word.exampleVi?.trim()) issues.push(`Thiếu IPA, ví dụ hoặc bản dịch hợp lệ: ${word.id}`);
+  if (![word.ipa, word.ipa_us].every(ipa => ipa && /^\/[\p{L}\p{M}ˈˌː .]+\/$/u.test(ipa)) ||
+    !/^[A-Z].*[.!?]$/.test(word.example) || !word.example_vi?.trim()) issues.push(`Thiếu IPA, ví dụ hoặc bản dịch hợp lệ: ${word.id}`);
   if (ids.has(word.id)) issues.push(`ID lặp: ${word.id}`);
   const sense = [word.level, normalize(word.word), normalize(word.meaning)].join("|");
   if (senses.has(sense)) issues.push(`Từ và nghĩa trùng trong cấp độ: ${word.id}`);

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { account, check } from "@/lib/supabase";
 import { levels, templateSchema } from "@/lib/game";
 import { itemMediaPaths } from "@/lib/media";
-import { bankWordSchema, importBankRows, lessonSchema, vocabularyGame, wordItem } from "@/lib/vocabulary-bank";
+import { bankColumns, bankWordSchema, importBankRows, lessonSchema, vocabularyGame, wordItem } from "@/lib/vocabulary-bank";
 import { readVocabularyRows } from "@/lib/vocabulary-import";
 import { loadWords } from "@/lib/vocabulary-server";
 
@@ -21,8 +21,7 @@ export async function saveBankWord(id: string | null, form: FormData) {
   if (id && !uuid.safeParse(id).success) notFound();
   const back = "/library/words/" + (id ?? "new");
   const parsed = bankWordSchema.safeParse({
-    ...Object.fromEntries(["word", "meaning", "level", "topic", "part", "ipa", "example", "related"]
-      .map(name => [name, text(form, name)])),
+    ...Object.fromEntries(bankColumns.map(name => [name, text(form, name)])),
     image: text(form, "image") || null, uk: text(form, "uk") || null, us: text(form, "us") || null,
   });
   if (!parsed.success) return issue(back, "Kiểm tra từ, nghĩa, cấp độ và tệp đính kèm.");
@@ -69,8 +68,8 @@ export async function importBank(form: FormData) {
 export async function updateWordTopics(form: FormData) {
   const { db, user } = await account(true);
   const ids = z.array(uuid).min(1).max(60).safeParse(form.getAll("entry").filter(value => typeof value === "string" && !value.startsWith("catalog/")));
-  const metadata = z.object({ level: z.enum(levels), topic: z.string().trim().min(1).max(80) })
-    .safeParse({ level: text(form, "level"), topic: text(form, "topic") });
+  const metadata = z.object({ level: z.enum(levels), topic: z.string().trim().min(1).max(80), part: z.string().trim().max(40).optional() })
+    .safeParse({ level: text(form, "level"), topic: text(form, "topic"), part: text(form, "part").trim() || undefined });
   if (!ids.success || !metadata.success) return issue("/library", "Chọn từ riêng và nhập cấp độ, chủ đề mới.");
   const keys = [...new Set(ids.data)];
   if ((await loadWords(db, user.id, keys)).length !== keys.length) notFound();

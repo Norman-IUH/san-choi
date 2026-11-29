@@ -2,6 +2,12 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.8F] — Teacher Content Management
+
+- Thêm xuất XLSX, giữ CSV và cho phép nhập, sửa IPA US và bản dịch ví dụ trong kho riêng. Mở rộng chỉnh hàng loạt từ loại.
+- Trang duyệt có bộ lọc chủ đề và trường còn thiếu. Chữ ký duyệt theo nội dung đang dùng, và chỉnh sửa đưa mục về trạng thái chờ duyệt.
+- Đưa bài mẫu tiếng Anh vào Editor, thêm đường dẫn học liệu trong Công cụ lớp học, dùng các luồng Giáo án và Giao bài đã có.
+
 ## [V1.8E] — English Learning Activities
 
 - Tạo trang luyện tiếng Anh với 10 bài dùng trình chơi hiện có, từ điển 27 thẻ tranh, nghe chép chính tả và xem lại câu sai.

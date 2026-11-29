@@ -29,8 +29,10 @@ export function VocabularyWordForm({ id, initial, assets }: {
       <label>Chủ đề<input name="topic" required maxLength={80} defaultValue={initial?.topic}/></label>
       <label>Từ loại<input name="part" maxLength={40} defaultValue={initial?.part} placeholder="noun, verb…"/></label>
       <label>IPA<input name="ipa" maxLength={100} defaultValue={initial?.ipa}/></label>
+      <label>IPA Anh–Mỹ<input name="ipa_us" maxLength={100} defaultValue={initial?.ipa_us}/></label>
     </div>
     <label>Câu ví dụ<textarea name="example" maxLength={400} defaultValue={initial?.example}/></label>
+    <label>Bản dịch câu ví dụ<textarea name="example_vi" maxLength={400} defaultValue={initial?.example_vi}/></label>
     <label>Từ liên quan<input name="related" maxLength={240} defaultValue={initial?.related}/></label>
     <details>
       <summary>Ảnh và phát âm</summary>

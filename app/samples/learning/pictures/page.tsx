@@ -23,8 +23,8 @@ export default async function PictureDictionary({ searchParams }: { searchParams
         style={{ width: "100%", height: "auto", aspectRatio: "5/3", objectFit: "contain", borderRadius: ".65rem" }}/>
       <div><h2 lang="en">{word.word}</h2><p>{word.meaning}</p><small>{word.part} · {word.topic}</small></div>
       <details><summary>Ví dụ và phát âm</summary>
-        <p>UK {word.ipa} · US {word.ipaUs}</p>
-        <p lang="en">{word.example}</p><p>{word.exampleVi}</p>
+        <p>UK {word.ipa} · US {word.ipa_us}</p>
+        <p lang="en">{word.example}</p><p>{word.example_vi}</p>
         <PronunciationAudio clips={[
           { label: "Nghe từ", uk: word.uk!, us: word.us! },
           { label: "Nghe câu", uk: vocabularyClip(word.id, "example", "uk"), us: vocabularyClip(word.id, "example", "us") },

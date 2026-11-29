@@ -34,7 +34,8 @@
 | Phonics | V1.8C | Đã kiểm thử cục bộ | 13 bài, 26 câu và clip tại `/samples/phonics`. Có ghép chữ CVC/Blending và xác nhận clip từ Editor. |
 | Bộ 2 Cambridge | V1.8D | Đã triển khai cục bộ | 44 Part và chín bài thi thử mới, 26 clip Listening UK và PDF transcript riêng cho giáo viên. |
 | Hoạt động tiếng Anh | V1.8E | Đã kiểm thử cục bộ | `/samples/learning` có 10 bài, từ điển 27 tranh, ôn từ theo lịch trình duyệt và xem lại câu sai. |
-| Quản lý học liệu và hồi quy tổng hợp | V1.8F–G | Kế hoạch (Roadmap) | Triển khai theo checkpoint. |
+| Quản lý học liệu giáo viên | V1.8F | Đã kiểm thử cục bộ | Độ phủ và trạng thái duyệt, CSV/XLSX, biên tập kho riêng, đổi phân loại hàng loạt, đưa bài vào Editor. |
+| Hồi quy tổng hợp | V1.8G | Tiếp theo | Chất lượng build, kiểm thử trình duyệt và tài liệu nghiệm thu. |
 | RC & Production | V1.9–V2.0 | Kế hoạch (Roadmap) | Kiểm thử tải và thiết bị thật, tách project production và phát hành. |
 
 ---

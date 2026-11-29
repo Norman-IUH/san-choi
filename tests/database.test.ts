@@ -321,6 +321,23 @@ test("migration provisions accounts, locks teacher rows and allows one authorita
     [JSON.stringify({ version: 1, steps: [{ kind: "tool", source }] })]);
     expect((await createToolLesson("timer")).rows).toHaveLength(1);
     await expect(createToolLesson("invalid")).rejects.toThrow("invalid classroom tool step");
+    await db.exec("reset role");
+    const vocabularyV18 = migrationFiles.find(file => file.endsWith("_v18_vocabulary_enrichment.sql"))!;
+    await db.exec(await readFile("supabase/migrations/" + vocabularyV18, "utf8"));
+    await session(owner);
+    expect((await db.query("select meaning, ipa_us, example_vi from vocabulary_entries where id=$1", [word])).rows)
+      .toEqual([{ meaning: "cuốn sách", ipa_us: "", example_vi: "" }]);
+    await db.query("update vocabulary_reviews set state='approved' where entry_key=$1", [word]);
+    await db.query(`update vocabulary_entries set ipa_us='/bʊk/', example_vi='Đây là sách.',
+      image='/illustrations/starters/book.webp', uk='/audio/vocabulary/v18/kids/book-word-uk.mp3',
+      us='/audio/vocabulary/v18/kids/book-word-us.mp3' where id=$1`, [word]);
+    expect((await db.query("select state, note from vocabulary_reviews where entry_key=$1", [word])).rows)
+      .toEqual([{ state: "pending", note: "QA reviewed" }]);
+    await expect(db.query("update vocabulary_entries set uk=$1 where id=$2",
+      ["/audio/vocabulary/v18/kids/book-example-uk.mp3", word])).rejects.toThrow(/check constraint/);
+    await session(other);
+    expect((await db.query("update vocabulary_entries set example_vi='foreign' where id=$1 returning id", [word])).rows).toEqual([]);
+    expect((await db.query("select ipa_us, example_vi from vocabulary_entries where id=$1", [word])).rows).toEqual([]);
   } finally {
     await db.close();
   }

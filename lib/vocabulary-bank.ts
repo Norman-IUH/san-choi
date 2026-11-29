@@ -13,8 +13,10 @@ const audio = mediaPath.refine(path => /\.(mp3|wav|ogg)$/.test(path));
 export const bankWordSchema = z.object({
   word: required(100), meaning: required(240), level: z.enum(levels), topic: required(80),
   part: optional(40), ipa: optional(100), example: optional(400), related: optional(240),
-  ipaUs: z.string().trim().max(100).optional(), exampleVi: z.string().trim().max(400).optional(),
-  image: z.union([image, sampleImagePath, starterImage]).nullish(), uk: z.union([audio, sampleAudioPath]).nullish(), us: z.union([audio, sampleAudioPath]).nullish(),
+  ipa_us: z.string().trim().max(100).optional(), example_vi: z.string().trim().max(400).optional(),
+  image: z.union([image, sampleImagePath, starterImage]).nullish(),
+  uk: z.union([audio, sampleAudioPath.refine(path => /-uk\.(wav|mp3)$/.test(path))]).nullish(),
+  us: z.union([audio, sampleAudioPath.refine(path => /-us\.(wav|mp3)$/.test(path))]).nullish(),
 });
 export type BankWord = z.infer<typeof bankWordSchema> & { id: string; archived_at?: string | null };
 
@@ -26,7 +28,7 @@ export const lessonSchema = z.object({
 export type VocabularyLesson = z.infer<typeof lessonSchema>;
 export const difficultyLabels = { gentle: "Chậm", steady: "Tiêu chuẩn", challenge: "Nâng cao" } as const;
 
-export const bankColumns = ["word", "meaning", "level", "topic", "part", "ipa", "example", "related"] as const;
+export const bankColumns = ["word", "meaning", "level", "topic", "part", "ipa", "example", "related", "ipa_us", "example_vi"] as const;
 
 export function importBankRows(rows: readonly unknown[][], defaults: Pick<BankWord, "level" | "topic">) {
   const [header, ...data] = rows;

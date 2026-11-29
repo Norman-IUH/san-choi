@@ -47,6 +47,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
         <Link className="button" href="/library/new">Tạo giáo án</Link>
         <Link className="button" href="/library/review">Duyệt học liệu</Link>
         <Link className="button" href="/library/export" prefetch={false} download>Tải CSV</Link>
+        <Link className="button" href="/library/export?format=xlsx" prefetch={false} download>Tải XLSX</Link>
         <Link className="button" href="/activities/new#english-practice">Tạo bài luyện</Link></div>
     </header>
     {query.problem && <p role="alert" className="notice error">{query.problem}</p>}
@@ -54,7 +55,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
     <details className="panel">
       <summary>Nhập CSV hoặc XLSX</summary>
       <form action={importBank} className="stack bank-import">
-        <p>Cột bắt buộc là <code>word</code> và <code>meaning</code>. Có thể kèm <code>level</code>, <code>topic</code>, <code>part</code>, <code>ipa</code>, <code>example</code>, <code>related</code>.</p>
+        <p>Cột bắt buộc là <code>word</code> và <code>meaning</code>. Có thể kèm <code>level</code>, <code>topic</code>, <code>part</code>, <code>ipa</code>, <code>ipa_us</code>, <code>example</code>, <code>example_vi</code> và <code>related</code>.</p>
         <div className="form-grid">
           <label>Tệp từ vựng<input name="file" type="file" required accept=".csv,.xlsx"/></label>
           <label>Cấp độ mặc định<select name="level">{levels.map(level => <option key={level}>{level}</option>)}</select></label>

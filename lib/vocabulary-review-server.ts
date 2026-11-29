@@ -10,7 +10,7 @@ export type WordReview = { entry_key: string; state: WordReviewState; signature:
 export function wordSignature(word: BankWord) {
   const fields = [word.word, word.meaning, word.level, word.topic, word.part,
     word.ipa, word.example, word.related, word.image ?? null, word.uk ?? null, word.us ?? null];
-  if (word.ipaUs || word.exampleVi) fields.push(word.ipaUs ?? "", word.exampleVi ?? "");
+  if (word.ipa_us || word.example_vi) fields.push(word.ipa_us ?? "", word.example_vi ?? "");
   return createHash("sha256").update(JSON.stringify(fields)).digest("hex");
 }
 

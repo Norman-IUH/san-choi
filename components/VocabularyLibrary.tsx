@@ -60,9 +60,9 @@ export function VocabularyLibrary({ words, initial }: { words: BankWord[]; initi
           <small>{word.topic}{word.ipa ? " · " + word.ipa : ""}</small>
           {word.example && <details>
             <summary>Ví dụ và phát âm<span className="sr-only"> của {word.word}</span></summary>
-            {word.ipaUs && <small>UK {word.ipa} · US {word.ipaUs}</small>}
+            {word.ipa_us && <small>UK {word.ipa} · US {word.ipa_us}</small>}
             <div lang="en">{word.example}</div>
-            {word.exampleVi && <div>{word.exampleVi}</div>}
+            {word.example_vi && <div>{word.example_vi}</div>}
             {word.related && <small>{word.related}</small>}
             {word.id.startsWith("catalog/") && word.uk && word.us && <PronunciationAudio clips={[
               { label: "Nghe từ", uk: word.uk, us: word.us },
@@ -105,6 +105,7 @@ export function VocabularyLibrary({ words, initial }: { words: BankWord[]; initi
           {chosen.map(id => <input key={id} type="hidden" name="entry" value={id}/>)}
           <label>Cấp độ mới<select name="level">{levels.map(value => <option key={value}>{value}</option>)}</select></label>
           <label>Chủ đề mới<input name="topic" required maxLength={80}/></label>
+          <label>Từ loại mới<input name="part" maxLength={40} placeholder="Để trống để giữ từ loại"/></label>
           <button className="button" disabled={!hasPrivate}>Cập nhật từ đã chọn</button>
         </form>
       </details>

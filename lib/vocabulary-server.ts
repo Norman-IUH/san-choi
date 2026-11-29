@@ -5,7 +5,7 @@ import { check, type database } from "./supabase";
 import type { BankWord } from "./vocabulary-bank";
 
 type Database = Awaited<ReturnType<typeof database>>;
-const columns = "id,word,meaning,level,topic,part,ipa,example,related,image,uk,us,archived_at";
+const columns = "id,word,meaning,level,topic,part,ipa,example,related,image,uk,us,archived_at,ipa_us,example_vi";
 const uuid = z.uuid();
 const catalog = new Map(vocabularyCatalog.map(word => [word.id, word]));
 

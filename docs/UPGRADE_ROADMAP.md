@@ -19,7 +19,7 @@
 | V1.7A Classroom Randomizer Tools | Hub và năm công cụ đã qua hồi quy Chromium | Chia nhóm chuyển tên và nhận diện đội đến bảng điểm trong phiên. |
 | V1.7B Classroom Management Tools | Sáu công cụ đã kiểm thử cục bộ | Timer, Scoreboard, Dice, Seating, Signals và Classroom Screen. |
 | V1.7C Interactive Classroom Experience | Live Poll, Whiteboard, Presentation, Rewards và hub tích hợp cục bộ | Kiểm thử socket Supabase thật và thiết bị lớp học trước phát hành. |
-| V1.8 English Content Expansion | A–E cục bộ | 444 mục, 13 bài Phonics, Bộ 2 Cambridge cho 44 Part, 10 bài tiếng Anh và từ điển 27 tranh. F–G theo [HANDOFF](../HANDOFF.md). |
+| V1.8 English Content Expansion | A–F cục bộ | 444 mục, 13 bài Phonics, Bộ 2 Cambridge cho 44 Part, 10 bài tiếng Anh, từ điển 27 tranh, xuất XLSX và duyệt học liệu. G theo [HANDOFF](../HANDOFF.md). |
 | V1.9 Release Candidate | Planned (Chưa triển khai) | Hợp nhất nhánh về `master`, kiểm thử tải 100 học sinh / 30 thiết bị Realtime, kiểm thử phần cứng iOS/Android & máy chiếu, chốt security gate. |
 | V2.0 Production Release | Not Started | Project Supabase production riêng biệt, xoay secret key, cấu hình `TEACHING_MODE=single`, backup/rollback drill và triển khai HTTPS chính thức. |
 

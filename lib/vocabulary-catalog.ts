@@ -87,7 +87,7 @@ const vocabularyBase: BankWord[] = deckIds.flatMap(id => [
 ]);
 
 const enrichment = new Map(vocabularyBatchB2.entries.map(entry => [entry[0], entry] as const));
-const examples = new Map<string, { example?: string; exampleVi: string; related?: string }>();
+const examples = new Map<string, { example?: string; example_vi: string; related?: string }>();
 for (const source of [legacyExampleTranslations, advancedExamples]) {
   let level = "";
   for (const line of source.trim().split("\n")) {
@@ -98,30 +98,30 @@ for (const source of [legacyExampleTranslations, advancedExamples]) {
     const [word, first, translation, related] = line.split("|");
     const id = `catalog/${level}/${word}`;
     if (!first || examples.has(id)) throw new Error(`Ví dụ V1.8 chưa hợp lệ: ${id}`);
-    examples.set(id, translation ? { example: first, exampleVi: translation, ...(related && { related }) } : { exampleVi: first });
+    examples.set(id, translation ? { example: first, example_vi: translation, ...(related && { related }) } : { example_vi: first });
   }
 }
 const newWords: BankWord[] = [
   { id: "catalog/kids/open", word: "open", meaning: "mở", level: englishDecks.kids.level,
     topic: "Classroom instructions", part: "verb", ipa: "/ˈəʊpən/", example: "Open your book, please.",
-    exampleVi: "Hãy mở sách nhé.", related: "Cụm từ: open a book · Trái nghĩa: close" },
+    example_vi: "Hãy mở sách nhé.", related: "Cụm từ: open a book · Trái nghĩa: close" },
   { id: "catalog/starters/water the plants", word: "water the plants", meaning: "tưới cây", level: englishDecks.starters.level,
     topic: "Helping at home", part: "verb phrase", ipa: "", example: "I water the plants on Sundays.",
-    exampleVi: "Em tưới cây vào Chủ nhật.", related: "Cụm từ: water the plants in the morning" },
+    example_vi: "Em tưới cây vào Chủ nhật.", related: "Cụm từ: water the plants in the morning" },
   { id: "catalog/movers/bin", word: "bin", meaning: "thùng rác", level: englishDecks.movers.level,
     topic: "Looking after our school", part: "noun", ipa: "/bɪn/", example: "Put the apple core in the bin.",
-    exampleVi: "Hãy bỏ lõi táo vào thùng rác.", related: "Cụm từ: empty the bin · Từ Mỹ: trash can" },
+    example_vi: "Hãy bỏ lõi táo vào thùng rác.", related: "Cụm từ: empty the bin · Từ Mỹ: trash can" },
   { id: "catalog/flyers/predict", word: "predict", meaning: "dự đoán", level: englishDecks.flyers.level,
     topic: "Reading strategies", part: "verb", ipa: "/prɪˈdɪkt/", example: "Use the title to predict what will happen.",
-    exampleVi: "Hãy dùng tiêu đề để dự đoán điều sẽ xảy ra.", related: "Họ từ: prediction · Cụm từ: predict the ending" },
+    example_vi: "Hãy dùng tiêu đề để dự đoán điều sẽ xảy ra.", related: "Họ từ: prediction · Cụm từ: predict the ending" },
 ];
 const editedEntries: Record<string, Partial<BankWord>> = {
-  "catalog/kids/cone": { example: "Roll the paper into a cone.", exampleVi: "Hãy cuộn giấy thành hình nón." },
+  "catalog/kids/cone": { example: "Roll the paper into a cone.", example_vi: "Hãy cuộn giấy thành hình nón." },
   "catalog/kids/mouse": { related: "Dạng số nhiều: mice · Cụm từ: a field mouse" },
   "catalog/starters/goose": { related: "Dạng số nhiều: geese" },
   "catalog/starters/tooth": { related: "Dạng số nhiều: teeth · Cụm từ: brush your teeth" },
-  "catalog/starters/T-shirt": { ipa: "/ˈtiː ʃɜːt/", ipaUs: "/ˈtiː ʃɝt/" },
-  "catalog/flyers/download": { ipa: "/ˈdaʊnləʊd/", ipaUs: "/ˈdaʊnloʊd/" },
+  "catalog/starters/T-shirt": { ipa: "/ˈtiː ʃɜːt/", ipa_us: "/ˈtiː ʃɝt/" },
+  "catalog/flyers/download": { ipa: "/ˈdaʊnləʊd/", ipa_us: "/ˈdaʊnloʊd/" },
 };
 const pictures: Record<string, string> = {
   "catalog/kids/apple": "/illustrations/starters/apple.webp",
@@ -159,7 +159,7 @@ export const vocabularyCatalog = [...vocabularyBase, ...newWords].map((word): Ba
   const draft = enrichment.get(word.id as typeof vocabularyBatchB2.entries[number][0]);
   const [, ipa, example] = draft ?? [];
   const [ukIpa, usIpa] = vocabularyPronunciations[word.id] ?? [];
-  return { ...word, ipa: ipa || word.ipa || ukIpa || "", ipaUs: usIpa, example: example || word.example,
+  return { ...word, ipa: ipa || word.ipa || ukIpa || "", ipa_us: usIpa, example: example || word.example,
     ...examples.get(word.id),
     ...editedEntries[word.id],
     image: pictures[word.id] ?? word.image,

@@ -16,8 +16,8 @@ export default function PronunciationPage() {
     <div className="template-grid">
       {featured.map(word => <section className="panel stack" key={word.id}>
         <div><small>{word.level}</small><h3 lang="en">{word.word}</h3><p>{word.meaning}</p></div>
-        <p>UK {word.ipa} · US {word.ipaUs}</p>
-        <div><p lang="en">{word.example}</p><p>{word.exampleVi}</p></div>
+        <p>UK {word.ipa} · US {word.ipa_us}</p>
+        <div><p lang="en">{word.example}</p><p>{word.example_vi}</p></div>
         <PronunciationAudio clips={[
           { label: "Nghe từ", uk: vocabularyClip(word.id, "word", "uk"), us: vocabularyClip(word.id, "word", "us") },
           { label: "Nghe câu", uk: vocabularyClip(word.id, "example", "uk"), us: vocabularyClip(word.id, "example", "us") },
