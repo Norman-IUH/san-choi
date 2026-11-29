@@ -58,7 +58,11 @@ export function practiceTemplate(mode: PracticeMode): "type-answer" | "match-up"
   }
 }
 export const phonicsAudio = z.string().regex(/^\/audio\/phonics\/[a-z-]+-[12]\.mp3$/);
-export const samplePracticeAudio = z.union([z.string().regex(/^\/audio\/practice\/[a-f0-9]{12}\.wav$/), phonicsAudio]);
+export const samplePracticeAudio = z.union([
+  z.string().regex(/^\/audio\/practice\/[a-f0-9]{12}\.wav$/),
+  phonicsAudio,
+  z.string().regex(/^\/audio\/vocabulary\/v18\/(?:(?:kids|starters|movers|flyers)\/[a-z0-9]+(?:-[a-z0-9]+)*-example|dialogues\/(?:red-crayon|farm-gate|bus-stop|late-ferry))-(?:uk|us)\.mp3$/),
+]);
 export const colourPalette: Record<string, string> = {
   red: "#bd383c", blue: "#2859bd", green: "#207449", yellow: "#f2c945", orange: "#d36524",
   pink: "#e685a9", purple: "#7546a0", brown: "#85513d", black: "#202333", white: "#fff", grey: "#8b929e",

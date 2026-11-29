@@ -33,7 +33,8 @@
 | Audio phát âm | V1.8B | Đã triển khai cục bộ | 444 cặp clip từ, 444 cặp clip ví dụ, bốn cặp hội thoại và điều khiển tốc độ trong kho từ và `/samples/pronunciation`. |
 | Phonics | V1.8C | Đã kiểm thử cục bộ | 13 bài, 26 câu và clip tại `/samples/phonics`. Có ghép chữ CVC/Blending và xác nhận clip từ Editor. |
 | Bộ 2 Cambridge | V1.8D | Đã triển khai cục bộ | 44 Part và chín bài thi thử mới, 26 clip Listening UK và PDF transcript riêng cho giáo viên. |
-| Hoạt động tiếng Anh và quy trình học liệu | V1.8E–G | Kế hoạch (Roadmap) | Triển khai theo checkpoint. |
+| Hoạt động tiếng Anh | V1.8E | Đã kiểm thử cục bộ | `/samples/learning` có 10 bài, từ điển 27 tranh, ôn từ theo lịch trình duyệt và xem lại câu sai. |
+| Quản lý học liệu và hồi quy tổng hợp | V1.8F–G | Kế hoạch (Roadmap) | Triển khai theo checkpoint. |
 | RC & Production | V1.9–V2.0 | Kế hoạch (Roadmap) | Kiểm thử tải và thiết bị thật, tách project production và phát hành. |
 
 ---

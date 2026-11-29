@@ -123,6 +123,33 @@ const editedEntries: Record<string, Partial<BankWord>> = {
   "catalog/starters/T-shirt": { ipa: "/ˈtiː ʃɜːt/", ipaUs: "/ˈtiː ʃɝt/" },
   "catalog/flyers/download": { ipa: "/ˈdaʊnləʊd/", ipaUs: "/ˈdaʊnloʊd/" },
 };
+const pictures: Record<string, string> = {
+  "catalog/kids/apple": "/illustrations/starters/apple.webp",
+  "catalog/kids/bag": "/illustrations/puzzles/bag.webp",
+  "catalog/kids/ball": "/illustrations/starters/ball.webp",
+  "catalog/kids/cat": "/illustrations/starters/cat.webp",
+  "catalog/kids/fish": "/illustrations/movers/fish.webp",
+  "catalog/kids/frog": "/illustrations/starters/frog.webp",
+  "catalog/kids/hat": "/illustrations/starters/hat.webp",
+  "catalog/kids/kite": "/illustrations/starters/kite.webp",
+  "catalog/kids/rabbit": "/illustrations/movers/rabbit.webp",
+  "catalog/starters/banana": "/illustrations/starters/banana.webp",
+  "catalog/starters/bread": "/illustrations/starters/bread.webp",
+  "catalog/starters/duck": "/illustrations/starters/duck.webp",
+  "catalog/starters/lemon": "/illustrations/movers/lemon.webp",
+  "catalog/starters/milk": "/illustrations/starters/milk.webp",
+  "catalog/starters/pear": "/illustrations/movers/pear.webp",
+  "catalog/starters/sandwich": "/illustrations/movers/sandwich.webp",
+  "catalog/starters/scarf": "/illustrations/movers/scarf.webp",
+  "catalog/movers/bicycle": "/illustrations/movers/v18-bicycle.webp",
+  "catalog/movers/helmet": "/illustrations/movers/helmet.webp",
+  "catalog/movers/tram": "/illustrations/movers/v18-tram.webp",
+  "catalog/movers/ticket": "/illustrations/movers/v18-ticket.webp",
+  "catalog/flyers/compass": "/illustrations/flyers/compass.webp",
+  "catalog/flyers/rope": "/illustrations/flyers/rope.webp",
+  "catalog/flyers/suitcase": "/illustrations/flyers/suitcase.webp",
+  "catalog/flyers/torch": "/illustrations/flyers/flashlight.webp",
+};
 
 if (examples.size !== vocabularyBase.length || vocabularyBase.some(word => !examples.has(word.id))) {
   throw new Error("Có ví dụ V1.8 không khớp mã từ trong danh mục.");
@@ -135,5 +162,6 @@ export const vocabularyCatalog = [...vocabularyBase, ...newWords].map((word): Ba
   return { ...word, ipa: ipa || word.ipa || ukIpa || "", ipaUs: usIpa, example: example || word.example,
     ...examples.get(word.id),
     ...editedEntries[word.id],
+    image: pictures[word.id] ?? word.image,
     uk: vocabularyClip(word.id, "word", "uk"), us: vocabularyClip(word.id, "word", "us") };
 });

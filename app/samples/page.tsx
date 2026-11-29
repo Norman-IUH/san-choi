@@ -8,6 +8,7 @@ export default function Samples() {
     <Link className="button" href="/library">Kho từ vựng cho giáo viên</Link></div>
     <p className="muted">Chọn cấp độ để chơi thử hoặc đưa bộ từ vựng vào thư viện cá nhân.</p>
     <div className="inline-actions">
+      <Link className="button primary" href="/samples/learning">Luyện tiếng Anh</Link>
       <Link className="button" href="/samples/pronunciation">Luyện phát âm và hội thoại</Link>
       <Link className="button" href="/samples/phonics">Luyện ngữ âm Phonics</Link>
     </div>

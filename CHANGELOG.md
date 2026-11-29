@@ -2,6 +2,11 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.8E] — English Learning Activities
+
+- Tạo trang luyện tiếng Anh với 10 bài dùng trình chơi hiện có, từ điển 27 thẻ tranh, nghe chép chính tả và xem lại câu sai.
+- Thêm lịch ôn từ theo trình duyệt với các mốc 1, 3, 7 và 14 ngày. Từ chưa nhớ trở lại lịch sau 10 phút và có thể chọn ôn lại ngay.
+
 ## [V1.8D] — Cambridge YLE Content
 
 - Thêm bộ luyện thứ hai cho 44 Part và chín bài thi thử. Có 26 clip Listening, transcript riêng cho giáo viên, tranh kể chuyện Flyers và phần giải thích ngữ pháp.

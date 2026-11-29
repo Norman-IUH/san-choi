@@ -1,5 +1,9 @@
 # Kết quả kiểm thử
 
+## V1.8E English Learning Activities
+
+Lint, typecheck và vocabulary check đạt. Hai bài Vitest kiểm tra cấu hình và chấm điểm 10 bài, độ phủ 27 tranh và quy tắc lịch ôn. Playwright loopback đạt 15/15 trên Chromium desktop/mobile/tablet và WebKit desktop/iPhone mô phỏng. Kiểm thử tải ảnh và audio, đổi cấp độ, nhớ thẻ qua reload, bàn phím, toàn màn hình, reduced motion và xem lại câu sai trong dictation. [Ảnh kiểm thử](../output/playwright/v18-learning)
+
 ## V1.8D Cambridge YLE Content
 
 Lint và typecheck đạt. Vitest đạt 179/179 trên 36 file, gồm chín bài mới kiểm tra đủ 44 Part và chín Mock của Bộ 2, số câu, chấm đúng/sai, rubric, asset và nội dung riêng phía giáo viên. Playwright loopback đạt 15/15 trên năm profile Chromium/WebKit. Bài kiểm tra đổi bộ, nghe MP3, đồng hồ và tự nộp sau reload, ảnh đề viết Flyers, và PDF transcript từ phiên giáo viên tổng hợp. Khách ẩn danh được chuyển tới đăng nhập. Có [ảnh kiểm thử](../output/playwright/v18-cambridge) và [nguồn học liệu](CAMBRIDGE_SPEC.md).

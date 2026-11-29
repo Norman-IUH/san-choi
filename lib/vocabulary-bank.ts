@@ -3,6 +3,7 @@ import { contentSchema, levels, mediaPath, normalize, sampleAudioPath, sampleIma
 import { difficultyLevels, isArcadeTemplate, type Difficulty } from "./games/arcade-templates";
 import { pairOptions } from "./games/puzzle-templates";
 import { truthOptions } from "./games/word-templates";
+import { starterImage } from "./games/starters";
 
 const required = (length: number) => z.string().trim().normalize().min(1).max(length);
 const optional = (length: number) => z.string().trim().normalize().max(length).default("");
@@ -13,7 +14,7 @@ export const bankWordSchema = z.object({
   word: required(100), meaning: required(240), level: z.enum(levels), topic: required(80),
   part: optional(40), ipa: optional(100), example: optional(400), related: optional(240),
   ipaUs: z.string().trim().max(100).optional(), exampleVi: z.string().trim().max(400).optional(),
-  image: z.union([image, sampleImagePath]).nullish(), uk: z.union([audio, sampleAudioPath]).nullish(), us: z.union([audio, sampleAudioPath]).nullish(),
+  image: z.union([image, sampleImagePath, starterImage]).nullish(), uk: z.union([audio, sampleAudioPath]).nullish(), us: z.union([audio, sampleAudioPath]).nullish(),
 });
 export type BankWord = z.infer<typeof bankWordSchema> & { id: string; archived_at?: string | null };
 

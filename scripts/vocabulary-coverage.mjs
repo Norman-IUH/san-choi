@@ -85,6 +85,7 @@ const text = [
   coverage("Tổng", vocabularyCatalog), "",
   "Mốc V1.7 có 440 mục, 230 IPA và ví dụ, 57 cặp audio và 2 ảnh. V1.8A giữ 440 ID và thêm bốn mục theo chủ đề.", "",
   `Audio V1.8B gồm ${vocabularyCatalog.length} cặp từ, ${vocabularyCatalog.length} cặp ví dụ và ${pronunciationDialogues.length} cặp hội thoại. Các đường dẫn WAV cũ phục vụ bài đã lưu.`, "",
+  "Từ điển tranh V1.8E dùng minh họa gốc của Sân Chơi. Ba hình phương tiện mới cho Movers tạo bằng `scripts/vocabulary-v18-illustrations.py`.", "",
   "IPA bổ sung sinh bằng eSpeak NG 1.0.2 từ vựng tách riêng. Một số cách đọc đã hiệu chỉnh theo nghĩa, phần còn lại thuộc bản nháp cần giáo viên rà soát cách phát âm, trọng âm và cách đọc cụm từ. Câu ví dụ và bản dịch mới do Sân Chơi biên soạn.", "",
   `Lô B2 bổ sung ${batchIds.size} mục với IPA và ví dụ. Trạng thái duyệt của từng giáo viên được lưu trong database và hiển thị ở Thư viện → Duyệt học liệu. Bảng này đo độ phủ kỹ thuật của repo.`, "",
   `Nguồn lô B2. ${vocabularyBatchB2.source} IPA đã được hiệu chỉnh một số quy ước và cách đọc Anh–Anh sau khi tạo. ` +
