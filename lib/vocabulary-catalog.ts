@@ -116,12 +116,57 @@ const newWords: BankWord[] = [
     example_vi: "Hãy dùng tiêu đề để dự đoán điều sẽ xảy ra.", related: "Họ từ: prediction · Cụm từ: predict the ending" },
 ];
 const editedEntries: Record<string, Partial<BankWord>> = {
+  "catalog/kids/apple": { ipa_us: "/ˈæpəl/", related: "Cụm từ: a red apple, apple juice" },
+  "catalog/kids/ball": { ipa_us: "/bɔl/", related: "Cụm từ: bounce a ball, kick a ball" },
+  "catalog/kids/book": { ipa_us: "/bʊk/", related: "Cụm từ: open a book, read a book" },
+  "catalog/kids/cat": { ipa_us: "/kæt/", related: "Từ liên quan: kitten · Cụm từ: a black cat" },
   "catalog/kids/cone": { example: "Roll the paper into a cone.", example_vi: "Hãy cuộn giấy thành hình nón." },
+  "catalog/kids/fish": { ipa_us: "/fɪʃ/", related: "Dạng số nhiều thường dùng: fish · Cụm từ: a school of fish" },
+  "catalog/kids/frog": { ipa_us: "/frɑɡ/", related: "Từ liên quan: tadpole · Cụm từ: a green frog" },
+  "catalog/kids/hat": { ipa_us: "/hæt/", related: "Cụm từ: put on a hat, take off a hat" },
+  "catalog/kids/kite": { ipa_us: "/kaɪt/", related: "Cụm từ: fly a kite" },
   "catalog/kids/mouse": { related: "Dạng số nhiều: mice · Cụm từ: a field mouse" },
+  "catalog/kids/pencil": { ipa_us: "/ˈpensəl/", related: "Cụm từ: sharpen a pencil · Từ liên quan: pencil case" },
+  "catalog/kids/white": { related: "Cụm từ: white paper, a white cloud · Trái nghĩa theo màu: black" },
+  "catalog/starters/banana": { ipa_us: "/bəˈnænə/", related: "Cụm từ: peel a banana, a ripe banana" },
+  "catalog/starters/duck": { ipa_us: "/dʌk/", related: "Từ liên quan: duckling · Cụm từ: feed the ducks" },
+  "catalog/starters/foot": { ipa_us: "/fʊt/", related: "Dạng số nhiều: feet · Cụm từ: on foot" },
   "catalog/starters/goose": { related: "Dạng số nhiều: geese" },
+  "catalog/starters/lesson": { related: "Cụm từ: have a lesson, a music lesson" },
+  "catalog/starters/school library": { related: "Cụm từ: borrow a book from the school library, a library book" },
+  "catalog/starters/rice": { ipa_us: "/raɪs/", related: "Cụm từ: cook rice, a bowl of rice" },
+  "catalog/starters/sheep": { ipa_us: "/ʃip/", related: "Dạng số nhiều: sheep · Từ liên quan: lamb" },
+  "catalog/starters/student": { related: "Gần nghĩa trong trường học: pupil · Cụm từ: a new student" },
   "catalog/starters/tooth": { related: "Dạng số nhiều: teeth · Cụm từ: brush your teeth" },
-  "catalog/starters/T-shirt": { ipa: "/ˈtiː ʃɜːt/", ipa_us: "/ˈtiː ʃɝt/" },
+  "catalog/starters/T-shirt": { ipa: "/ˈtiː ʃɜːt/", ipa_us: "/ˈtiː ʃɝt/", related: "Cụm từ: wear a T-shirt, a cotton T-shirt" },
+  "catalog/starters/window": { ipa_us: "/ˈwɪndoʊ/", related: "Cụm từ: open the window · Trái nghĩa: close the window (cụm từ)" },
+  "catalog/movers/bicycle": { related: "Gần nghĩa: bike · Cụm từ: ride a bicycle" },
+  "catalog/movers/cold": { related: "Cụm từ: cold weather · Trái nghĩa: hot · So sánh: colder, coldest" },
+  "catalog/movers/cool": { related: "Cụm từ: cool air, a cool day · So sánh: cooler, coolest" },
+  "catalog/movers/dry": { related: "Cụm từ: dry clothes · Trái nghĩa: wet · So sánh: drier, driest" },
+  "catalog/movers/get dressed": { related: "Cụm từ: get dressed for school · Trái nghĩa: get undressed" },
+  "catalog/movers/market": { ipa_us: "/ˈmɑrkɪt/", related: "Cụm từ: go to the market, a fruit market" },
+  "catalog/movers/museum": { related: "Cụm từ: visit a museum, a science museum" },
+  "catalog/movers/nurse": { related: "Cụm từ: a school nurse, talk to a nurse" },
+  "catalog/movers/passenger": { related: "Cụm từ: a bus passenger, pick up passengers" },
+  "catalog/movers/set the table": { meaning: "bày bàn ăn", example_vi: "Bạn bày bàn ăn cho bốn người được không?", related: "Cụm từ: set the table for dinner · Trái nghĩa theo thao tác: clear the table" },
+  "catalog/movers/ticket": { ipa_us: "/ˈtɪkɪt/", related: "Cụm từ: buy a ticket, a train ticket" },
+  "catalog/movers/tram": { ipa: "/træm/", ipa_us: "/træm/", related: "Cụm từ: catch a tram, a tram stop · Từ Mỹ thường gặp: streetcar" },
+  "catalog/movers/wake up": { related: "Cụm từ: wake up early · Quá khứ: woke up" },
+  "catalog/movers/windy": { related: "Họ từ: wind · Cụm từ: a windy day" },
+  "catalog/flyers/announce": { related: "Họ từ: announcement · Cụm từ: announce the winner" },
+  "catalog/flyers/arrival": { related: "Họ từ: arrive · Trái nghĩa trong lịch trình: departure" },
+  "catalog/flyers/confused": { related: "Họ từ: confuse, confusing, confusion · Cụm từ: feel confused" },
+  "catalog/flyers/departure": { related: "Họ từ: depart · Trái nghĩa trong lịch trình: arrival" },
+  "catalog/flyers/disappointed": { related: "Họ từ: disappoint, disappointment · Cụm từ: be disappointed with" },
   "catalog/flyers/download": { ipa: "/ˈdaʊnləʊd/", ipa_us: "/ˈdaʊnloʊd/" },
+  "catalog/flyers/habitat": { related: "Cụm từ: a natural habitat, protect a habitat" },
+  "catalog/flyers/journey": { ipa: "/ˈdʒɜːni/", ipa_us: "/ˈdʒɝni/" },
+  "catalog/flyers/luggage": { related: "Gần nghĩa: baggage · Cụm từ: a piece of luggage" },
+  "catalog/flyers/protect": { related: "Họ từ: protection, protective · Cụm từ: protect from the rain" },
+  "catalog/flyers/recycle": { related: "Họ từ: recycling, recyclable · Cụm từ: recycle paper" },
+  "catalog/flyers/relieved": { related: "Họ từ: relieve, relief · Cụm từ: feel relieved" },
+  "catalog/flyers/trail": { related: "Cụm từ: follow a trail, a hiking trail · Gần nghĩa: path" },
 };
 const pictures: Record<string, string> = {
   "catalog/kids/apple": "/illustrations/starters/apple.webp",
@@ -155,7 +200,13 @@ if (examples.size !== vocabularyBase.length || vocabularyBase.some(word => !exam
   throw new Error("Có ví dụ V1.8 không khớp mã từ trong danh mục.");
 }
 
-export const vocabularyCatalog = [...vocabularyBase, ...newWords].map((word): BankWord => {
+const words = [...vocabularyBase, ...newWords];
+const catalogIds = new Set(words.map(word => word.id));
+if ([...Object.keys(editedEntries), ...Object.keys(pictures)].some(id => !catalogIds.has(id))) {
+  throw new Error("Có nội dung biên tập V1.8 không khớp mã từ trong danh mục.");
+}
+
+export const vocabularyCatalog = words.map((word): BankWord => {
   const draft = enrichment.get(word.id as typeof vocabularyBatchB2.entries[number][0]);
   const [, ipa, example] = draft ?? [];
   const [ukIpa, usIpa] = vocabularyPronunciations[word.id] ?? [];

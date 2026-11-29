@@ -13,7 +13,9 @@ registerHooks({ resolve(specifier, context, next) {
 
 const { vocabularyCatalog } = await import("../lib/vocabulary-catalog.ts");
 const { vocabularyBatchB2 } = await import("../lib/vocabulary-batch-b2.ts");
-const { accents, dialogueClip, pronunciationDialogues, vocabularyClip } = await import("../lib/pronunciation-samples.ts");
+const { accents, dialogueClip, legacyPronunciationRepairs, pronunciationDialogues, vocabularyClip } = await import("../lib/pronunciation-samples.ts");
+const { phonicsClips } = await import("../lib/phonics-samples.ts");
+const { cambridgeAudioJobs } = await import("../lib/cambridge-papers.ts");
 const { bankWordSchema } = await import("../lib/vocabulary-bank.ts");
 const { levels, normalize } = await import("../lib/game.ts");
 const expectedParts = new Set(["noun", "number", "adjective", "preposition", "adverb", "verb phrase", "verb"]);
@@ -69,6 +71,9 @@ for (const word of vocabularyCatalog) {
 for (const dialogue of pronunciationDialogues) for (const accent of accents) {
   if (!verifyAsset(dialogueClip(dialogue.id, accent), "audio")) issues.push(`Thiếu clip hội thoại ${dialogue.id} ${accent}`);
 }
+for (const [path] of [...phonicsClips, ...cambridgeAudioJobs, ...legacyPronunciationRepairs]) {
+  if (!verifyAsset(path, "audio")) issues.push(`Thiếu clip bài luyện hoặc bài đã lưu: ${path}`);
+}
 for (const id of batchIds) if (!ids.has(id)) issues.push(`Mục lô không có trong danh mục: ${id}`);
 if (issues.length) throw new Error(issues.join("\n"));
 
@@ -85,6 +90,7 @@ const text = [
   coverage("Tổng", vocabularyCatalog), "",
   "Mốc V1.7 có 440 mục, 230 IPA và ví dụ, 57 cặp audio và 2 ảnh. V1.8A giữ 440 ID và thêm bốn mục theo chủ đề.", "",
   `Audio V1.8B gồm ${vocabularyCatalog.length} cặp từ, ${vocabularyCatalog.length} cặp ví dụ và ${pronunciationDialogues.length} cặp hội thoại. Các đường dẫn WAV cũ phục vụ bài đã lưu.`, "",
+  `Bộ kiểm tra cũng xác minh ${phonicsClips.length} clip Phonics, ${cambridgeAudioJobs.length} clip Listening Cambridge Bộ 2 và ${legacyPronunciationRepairs.length} WAV khôi phục cho đường dẫn cũ.`, "",
   "Từ điển tranh V1.8E dùng minh họa gốc của Sân Chơi. Ba hình phương tiện mới cho Movers tạo bằng `scripts/vocabulary-v18-illustrations.py`.", "",
   "IPA bổ sung sinh bằng eSpeak NG 1.0.2 từ vựng tách riêng. Một số cách đọc đã hiệu chỉnh theo nghĩa, phần còn lại thuộc bản nháp cần giáo viên rà soát cách phát âm, trọng âm và cách đọc cụm từ. Câu ví dụ và bản dịch mới do Sân Chơi biên soạn.", "",
   `Lô B2 bổ sung ${batchIds.size} mục với IPA và ví dụ. Trạng thái duyệt của từng giáo viên được lưu trong database và hiển thị ở Thư viện → Duyệt học liệu. Bảng này đo độ phủ kỹ thuật của repo.`, "",

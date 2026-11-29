@@ -54,7 +54,7 @@ const fixture = createServer((request, response) => {
       return;
     }
   }
-  if (vocabularyFixture && url.pathname === "/rest/v1/vocabulary_lessons" && request.method === "GET") {
+  if (vocabularyFixture && !pollFixture && url.pathname === "/rest/v1/vocabulary_lessons" && request.method === "GET") {
     if (url.searchParams.get("owner_id") !== "eq." + teacher) return json({ message: "Missing lesson scope" }, 400);
     return json([]);
   }
@@ -110,8 +110,8 @@ try {
       "classroom-dice.spec.ts", "classroom-seating.spec.ts", "classroom-signals.spec.ts", "classroom-screen.spec.ts",
       "classroom-poll.spec.ts", "classroom-whiteboard.spec.ts", "classroom-lesson.spec.ts", "classroom-rewards.spec.ts", "classroom-catalog.spec.ts", ...specs]),
     ...(specs.some(spec => spec.startsWith("--workers=")) ? [] : ["--workers=1"]),
-    "--reporter=line", "--output=output/playwright/" +
-    (filters.find(spec => /^classroom-[\w-]+\.spec\.ts$/.test(spec))?.replace(".spec.ts", "") ?? (filters.length ? "v17-focused" : "v17"))]);
+    "--reporter=line", ...(specs.some(spec => spec.startsWith("--output=")) ? [] : ["--output=output/playwright/" +
+      (filters.find(spec => /^classroom-[\w-]+\.spec\.ts$/.test(spec))?.replace(".spec.ts", "") ?? (filters.length ? "v17-focused" : "v17"))])]);
   process.exitCode = await new Promise(resolve => test.on("exit", resolve));
   if (foreignRosterRead) throw Error("The server queried a roster before confirming ownership");
 } finally {

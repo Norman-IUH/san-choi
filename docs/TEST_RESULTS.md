@@ -1,5 +1,20 @@
 # Kết quả kiểm thử
 
+## V1.8G Tích hợp và hồi quy · 29/11/2026
+
+| Hạng mục | Kết quả |
+|---|---|
+| Vitest | **182 đạt, 0 bỏ qua, 0 thất bại** trên 37 file. Bao gồm 34 mẫu game, migration/RLS/RPC trên PGlite, và snapshot Bộ 2 Cambridge giao từ giáo án đến lớp. Sửa nội dung hoạt động nguồn giữ nguyên đáp án đã giao. |
+| Playwright hồi quy | 384 cấu hình kiểm tra trên Chromium desktop/mobile và WebKit desktop. Lượt đầu đạt 369, bỏ qua 11 và có bốn lỗi. Ba lỗi giáo án do nhánh fixture kho từ chặn truy vấn fixture giáo án. Một lỗi test điều hướng Flyers do điều hướng tiếp trước khi trang đích tải xong. |
+| Playwright chạy lại | **30 đạt, 0 bỏ qua, 0 thất bại** trên Chromium desktop/mobile/tablet và WebKit desktop/iPhone mô phỏng. Cả bốn ca lỗi của lượt hồi quy đều qua khi chạy lại. Tổng kết phạm vi 384 cấu hình là **373 đạt sau chạy lại, 11 bỏ qua theo điều kiện, 0 lỗi còn mở**. |
+| Học liệu và media | So sánh trực tiếp với commit `4630b87` giữ đủ 440 ID. Danh mục hiện có 444 mục, 27 tranh và 59 mục có từ liên quan. Khôi phục bốn WAV cũ của `bag` và `garden`. Xác minh 1.840 tệp audio mới hoặc phục hồi và các media của 34 mẫu game. |
+| Audit gói runtime | `npm audit --omit=dev` báo 0 lỗ hổng. |
+| Cổng chất lượng | Lint, typecheck, vocabulary check và production build đạt. Build Next.js tạo 71 trang khi các kết nối Supabase và ghi âm được tắt. |
+
+Phạm vi hồi quy gồm 34 mẫu game, 15 Classroom Tools, hai bộ Cambridge, phân quyền transcript PDF, một phần quy trình giáo viên với fixture cục bộ và snapshot ở PostgreSQL cục bộ. Kiểm tra giao diện và tương tác trên trình duyệt mô phỏng, gồm bàn phím, cảm ứng, fullscreen và reduced motion. Bài hosted và socket Supabase trên môi trường thật nằm ngoài phạm vi V1.8.
+
+[Ảnh QA cập nhật](../output/playwright/v18-final) · [Cambridge](../output/playwright/v18-cambridge) · [Phonics](../output/playwright/v18-phonics) · [Kết quả hồi quy](../output/playwright/v18-regression.log) · [Kết quả chạy lại](../output/playwright/v18-final-e2e.log)
+
 ## V1.8F Teacher Content Management
 
 Vitest đạt 182/182 trên 37 file. PGlite áp dụng migration thứ 17 lên dữ liệu fixture có sẵn, kiểm tra giữ từ cũ, giới hạn đường dẫn media và quyền chỉnh sửa. Đổi IPA US hoặc bản dịch đưa mục về chờ duyệt. Kiểm tra đọc lại XLSX và ô nhập giống công thức được ghi dưới dạng văn bản. Playwright fixture đạt 2/2 trên Chromium và WebKit cho nhập XLSX, tìm kiếm, chuyển trạng thái duyệt, xuất CSV/XLSX, chặn khách tải tệp và mở Editor từ bài mẫu. [Ảnh kiểm thử](../output/playwright/v18-teacher)

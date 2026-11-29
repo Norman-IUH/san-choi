@@ -17,15 +17,15 @@ export default function Samples() {
       <Link className="button primary" href="/samples/cambridge">Mở Cambridge Practice</Link>
     </section>
     <section className="panel section-head">
-      <div><h2>Cambridge Pre A1 Starters</h2><p>13 phần luyện tập và ba bài thi thử theo cấu trúc Paper-based.</p></div>
+      <div><h2>Cambridge Pre A1 Starters</h2><p>Hai bộ Paper-based, mỗi bộ có 13 Part và ba bài thi thử.</p></div>
       <Link className="button primary" href="/samples/cambridge-starters">Mở bộ luyện Starters</Link>
     </section>
     <section className="panel section-head">
-      <div><h2>Cambridge A1 Movers</h2><p>15 phần luyện tập và ba bài thi thử theo cấu trúc Paper-based.</p></div>
+      <div><h2>Cambridge A1 Movers</h2><p>Hai bộ Paper-based, mỗi bộ có 15 Part và ba bài thi thử.</p></div>
       <Link className="button primary" href="/samples/cambridge-movers">Mở bộ luyện Movers</Link>
     </section>
     <section className="panel section-head">
-      <div><h2>Cambridge A2 Flyers</h2><p>16 phần luyện tập và ba bài thi thử theo cấu trúc Paper-based.</p></div>
+      <div><h2>Cambridge A2 Flyers</h2><p>Hai bộ Paper-based, mỗi bộ có 16 Part và ba bài thi thử.</p></div>
       <Link className="button primary" href="/samples/cambridge-flyers">Mở bộ luyện Flyers</Link>
     </section>
     <div className="template-grid">{deckIds.map(id => {

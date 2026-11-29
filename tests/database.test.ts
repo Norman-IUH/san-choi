@@ -1,6 +1,7 @@
 import { test, expect } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
+import { cambridgeMaterial } from "../lib/cambridge-papers";
 
 test("migration provisions accounts, locks teacher rows and allows one authoritative completion", async () => {
   const db = new PGlite();
@@ -338,6 +339,26 @@ test("migration provisions accounts, locks teacher rows and allows one authorita
     await session(other);
     expect((await db.query("update vocabulary_entries set example_vi='foreign' where id=$1 returning id", [word])).rows).toEqual([]);
     expect((await db.query("select ipa_us, example_vi from vocabulary_entries where id=$1", [word])).rows).toEqual([]);
+
+    const setTwo = cambridgeMaterial("flyers", "reading", 6, "2")!;
+    await session(owner);
+    const source = (await db.query<{ id: string }>("insert into activities(title,template,content) values ($1,$2,$3) returning id",
+      [setTwo.title, setTwo.template, JSON.stringify(setTwo.items)])).rows[0].id;
+    const step = "f1111111-1111-4111-8111-111111111111";
+    await db.query("update vocabulary_lessons set plan=$1 where id=$2", [
+      JSON.stringify({ version: 1, draft: false, objectives: "", notes: "", homework: "", minutes: 35,
+        steps: [{ id: step, kind: "activity", source, phase: "practice", minutes: 10 }] }), lesson,
+    ]);
+    const lessonSnapshot = JSON.stringify({ title: setTwo.title, activity_id: source, lesson_id: lesson,
+      lesson_step: step, template: setTwo.template, content: setTwo.items,
+      show_score: true, show_review: false });
+    await db.exec("reset role; set role service_role");
+    const archivedSnapshot = (await db.query<{ id: string }>("select assign_classroom($1,$2,array[$3::uuid],1,$4) as id",
+      [owner, room, ids[1], lessonSnapshot])).rows[0].id;
+    await session(owner);
+    await db.query("update activities set content='[]' where id=$1", [source]);
+    expect((await db.query("select lesson_id, content->0->'answers' as answer from assignments where id=$1",
+      [archivedSnapshot])).rows).toEqual([{ lesson_id: lesson, answer: setTwo.items[0].answers }]);
   } finally {
     await db.close();
   }

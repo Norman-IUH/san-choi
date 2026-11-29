@@ -37,3 +37,11 @@ test("dialogue plays both accents, slows down and can be replayed", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("pronunciation.png"), fullPage: true, animations: "disabled" });
 });
+
+test("legacy assignment audio paths serve both UK and US WAV files", async ({ request }) => {
+  for (const word of ["bag", "garden"]) for (const accent of ["uk", "us"]) {
+    const response = await request.get(`/audio/vocabulary/${word}-${accent}.wav`);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, 12).toString("ascii")).toMatch(/^RIFF.{4}WAVE$/s);
+  }
+});

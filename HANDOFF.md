@@ -8,8 +8,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
-- **Mốc hiện tại:** **V1.8F** trên nhánh `feat/v18-english-content-expansion`. Có 444 từ, 13 bài Phonics, Bộ 2 Cambridge (44 Part và chín Mock), 10 bài tiếng Anh và 27 thẻ tranh. Thư viện hỗ trợ độ phủ, duyệt và nhập/xuất CSV/XLSX. Migration thứ 17 cho IPA US và bản dịch kho riêng đã kiểm thử bằng PGlite cục bộ.
-- **Checkpoint tiếp theo:** V1.8G tích hợp và hồi quy toàn bộ. Ghi nhận cổng V1.9 trong roadmap.
+- **Mốc hiện tại:** **V1.8A–G đạt cục bộ** trên nhánh `feat/v18-english-content-expansion`, từ `4630b87`. Có 444 từ, 13 bài Phonics, Bộ 2 Cambridge (44 Part và chín Mock), 10 bài tiếng Anh và 27 thẻ tranh. Thư viện hỗ trợ độ phủ, duyệt và CSV/XLSX. Migration thứ 17 đã kiểm thử bằng PGlite. [Học liệu](docs/ENGLISH_LEARNING.md) · [Kiểm thử](docs/TEST_RESULTS.md)
+- **Mốc kế tiếp đề xuất:** V1.9 Release Candidate sau khi giáo viên rà soát IPA/audio và xác nhận môi trường staging cô lập. Thực hiện riêng kiểm thử thiết bị thật và tải Realtime.
 - **Giới hạn phát hành:** Hai migration V1.7 chỉ chạy cục bộ. Socket Supabase Realtime thật, máy chiếu/loa và tải thực tế còn chờ nghiệm thu riêng. Cổng bảo mật hiện hữu vẫn áp dụng cho production.
 
 ---
@@ -66,15 +66,15 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 | `app/play/[id]/` | Trình chơi bài giao của học sinh, nhận xét biên nhận (`/review`), endpoint voice (`/voice/[item]`) |
 | `app/results/` | Tổng hợp kết quả, hàng chờ chấm Speaking/Writing, xuất CSV & XLSX (`/export`, `/export/xlsx`) |
 | `app/library/` | Kho từ vựng tiếng Anh, nhập/xuất CSV/XLSX, duyệt từ vựng (`/review`), Lesson Builder đa bước (`/[id]/plan.tsx`) |
-| `app/samples/` | 4 English starter decks + Cambridge YLE Starters/Movers/Flyers (44 Parts, 9 Mock Tests) |
+| `app/samples/` | 4 bộ từ mở đầu, Luyện tiếng Anh, Phonics, phát âm và hai bộ Cambridge, mỗi bộ 44 Part và chín bài thi thử |
 | `app/teaching/print/[source]/[id]/` | Xem trước và xuất PDF phiếu bài tập, đáp án, transcript, giáo án |
 | `app/classrooms/` | Quản lý lớp, hồ sơ học sinh, mã cá nhân, dashboard tiến độ, xuất PDF/XLSX giáo viên & phụ huynh |
 | `app/live/` | Nhập mã phòng (`/live`), host điều khiển (`/live/host/[id]`), học sinh chơi Realtime (`/live/join/[code]`) |
 | `app/embed/[id]/` & `app/resource/[id]/` | Nhúng iframe công khai (`public` only) và xem học liệu `public`/`unlisted` |
 | `lib/randomizer/` | Shared Classroom Randomizer Engine (participant model, random algorithms, session state, team grouping) — V1.7A.1 |
 | `app/teaching/randomizer/`, `components/randomizer/` | Hub, route roster theo quyền giáo viên và giao diện phiên dùng chung — V1.7A.2 |
-| `supabase/migrations/` | 16 migration SQL theo thứ tự thời gian |
-| `scripts/vocabulary-coverage.mjs` | Kiểm tra độ phủ 440 mục từ + 194 mục lô B2 |
+| `supabase/migrations/` | 17 migration SQL theo thứ tự thời gian |
+| `scripts/vocabulary-coverage.mjs` | Kiểm tra độ phủ 444 mục từ, 194 mục lô B2 và các clip V1.8 |
 
 ---
 
@@ -94,7 +94,7 @@ Tuyệt đối không lưu hoặc in giá trị thật của `.env.local` vào G
 
 ---
 
-## 6. Danh sách 16 migration hiện có
+## 6. Danh sách 17 migration hiện có
 
 1. `20261114113207_foundation.sql` — `profiles`, `workspaces`, `folders`, `activities`, `activity_versions`, `assignments`, `attempts`, RLS & `finish_attempt`
 2. `20261126104943_attempt_rate_limits.sql` — `private.attempt_rate_limits`, `consume_attempt_limit`
@@ -112,6 +112,7 @@ Tuyệt đối không lưu hoặc in giá trị thật của `.env.local` vào G
 14. `20261128011611_live_classroom.sql` — `live_rooms`, `live_players`, `live_answers`, Realtime signal triggers & RPC
 15. `20261128142926_classroom_live_poll.sql` — phòng, danh tính/phiếu, RLS, RPC và tín hiệu bình chọn
 16. `20261128143919_lesson_classroom_tool_steps.sql` — bổ sung bước công cụ vào kiểm tra giáo án
+17. `20261129024633_v18_vocabulary_enrichment.sql` — thêm IPA US, bản dịch ví dụ và đường dẫn học liệu tích hợp cho kho riêng
 
 ---
 
@@ -154,7 +155,7 @@ node -e "const {spawnSync}=require('child_process'); const r=spawnSync('npx.cmd'
 - **V1.7A.5–A.9** — Đua vịt, Đua ngựa và Chia nhóm, dùng engine và trình chiếu chung.
 - **V1.7B** — Đồng hồ, Bảng điểm đội, Xúc xắc, Sơ đồ, Tín hiệu và Màn hình lớp học.
 - **V1.7C** — Bình chọn, Bảng tương tác, Trình chiếu giáo án, Khen thưởng và tích hợp hub.
-- **V1.8** — English Content Expansion (bổ sung IPA/ví dụ/audio cho Movers & Flyers, kiểm duyệt từ vựng và audio Phonics)
+- **V1.8** — English Content Expansion. [Học liệu, độ phủ và quy trình giáo viên](docs/ENGLISH_LEARNING.md).
 - **V1.9** — Release Candidate (tổng hợp QA, thiết bị thật, tải 100 học sinh / 30 Realtime)
 - **V2.0** — Production Release
 
@@ -171,3 +172,11 @@ node -e "const {spawnSync}=require('child_process'); const r=spawnSync('npx.cmd'
 | V1.7B.1–B.6 | `8083189`, `24db81b`, `14d4347`, `7518f97`, `f0a968d`, `3b836c2` |
 | V1.7C.1–C.4 | `ed7adc5`, `6de49a7`, `e093ad5`, `cb95c48` |
 | V1.7C.5 | Commit `feat: integrate v1.7 classroom tools catalog` trên `feat/v17a-classroom-randomizer` |
+
+### Checkpoint cục bộ V1.8
+
+| Nhóm | Commit |
+|---|---|
+| A → D | `37d4fed`, `db9939f`, `eb6d1d8`, `26242d7` |
+| E → F | `a3d1586`, `b60c4b6` |
+| G | Commit `Verify V1.8 integration and regression` |

@@ -4,15 +4,17 @@ Tệp sinh từ danh mục và tệp media trong repo bằng `npm run vocabulary
 
 | Cấp độ | Tổng | Nghĩa VI | Từ loại | Chủ đề | IPA UK | IPA US | Ví dụ EN | Ví dụ VI | Ảnh theo từ | Audio UK | Audio US | Từ liên quan |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Kids | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 11 | 111 | 111 | 2 |
-| Pre A1 Starters | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 8 | 111 | 111 | 3 |
-| A1 Movers | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 4 | 111 | 111 | 3 |
-| A2 Flyers | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 4 | 111 | 111 | 6 |
-| Tổng | 444 | 444 | 444 | 444 | 444 | 444 | 444 | 444 | 27 | 444 | 444 | 14 |
+| Kids | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 11 | 111 | 111 | 12 |
+| Pre A1 Starters | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 8 | 111 | 111 | 13 |
+| A1 Movers | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 4 | 111 | 111 | 17 |
+| A2 Flyers | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 4 | 111 | 111 | 17 |
+| Tổng | 444 | 444 | 444 | 444 | 444 | 444 | 444 | 444 | 27 | 444 | 444 | 59 |
 
 Mốc V1.7 có 440 mục, 230 IPA và ví dụ, 57 cặp audio và 2 ảnh. V1.8A giữ 440 ID và thêm bốn mục theo chủ đề.
 
 Audio V1.8B gồm 444 cặp từ, 444 cặp ví dụ và 4 cặp hội thoại. Các đường dẫn WAV cũ phục vụ bài đã lưu.
+
+Bộ kiểm tra cũng xác minh 26 clip Phonics, 26 clip Listening Cambridge Bộ 2 và 4 WAV khôi phục cho đường dẫn cũ.
 
 Từ điển tranh V1.8E dùng minh họa gốc của Sân Chơi. Ba hình phương tiện mới cho Movers tạo bằng `scripts/vocabulary-v18-illustrations.py`.
 

@@ -14,6 +14,7 @@
 - **Độ phủ học liệu tiếng Anh (`docs/VOCABULARY_COVERAGE.md`):**
   - V1.8 có 444 mục tích hợp với IPA, ví dụ Anh–Việt và audio từ/câu UK/US. Từ điển tranh có 27/444 mục.
   - Lịch ôn từ lưu trên trình duyệt, độc lập với hồ sơ học sinh và điểm đã giao. Khi xóa dữ liệu trang hoặc đổi thiết bị, lịch ôn không đi theo.
+  - Hai bộ Cambridge là bài luyện độc lập. Speaking và các câu viết mở cần giáo viên chấm theo rubric. Hoạt động nghe và nhìn tranh chưa có học liệu thay thế mô phỏng tương đương cho mọi dạng.
   - IPA bổ sung và audio dùng eSpeak NG. Cần giáo viên rà soát âm, trọng âm, ngữ điệu và tính phù hợp với lớp trước khi duyệt. [Nguồn audio](PRONUNCIATION.md)
 - **Ghi âm học sinh mặc định tắt:** `VOICE_RECORDING_ENABLED=0` và `VOICE_RECORDING_RELEASE_APPROVED=0` chờ kiểm thử microphone thật và vượt qua cổng bảo mật.
 - **Tạo hoạt động nhanh không dùng AI ngoài:** `/activities/generate` chạy theo quy tắc nội bộ từ kho từ vựng, giáo án hoặc đoạn văn; không gọi API LLM bên ngoài.

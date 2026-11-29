@@ -2,6 +2,11 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.8G] — Tích hợp và hồi quy
+
+- Rà soát một số IPA và bổ sung từ liên quan, nâng độ phủ trường từ liên quan lên 59 mục. Từ điển tranh và trang phát âm dùng bố cục một cột trên điện thoại hẹp.
+- Khôi phục bốn WAV cũ phục vụ bài đã lưu. Kiểm tra media toàn bộ 34 mẫu, hồi quy 15 Classroom Tools, hai bộ Cambridge và snapshot giao bài từ giáo án bằng dữ liệu tổng hợp cục bộ.
+
 ## [V1.8F] — Teacher Content Management
 
 - Thêm xuất XLSX, giữ CSV và cho phép nhập, sửa IPA US và bản dịch ví dụ trong kho riêng. Mở rộng chỉnh hàng loạt từ loại.

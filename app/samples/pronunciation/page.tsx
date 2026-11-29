@@ -13,7 +13,7 @@ export default function PronunciationPage() {
     <h1>Luyện phát âm và hội thoại</h1>
     <p>Nghe từ, ví dụ và hội thoại bằng giọng Anh–Anh hoặc Anh–Mỹ. Các clip dùng giọng tổng hợp.</p>
     <h2>Từ và ví dụ</h2>
-    <div className="template-grid">
+    <div className="template-grid english-media-grid">
       {featured.map(word => <section className="panel stack" key={word.id}>
         <div><small>{word.level}</small><h3 lang="en">{word.word}</h3><p>{word.meaning}</p></div>
         <p>UK {word.ipa} · US {word.ipa_us}</p>
@@ -25,7 +25,7 @@ export default function PronunciationPage() {
       </section>)}
     </div>
     <h2>Hội thoại</h2>
-    <div className="template-grid">
+    <div className="template-grid english-media-grid">
       {pronunciationDialogues.map(dialogue => <section className="panel stack" key={dialogue.id}>
         <div><small>{dialogue.level}</small><h3 lang="en">{dialogue.title}</h3></div>
         <PronunciationAudio clips={[{ label: "Nghe hội thoại", uk: dialogueClip(dialogue.id, "uk"), us: dialogueClip(dialogue.id, "us") }]}/>

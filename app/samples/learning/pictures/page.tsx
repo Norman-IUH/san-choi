@@ -18,7 +18,7 @@ export default async function PictureDictionary({ searchParams }: { searchParams
       {levels.map(level => <Link key={level} href={`/samples/learning/pictures?${new URLSearchParams({ level })}`}
         className={`button${selected === level ? " primary" : ""}`} aria-current={selected === level ? "page" : undefined}>{level}</Link>)}
     </nav>
-    <div className="template-grid">{words.map(word => <article className="panel stack" key={word.id}>
+    <div className="template-grid english-media-grid">{words.map(word => <article className="panel stack" key={word.id}>
       <Image src={word.image!} alt="" width={400} height={240} unoptimized
         style={{ width: "100%", height: "auto", aspectRatio: "5/3", objectFit: "contain", borderRadius: ".65rem" }}/>
       <div><h2 lang="en">{word.word}</h2><p>{word.meaning}</p><small>{word.part} · {word.topic}</small></div>

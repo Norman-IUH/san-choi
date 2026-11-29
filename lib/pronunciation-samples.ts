@@ -1,5 +1,7 @@
 export const accents = ["uk", "us"] as const;
 type Accent = typeof accents[number];
+export const legacyPronunciationRepairs = ["bag", "garden"].flatMap(word =>
+  accents.map(accent => [`/audio/vocabulary/${word}-${accent}.wav`, word, accent] as const));
 
 export function vocabularyClip(id: string, kind: "word" | "example", accent: Accent) {
   const [, level, word] = id.split("/");

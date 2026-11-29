@@ -16,7 +16,7 @@ const [modulePath, ffmpegPath] = process.argv.slice(2);
 if (!modulePath || !ffmpegPath) throw new Error("Truyền đường dẫn tới espeak-ng.js và ffmpeg (cài ngoài repo).");
 const { default: synthesize } = await import(pathToFileURL(resolve(modulePath)).href);
 const { vocabularyCatalog } = await import("../lib/vocabulary-catalog.ts");
-const { accents, dialogueClip, pronunciationDialogues, vocabularyClip } = await import("../lib/pronunciation-samples.ts");
+const { accents, dialogueClip, legacyPronunciationRepairs, pronunciationDialogues, vocabularyClip } = await import("../lib/pronunciation-samples.ts");
 const { phonicsClips } = await import("../lib/phonics-samples.ts");
 const { cambridgeAudioJobs } = await import("../lib/cambridge-papers.ts");
 const jobs = [
@@ -29,6 +29,7 @@ const jobs = [
   ])),
   ...phonicsClips,
   ...cambridgeAudioJobs,
+  ...legacyPronunciationRepairs,
 ];
 if (new Set(jobs.map(([path]) => path)).size !== jobs.length) throw new Error("Đường dẫn audio trùng.");
 
@@ -53,10 +54,12 @@ for (const [path, speech, accent] of jobs) {
   const gain = Math.min(10 ** (-18 / 20) / rms, 10 ** (-3 / 20) / peak);
   mkdirSync(dirname(destination), { recursive: true });
   const temporary = destination + ".tmp";
+  const legacy = path.endsWith(".wav");
+  const encoding = legacy ? ["-codec:a", "pcm_s16le"] : ["-codec:a", "libmp3lame", "-b:a", "40k"];
   const result = spawnSync(resolve(ffmpegPath), ["-nostdin", "-v", "error", "-y", "-f", "wav", "-i", "pipe:0",
-    "-af", `volume=${gain}`, "-ac", "1", "-ar", "22050", "-codec:a", "libmp3lame", "-b:a", "40k",
+    "-af", `volume=${gain}`, "-ac", "1", "-ar", "22050", ...encoding,
     "-metadata", `language=${accent === "uk" ? "eng-GB" : "eng-US"}`, "-metadata", "artist=Sân Chơi (eSpeak NG)",
-    "-f", "mp3", temporary], { input: wav, windowsHide: true });
+    "-f", legacy ? "wav" : "mp3", temporary], { input: wav, windowsHide: true });
   if (result.status !== 0) {
     rmSync(temporary, { force: true });
     throw new Error(`Lỗi mã hóa ${path}: ${result.error ?? result.stderr}`);

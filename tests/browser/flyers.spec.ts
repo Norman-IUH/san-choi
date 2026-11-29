@@ -96,6 +96,7 @@ test("Cambridge Practice dashboard links all 44 parts and nine full mocks", asyn
     await page.getByRole("link", { name: "Luyện " + label, exact: true }).click();
     await expect(page.locator(".starter-paper-grid ol a")).toHaveCount(count);
     await page.getByRole("link", { name: /Cambridge Practice/ }).click();
+    await expect(page.getByRole("heading", { name: "Cambridge Practice", exact: true })).toBeVisible();
   }
   expect((await page.goto(root + "/listening?part=6"))?.status()).toBe(404);
 });

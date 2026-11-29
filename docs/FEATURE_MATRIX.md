@@ -10,7 +10,7 @@
 | 7 câu đố tương tác | V1.4B | Đã triển khai | Labelled Diagram, Flip Tiles, Rank Order, Pair or No Pair, Image Quiz, Watch and Memorize, Maths Generator |
 | 7 trò Arcade | V1.4C | Đã triển khai | 5 game Phaser lazy-load + 2 game DOM (Speed Sorting, Win or Lose Quiz) |
 | Game Shell & Visual Polish | V1.4D | Đã triển khai | HUD thống nhất, màn Start/Result, canvas dọc/ngang, lọc 34 mẫu bằng thumbnail WebP |
-| Kho từ vựng & Lesson Library | V1.5A | Đã triển khai | 440 mục từ (4 cấp độ), kho riêng giáo viên, nhập/xuất CSV/XLSX, Lesson Builder cơ bản |
+| Kho từ vựng & Lesson Library | V1.5A | Đã triển khai | 440 mục từ ở mốc gốc, kho riêng giáo viên, nhập CSV/XLSX, xuất CSV và Lesson Builder cơ bản |
 | Listening, Phonics, Reading, Grammar, Speaking, Writing, Manual Review | V1.5B1–B3 | Đã triển khai | 5 Listening, 6 Phonics, 6 Reading, 21 Grammar, 12 Speaking/Writing, Lesson Builder đa bước, rubric & duyệt từ vựng (ghi âm học sinh tắt mặc định chờ security gate) |
 | Cambridge YLE Paper-based | V1.5C1–C3 | Đã triển khai | 44 Part luyện tập và 9 Mock Test cho Starters (13), Movers (15), Flyers (16) tại `/samples/cambridge*` |
 | Teaching Tools (PDF, QR, Excel) | V1.6A | Đã triển khai | Phiếu in & PDF tiếng Việt/IPA/ảnh, QR PNG/SVG/trình chiếu, Excel 3 sheet nhiều bài giao |
@@ -35,7 +35,7 @@
 | Bộ 2 Cambridge | V1.8D | Đã triển khai cục bộ | 44 Part và chín bài thi thử mới, 26 clip Listening UK và PDF transcript riêng cho giáo viên. |
 | Hoạt động tiếng Anh | V1.8E | Đã kiểm thử cục bộ | `/samples/learning` có 10 bài, từ điển 27 tranh, ôn từ theo lịch trình duyệt và xem lại câu sai. |
 | Quản lý học liệu giáo viên | V1.8F | Đã kiểm thử cục bộ | Độ phủ và trạng thái duyệt, CSV/XLSX, biên tập kho riêng, đổi phân loại hàng loạt, đưa bài vào Editor. |
-| Hồi quy tổng hợp | V1.8G | Tiếp theo | Chất lượng build, kiểm thử trình duyệt và tài liệu nghiệm thu. |
+| Hồi quy tổng hợp | V1.8G | Đạt cục bộ | Lint, typecheck, Vitest, kiểm media, production build và hồi quy trên Chromium/WebKit. [Kết quả](TEST_RESULTS.md) |
 | RC & Production | V1.9–V2.0 | Kế hoạch (Roadmap) | Kiểm thử tải và thiết bị thật, tách project production và phát hành. |
 
 ---
@@ -80,7 +80,7 @@
 
 | Tính năng | Phạm vi đã triển khai |
 |---|---|
-| Ngân hàng từ & Lưu trữ | 440 mục danh mục (4 cấp độ), kho riêng giáo viên, nhập CSV/XLSX (tối đa 1.000 dòng / 512 KiB), xuất CSV, sửa nhóm, lưu trữ từ và quy trình duyệt học liệu |
+| Ngân hàng từ & Lưu trữ | V1.8 có 444 mục qua bốn cấp độ. Có kho riêng giáo viên, nhập CSV/XLSX (tối đa 1.000 dòng / 512 KiB), xuất CSV/XLSX, sửa nhóm, lưu trữ từ và duyệt học liệu |
 | Listening & Phonics (V1.5B1) | 5 dạng Listening, 6 dạng Phonics, tốc độ 0,75×/1×, giới hạn lượt phát phía trình duyệt, vùng tô bầu dục và nhãn ảnh trung tính |
 | Reading & Grammar (V1.5B2) | 6 dạng Reading chung ngữ liệu, 21 chủ điểm Grammar với giải thích khi cho phép xem lại |
 | Giáo án (V1.5B2–B3) | Lesson Builder đa bước (kéo thả & bàn phím), ghi chú riêng, nhân bản, trình chiếu, 8 bộ giáo án mẫu (4 từ vựng + 4 Speaking/Writing) |
@@ -104,6 +104,6 @@
 | V1.7A | 5 công cụ chọn ngẫu nhiên | Roster theo quyền, engine Web Crypto, trình chiếu và phiên trong bộ nhớ |
 | V1.7B | 6 công cụ quản lý lớp | Timer, Scoreboard, Dice, Seating, Signals và Screen. Screen lưu cấu hình khi giáo viên chủ động lưu. |
 | V1.7C | 4 công cụ tương tác và hub | Poll, Whiteboard, Presentation, Rewards. SQL và luồng REST của Poll đã qua kiểm thử local, socket thực cần nghiệm thu riêng. |
-| V1.8 | English Content Expansion | Mở rộng IPA/ví dụ/audio Movers & Flyers, hoàn thiện duyệt học liệu |
+| V1.8 | English Content Expansion | [Học liệu, độ phủ và quy trình giáo viên](ENGLISH_LEARNING.md) |
 | V1.9 | Release Candidate | Kiểm thử tải 100 học sinh / 30 Realtime, thiết bị thật iOS/Android, máy chiếu & hợp nhất nhánh |
 | V2.0 | Production Release | Project Supabase production riêng, xoay secret key, backup/rollback & triển khai chính thức |
