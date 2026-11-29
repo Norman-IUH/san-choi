@@ -8,8 +8,10 @@ export type WordReviewState = keyof typeof wordReviewStates;
 export type WordReview = { entry_key: string; state: WordReviewState; signature: string; note: string; reviewed_at: string | null };
 
 export function wordSignature(word: BankWord) {
-  return createHash("sha256").update(JSON.stringify([word.word, word.meaning, word.level, word.topic, word.part,
-    word.ipa, word.example, word.related, word.image ?? null, word.uk ?? null, word.us ?? null])).digest("hex");
+  const fields = [word.word, word.meaning, word.level, word.topic, word.part,
+    word.ipa, word.example, word.related, word.image ?? null, word.uk ?? null, word.us ?? null];
+  if (word.ipaUs || word.exampleVi) fields.push(word.ipaUs ?? "", word.exampleVi ?? "");
+  return createHash("sha256").update(JSON.stringify(fields)).digest("hex");
 }
 
 export function currentWordReview(word: BankWord, review: WordReview | undefined): WordReviewState {

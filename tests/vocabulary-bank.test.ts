@@ -12,14 +12,14 @@ test("catalog contains unique IDs and bilingual examples across the four levels"
     expect(words).toHaveLength(111);
     expect(words.every(word => word.word && word.meaning && word.part && word.topic && word.ipa && word.ipaUs && word.example && word.exampleVi)).toBe(true);
   }
-  expect(vocabularyCatalog.filter(word => word.ipa && word.example && word.uk && word.us)).toHaveLength(57);
+  expect(vocabularyCatalog.filter(word => word.ipa && word.example && word.uk && word.us)).toHaveLength(444);
 });
 
 test("four starter lessons reuse the same words for flashcards, word exercises and graded answers", () => {
   for (const starter of starterLessons) {
     const words = starter.keys.map(key => vocabularyCatalog.find(word => word.id === key)!);
     expect(lessonSchema.safeParse({ ...starter, entry_keys: starter.keys, skill: "Vocabulary", difficulty: "gentle" }).success).toBe(true);
-    expect(vocabularyGame("flash-cards", words, "Vocabulary", "gentle")?.[0].english?.uk).toContain("-uk.wav");
+    expect(vocabularyGame("flash-cards", words, "Vocabulary", "gentle")?.[0].english?.uk).toBe(words[0].uk);
     const quiz = vocabularyGame("quiz", words, "Vocabulary", "gentle")!;
     expect(quiz).toHaveLength(5);
     expect(grade("quiz", quiz, [quiz[0].answers, [quiz[1].options[1]], [], [], []])).toMatchObject({ score: 1, total: 5 });

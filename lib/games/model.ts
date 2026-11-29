@@ -11,7 +11,7 @@ export const skills = ["Vocabulary", "Phonics", "Listening", "Speaking", "Readin
 export const mediaPath = z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(png|jpg|webp|mp3|wav|ogg)$/);
 const imagePath = mediaPath.refine(path => /\.(png|jpg|webp)$/.test(path));
 const audioPath = mediaPath.refine(path => /\.(mp3|wav|ogg)$/.test(path));
-export const sampleAudioPath = z.string().regex(/^\/audio\/vocabulary\/[a-z]+-(uk|us)\.wav$/);
+export const sampleAudioPath = z.string().regex(/^\/audio\/vocabulary\/(?:[a-z]+-(?:uk|us)\.wav|v18\/(?:kids|starters|movers|flyers)\/[a-z0-9]+(?:-[a-z0-9]+)*-word-(?:uk|us)\.mp3)$/);
 export const sampleImagePath = z.string().regex(/^\/illustrations\/(puzzles\/(classroom|book|pencil|bag)\.webp|practice\/(book\.png|[a-f0-9]{12}\.webp))$/);
 const mediaSchema = z.object({ image: z.union([imagePath, sampleImagePath, starterImage]).optional(), audio: z.union([audioPath, samplePracticeAudio, starterAudio]).optional() });
 const englishSchema = z.object({

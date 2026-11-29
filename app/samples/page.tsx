@@ -7,6 +7,7 @@ export default function Samples() {
   return <div className="page stack english-library"><div className="section-head"><h1>Học liệu tiếng Anh</h1>
     <Link className="button" href="/library">Kho từ vựng cho giáo viên</Link></div>
     <p className="muted">Chọn cấp độ để chơi thử hoặc đưa bộ từ vựng vào thư viện cá nhân.</p>
+    <Link className="button" href="/samples/pronunciation">Luyện phát âm và hội thoại</Link>
     <section className="panel section-head">
       <div><h2>Cambridge Practice</h2><p>Bộ luyện Paper-based cho Starters, Movers và Flyers.</p></div>
       <Link className="button primary" href="/samples/cambridge">Mở Cambridge Practice</Link>

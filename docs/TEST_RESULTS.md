@@ -1,5 +1,9 @@
 # Kết quả kiểm thử
 
+## V1.8B Audio & Pronunciation
+
+Vitest đạt 170/170 trên 35 file. Vocabulary check xác minh 1.784 clip MP3 trong danh mục, gồm 888 clip từ, 888 clip ví dụ và tám clip hội thoại. Playwright loopback đạt 5/5 trên desktop, mobile, tablet Chromium và WebKit desktop/iPhone mô phỏng. Bài kiểm tra phát hai giọng, tốc độ 0,75×, dừng, phát lại, tải clip từ và ví dụ, và hiển thị bản dịch. Audit runtime báo 0 cảnh báo. Quy trình sinh file và nguồn giọng ở [Audio](PRONUNCIATION.md).
+
 ## V1.8A Vocabulary Enrichment
 
 Typecheck đạt. Vitest nhóm từ vựng và practice đạt 9/9 trên hai file. Báo cáo độ phủ chạy thành công và xác minh 444 mục từ, 194 mục lô B2, IPA, bản dịch và đường dẫn media. Rà soát cách phát âm và tính phù hợp sư phạm thuộc quy trình duyệt giáo viên.

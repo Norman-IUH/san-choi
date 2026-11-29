@@ -2,6 +2,11 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.8B] — Audio & Pronunciation
+
+- Tạo audio từ, câu ví dụ và hội thoại ngắn cho hai giọng Anh–Anh và Anh–Mỹ. Giao diện hỗ trợ phát chậm, phát lại và dừng.
+- Tệp audio nguồn và IPA sinh ngoại tuyến. Clip cũ tiếp tục phục vụ những bài đã lưu. Chữ ký duyệt kiểm tra cả IPA US và bản dịch nếu có.
+
 ## [V1.8A] — Vocabulary Enrichment
 
 - Giữ 440 ID từ vựng và thêm bốn mục theo chủ đề. Bổ sung 210 ví dụ Movers/Flyers, bản dịch tiếng Việt và IPA UK/US cho danh mục tích hợp.

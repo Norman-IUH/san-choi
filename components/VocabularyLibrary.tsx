@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { levels, normalize, skills } from "@/lib/game";
 import { difficultyLabels, type BankWord, type VocabularyLesson } from "@/lib/vocabulary-bank";
 import { saveVocabularyLesson, updateWordTopics } from "@/app/library/actions";
+import { vocabularyClip } from "@/lib/pronunciation-samples";
+import { PronunciationAudio } from "./PronunciationAudio";
 
 type LessonFields = VocabularyLesson & { id?: string };
 const perPage = 18;
@@ -62,6 +64,10 @@ export function VocabularyLibrary({ words, initial }: { words: BankWord[]; initi
             <div lang="en">{word.example}</div>
             {word.exampleVi && <div>{word.exampleVi}</div>}
             {word.related && <small>{word.related}</small>}
+            {word.id.startsWith("catalog/") && word.uk && word.us && <PronunciationAudio clips={[
+              { label: "Nghe từ", uk: word.uk, us: word.us },
+              { label: "Nghe câu", uk: vocabularyClip(word.id, "example", "uk"), us: vocabularyClip(word.id, "example", "us") },
+            ]}/>}
           </details>}
           <Link className="bank-edit" href={word.id.startsWith("catalog/") ? "/library/words/new?" + new URLSearchParams({ copy: word.id }) : `/library/words/${word.id}`}>
             {word.id.startsWith("catalog/") ? "Sao chép" : "Sửa"}<span className="sr-only"> {word.word}</span>

@@ -12,9 +12,8 @@
 ## 2. Học liệu & Tính năng đang giới hạn
 
 - **Độ phủ học liệu tiếng Anh (`docs/VOCABULARY_COVERAGE.md`):**
-  - Tổng 440 mục: Kids và Starters đạt 220/220 IPA & câu ví dụ, nhưng **A1 Movers** và **A2 Flyers** mới có **5/110** mục có IPA, ví dụ và audio.
-  - Mới có 57/440 mục có cặp audio UK/US và 2/440 có ảnh theo từ.
-  - Lô B2 (194 mục) và các mẫu Phonics dùng audio tổng hợp eSpeak NG cần lượt rà soát nội dung của giáo viên.
+  - V1.8A–B có 444 mục tích hợp với IPA, ví dụ Anh–Việt và audio từ/câu UK/US. Có 2/444 mục có ảnh theo từ.
+  - IPA bổ sung và audio dùng eSpeak NG. Cần giáo viên rà soát âm, trọng âm, ngữ điệu và tính phù hợp với lớp trước khi duyệt. [Nguồn audio](PRONUNCIATION.md)
 - **Ghi âm học sinh mặc định tắt:** `VOICE_RECORDING_ENABLED=0` và `VOICE_RECORDING_RELEASE_APPROVED=0` chờ kiểm thử microphone thật và vượt qua cổng bảo mật.
 - **Tạo hoạt động nhanh không dùng AI ngoài:** `/activities/generate` chạy theo quy tắc nội bộ từ kho từ vựng, giáo án hoặc đoạn văn; không gọi API LLM bên ngoài.
 - **Phạm vi sản phẩm cá nhân (`docs/PRD.md`):** Giao diện riêng cho role `student`/`admin`, cộng đồng nhiều giáo viên (like, báo cáo, kiểm duyệt) và SaaS billing nằm ngoài phạm vi cá nhân một giáo viên.

@@ -3,6 +3,7 @@ import type { BankWord } from "./vocabulary-bank";
 import { vocabularyBatchB2 } from "./vocabulary-batch-b2";
 import { advancedExamples, legacyExampleTranslations } from "./vocabulary-v18-examples";
 import { vocabularyPronunciations } from "./vocabulary-v18-ipa";
+import { vocabularyClip } from "./pronunciation-samples";
 
 type Topic = [name: string, part: string, entries: string];
 const topics: Record<DeckId, Topic[]> = {
@@ -75,15 +76,13 @@ const vocabularyBase: BankWord[] = deckIds.flatMap(id => [
     topic: starterTags[id], part: ["protect", "collect", "improve", "recycle", "cross"].includes(item.prompt) ? "verb"
       : item.prompt === "opposite" ? "preposition" : item.prompt === "straight" ? "adverb" : "noun",
     ipa: item.english!.ipa ?? "", example: item.english!.example ?? "", related: "",
-    uk: item.english!.uk, us: item.english!.us,
     image: ["book", "pencil"].includes(item.prompt) ? `/illustrations/puzzles/${item.prompt}.webp` : undefined,
   })),
   ...topics[id].flatMap(([topic, part, entries]) => entries.split("|").map((entry): BankWord => {
     const [word, meaning] = entry.split(":");
     const early = (id === "kids" || id === "starters") && earlyEntries[word];
     return { id: `catalog/${id}/${word}`, word, meaning, part, level: englishDecks[id].level, topic,
-      ipa: early ? early[0] : "", example: early ? early[1] : "", related: "",
-      ...(early && { uk: `/audio/vocabulary/${word}-uk.wav`, us: `/audio/vocabulary/${word}-us.wav` }) };
+      ipa: early ? early[0] : "", example: early ? early[1] : "", related: "" };
   })),
 ]);
 
@@ -131,10 +130,10 @@ if (examples.size !== vocabularyBase.length || vocabularyBase.some(word => !exam
 
 export const vocabularyCatalog = [...vocabularyBase, ...newWords].map((word): BankWord => {
   const draft = enrichment.get(word.id as typeof vocabularyBatchB2.entries[number][0]);
-  const [, ipa, example, audio] = draft ?? [];
+  const [, ipa, example] = draft ?? [];
   const [ukIpa, usIpa] = vocabularyPronunciations[word.id] ?? [];
   return { ...word, ipa: ipa || word.ipa || ukIpa || "", ipaUs: usIpa, example: example || word.example,
     ...examples.get(word.id),
     ...editedEntries[word.id],
-    ...(audio && { uk: `/audio/vocabulary/${word.word}-uk.wav`, us: `/audio/vocabulary/${word.word}-us.wav` }) };
+    uk: vocabularyClip(word.id, "word", "uk"), us: vocabularyClip(word.id, "word", "us") };
 });
