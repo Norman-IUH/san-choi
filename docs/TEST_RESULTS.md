@@ -1,5 +1,9 @@
 # Kết quả kiểm thử
 
+## V1.8D Cambridge YLE Content
+
+Lint và typecheck đạt. Vitest đạt 179/179 trên 36 file, gồm chín bài mới kiểm tra đủ 44 Part và chín Mock của Bộ 2, số câu, chấm đúng/sai, rubric, asset và nội dung riêng phía giáo viên. Playwright loopback đạt 15/15 trên năm profile Chromium/WebKit. Bài kiểm tra đổi bộ, nghe MP3, đồng hồ và tự nộp sau reload, ảnh đề viết Flyers, và PDF transcript từ phiên giáo viên tổng hợp. Khách ẩn danh được chuyển tới đăng nhập. Có [ảnh kiểm thử](../output/playwright/v18-cambridge) và [nguồn học liệu](CAMBRIDGE_SPEC.md).
+
 ## V1.8C Phonics Expansion
 
 Lint, typecheck và vocabulary check đạt. Vitest đạt 170/170 trên 35 file. Kiểm tra 13 dạng và 26 tệp, chấm đúng/sai, xáo thứ tự nhóm chữ trong payload học sinh và cổng xác nhận của giáo viên. Playwright loopback đạt 5/5 cho danh sách bài, tải audio, ghép chữ bằng bàn phím/cảm ứng, sửa câu trả lời và kết quả 1/2 trên Chromium desktop/mobile/tablet và WebKit desktop/iPhone mô phỏng. Bài hosted trên QuizStudy nằm ngoài phạm vi V1.8.

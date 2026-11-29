@@ -1,15 +1,17 @@
 import "server-only";
 import { z } from "zod";
 import { account, check } from "./supabase";
-import { cambridgePapers } from "./cambridge-papers";
-import { cambridgeLevelSchema, starterPaperSchema } from "./games/starters";
+import { cambridgeAudioJobs, cambridgeMaterial } from "./cambridge-papers";
+import { cambridgeEditionSchema, cambridgeLevelSchema, starterPaperSchema } from "./games/starters";
 import { contentSchema, isTemplate, type Item, type Template } from "./game";
 import { lessonPlanSchema, lessonPhases, lessonTools } from "./lesson-plan";
 import { lessonActivity } from "./lesson-plan-server";
 import { lessonSchema } from "./vocabulary-bank";
 import { loadWords } from "./vocabulary-server";
 import { canPrint, worksheet, type PaperDocument, type PaperOptions } from "./worksheet";
-import transcripts from "./cambridge-transcripts.json";
+import originalTranscripts from "./cambridge-transcripts.json";
+
+const transcripts = { ...originalTranscripts, ...Object.fromEntries(cambridgeAudioJobs.map(([path, script]) => [path, script])) };
 
 export type PrintParams = { source: string; id: string };
 type Printable = { title: string; owner: string; back: string; transcript: boolean; keys: boolean;
@@ -27,10 +29,11 @@ export async function printable({ source, id }: PrintParams, query: URLSearchPar
     const level = cambridgeLevelSchema.safeParse(id);
     const paper = starterPaperSchema.safeParse(query.get("paper"));
     const part = query.get("part");
-    if (!level.success || !paper.success || (part !== null && !/^[1-7]$/.test(part))) return null;
-    const sample = cambridgePapers[level.data](paper.data, part === null ? undefined : Number(part));
+    const edition = cambridgeEditionSchema.safeParse(query.get("set") ?? "1");
+    if (!level.success || !paper.success || !edition.success || (part !== null && !/^[1-7]$/.test(part))) return null;
+    const sample = cambridgeMaterial(level.data, paper.data, part === null ? undefined : Number(part), edition.data);
     return sample ? activity(sample.title, sample.template, sample.items,
-      `/samples/cambridge-${level.data}/${paper.data}${part ? `?part=${part}` : ""}`) : null;
+      `/samples/cambridge-${level.data}/${paper.data}?${query}`) : null;
   }
   if (!z.uuid().safeParse(id).success) return null;
   if (source === "assignment") {

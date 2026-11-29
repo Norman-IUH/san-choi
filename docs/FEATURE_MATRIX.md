@@ -32,7 +32,8 @@
 | Mở rộng kho từ tích hợp | V1.8A | Đã kiểm thử dữ liệu cục bộ | 444 mục có IPA UK/US và ví dụ Anh–Việt. Trạng thái duyệt do giáo viên quyết định. |
 | Audio phát âm | V1.8B | Đã triển khai cục bộ | 444 cặp clip từ, 444 cặp clip ví dụ, bốn cặp hội thoại và điều khiển tốc độ trong kho từ và `/samples/pronunciation`. |
 | Phonics | V1.8C | Đã kiểm thử cục bộ | 13 bài, 26 câu và clip tại `/samples/phonics`. Có ghép chữ CVC/Blending và xác nhận clip từ Editor. |
-| Cambridge và quy trình học liệu | V1.8D–G | Kế hoạch (Roadmap) | Triển khai theo checkpoint. |
+| Bộ 2 Cambridge | V1.8D | Đã triển khai cục bộ | 44 Part và chín bài thi thử mới, 26 clip Listening UK và PDF transcript riêng cho giáo viên. |
+| Hoạt động tiếng Anh và quy trình học liệu | V1.8E–G | Kế hoạch (Roadmap) | Triển khai theo checkpoint. |
 | RC & Production | V1.9–V2.0 | Kế hoạch (Roadmap) | Kiểm thử tải và thiết bị thật, tách project production và phát hành. |
 
 ---

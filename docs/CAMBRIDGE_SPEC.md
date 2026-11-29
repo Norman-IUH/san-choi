@@ -2,6 +2,12 @@
 
 Học liệu trên Sân Chơi do dự án biên soạn. Mở **Cambridge Practice** trong **Học liệu mẫu** để chọn Starters, Movers hoặc Flyers. Dashboard dẫn tới 44 Part luyện tập và chín bài thi thử theo kỹ năng. Giáo viên lưu bộ đề thành hoạt động riêng tư, sửa câu hỏi, đáp án hoặc rubric, nhân bản, tạo link giao bài và xuất kết quả. Bản sao được lưu dưới dạng nháp và cần xuất bản trước khi giao. Bài giao giữ snapshot tại thời điểm tạo.
 
+V1.8D thêm **Bộ 2** ở từng cấp độ. Starters luyện với chủ đề *A picnic in the park*, Movers với *The school market*, và Flyers với *Exploring the coast*. Bộ 2 có đủ 44 Part và chín bài thi thử theo kỹ năng, tổng cộng 186 mục gồm 174 câu Listening/Reading & Writing và 12 hoạt động Speaking. Giáo viên có thể chọn bộ trước khi lưu hoạt động hoặc mở phiếu in. Bản nháp trình duyệt và số lượt nghe của hai bộ dùng khóa riêng.
+
+Các bài luyện là học liệu độc lập, dựa trên cấu trúc Paper-based chính thức. Nội dung mới gồm câu hỏi, bài đọc, hội thoại, bốn minh họa truyện Flyers và 26 clip UK tổng hợp từ transcript gốc. Một số tranh gốc của Sân Chơi dùng lại khi phù hợp với dạng bài. Transcript có trong PDF giáo viên và kịch bản giám khảo ở hoạt động riêng. Speaking và câu viết mở dùng rubric nội bộ, điểm tự động và điểm thủ công giữ riêng.
+
+Tạo lại bốn cảnh kể chuyện Flyers bằng `python scripts/cambridge-v18-illustrations.py` với Pillow. Clip Listening được tạo bằng công cụ offline trong [tài liệu Audio](PRONUNCIATION.md).
+
 ## Phạm vi đã triển khai
 
 | Cấp độ | Listening | Reading & Writing | Speaking |

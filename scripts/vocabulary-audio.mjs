@@ -18,6 +18,7 @@ const { default: synthesize } = await import(pathToFileURL(resolve(modulePath)).
 const { vocabularyCatalog } = await import("../lib/vocabulary-catalog.ts");
 const { accents, dialogueClip, pronunciationDialogues, vocabularyClip } = await import("../lib/pronunciation-samples.ts");
 const { phonicsClips } = await import("../lib/phonics-samples.ts");
+const { cambridgeAudioJobs } = await import("../lib/cambridge-papers.ts");
 const jobs = [
   ...vocabularyCatalog.flatMap(entry => accents.flatMap(accent => [
     [vocabularyClip(entry.id, "word", accent), entry.word, accent],
@@ -27,6 +28,7 @@ const jobs = [
     dialogueClip(dialogue.id, accent), dialogue.turns.join(" "), accent,
   ])),
   ...phonicsClips,
+  ...cambridgeAudioJobs,
 ];
 if (new Set(jobs.map(([path]) => path)).size !== jobs.length) throw new Error("Đường dẫn audio trùng.");
 

@@ -2,6 +2,11 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.8D] — Cambridge YLE Content
+
+- Thêm bộ luyện thứ hai cho 44 Part và chín bài thi thử. Có 26 clip Listening, transcript riêng cho giáo viên, tranh kể chuyện Flyers và phần giải thích ngữ pháp.
+- Bộ 1 giữ lựa chọn mặc định và dữ liệu cũ. Bộ 2 dùng khóa bản nháp và lượt nghe riêng, lưu qua cùng luồng Activities, rubric và Teaching Tools.
+
 ## [V1.8C] — Phonics Expansion
 
 - Thêm bộ ngữ âm công khai có 13 bài, 26 câu và audio UK. Học sinh luyện chọn âm, phân biệt từ và ghép từng chữ hoặc nhóm chữ.

@@ -20,6 +20,7 @@ export default function CambridgeDashboard() {
           <Link href={`${path}/${paper}`} aria-label={`Thi thử ${cambridgeLevels[level]} ${starterPapers[paper]}`}>Thi thử · {cambridgeSeconds[level][paper] / 60} phút</Link>
         </li>)}</ul>
         <Link href={path} className="button primary">Luyện {cambridgeLevels[level]}</Link>
+        <Link href={path + "?set=2"} className="button">Bộ 2 · {cambridgeLevels[level]}</Link>
       </section>;
     })}</div>
     <div className="inline-actions">

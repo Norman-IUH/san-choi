@@ -4,7 +4,9 @@ export const starterPapers = { listening: "Listening", reading: "Reading & Writi
 export type StarterPaper = keyof typeof starterPapers;
 export const starterPaperSchema = z.enum(["listening", "reading", "speaking"]);
 export const starterImage = z.string().regex(/^\/illustrations\/(?:starters|movers|flyers)\/[a-z0-9-]+\.webp$/);
-export const starterAudio = z.string().regex(/^\/audio\/(?:starters\/l[1-4]|(?:movers|flyers)\/l[1-5])(?:-[1-5])?\.wav$/);
+export const starterAudio = z.string().regex(/^\/audio\/(?:starters\/(?:l[1-4](?:-[1-5])?\.wav|v18\/l[1-4](?:-[1-5])?\.mp3)|(?:movers|flyers)\/(?:l[1-5](?:-[1-5])?\.wav|v18\/l[1-5](?:-[1-5])?\.mp3))$/);
+export const cambridgeEditionSchema = z.enum(["1", "2"]);
+export type CambridgeEdition = z.infer<typeof cambridgeEditionSchema>;
 export const starterPartNames = {
   listening: ["Nối tên với người", "Nghe và viết tên hoặc số", "Chọn hình đúng", "Tô màu theo lời nghe"],
   reading: ["Đánh dấu đúng hoặc sai", "Đọc tranh và viết yes hoặc no", "Xếp chữ thành từ", "Điền từ vào đoạn văn", "Viết một từ theo truyện tranh"],

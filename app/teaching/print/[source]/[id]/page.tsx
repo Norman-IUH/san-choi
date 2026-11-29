@@ -10,7 +10,7 @@ export default async function Print({ params, searchParams }: {
 }) {
   const [route, search] = await Promise.all([params, searchParams]);
   const query = new URLSearchParams();
-  for (const name of ["paper", "part"]) if (typeof search[name] === "string") query.set(name, search[name]);
+  for (const name of ["paper", "part", "set"]) if (typeof search[name] === "string") query.set(name, search[name]);
   const source = await printable(route, query);
   if (!source) notFound();
   const endpoint = `/teaching/print/${route.source}/${route.id}/pdf${query.size ? "?" + query : ""}`;

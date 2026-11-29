@@ -8,8 +8,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
-- **Mốc hiện tại:** **V1.8C** trên nhánh `feat/v18-english-content-expansion`, từ baseline V1.7 `4630b87`. Có 444 từ với IPA UK/US, ví dụ Anh–Việt và audio, bốn hội thoại, 13 bài Phonics với 26 câu. Giáo viên xác nhận audio từng câu trước khi xuất bản. [Độ phủ](docs/VOCABULARY_COVERAGE.md) · [Audio](docs/PRONUNCIATION.md)
-- **Checkpoint tiếp theo:** V1.8D Cambridge, rồi E hoạt động, F quản lý học liệu và G tích hợp.
+- **Mốc hiện tại:** **V1.8D** trên nhánh `feat/v18-english-content-expansion`. Có 444 từ với IPA UK/US, ví dụ Anh–Việt và audio, bốn hội thoại, 13 bài Phonics và Bộ 2 Cambridge cho 44 Part và chín bài thi thử. [Độ phủ](docs/VOCABULARY_COVERAGE.md) · [Audio](docs/PRONUNCIATION.md) · [Cambridge](docs/CAMBRIDGE_SPEC.md)
+- **Checkpoint tiếp theo:** V1.8E hoạt động học tiếng Anh, rồi F quản lý học liệu và G tích hợp.
 - **Giới hạn phát hành:** Hai migration V1.7 chỉ chạy cục bộ. Socket Supabase Realtime thật, máy chiếu/loa và tải thực tế còn chờ nghiệm thu riêng. Cổng bảo mật hiện hữu vẫn áp dụng cho production.
 
 ---

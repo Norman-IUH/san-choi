@@ -7,16 +7,17 @@ import { compatible, contentSchema, templateSchema, type Item } from "@/lib/game
 import { demoContent, demos } from "@/lib/demo";
 import { itemMediaPaths } from "@/lib/media";
 import { englishDeckContent, englishDecks, isDeckId } from "@/lib/english-samples";
-import { cambridgeLevelSchema, starterPaperSchema, type CambridgeLevel } from "@/lib/games/starters";
-import { cambridgePapers } from "@/lib/cambridge-papers";
+import { cambridgeEditionSchema, cambridgeLevelSchema, starterPaperSchema, type CambridgeEdition, type CambridgeLevel } from "@/lib/games/starters";
+import { cambridgeMaterial } from "@/lib/cambridge-papers";
 
 const uuid = z.uuid();
 
-export async function importCambridge(level: CambridgeLevel, paper: string, part: number | undefined) {
+export async function importCambridge(level: CambridgeLevel, paper: string, part: number | undefined, edition: CambridgeEdition = "1") {
   const { db } = await account(true);
   const parsed = starterPaperSchema.safeParse(paper);
   const collection = cambridgeLevelSchema.safeParse(level);
-  const material = parsed.success && collection.success && cambridgePapers[collection.data](parsed.data, part);
+  const set = cambridgeEditionSchema.safeParse(edition);
+  const material = parsed.success && collection.success && set.success && cambridgeMaterial(collection.data, parsed.data, part, set.data);
   if (!material) notFound();
   const { data, error } = await db.from("activities").insert({
     title: material.title, description: material.label, subject: "English", grade: material.items[0].english?.level,
