@@ -29,7 +29,9 @@
 | Trình chiếu giáo án tương tác | V1.7C.3 | Đã kiểm thử cục bộ | Lesson Builder lưu bước công cụ và trình chiếu giữ trạng thái khi chuyển bước. |
 | Khen thưởng lớp học | V1.7C.4 | Đã kiểm thử cục bộ | `/teaching/tools/rewards`, hiệu ứng, soundboard và điểm tích cực trong phiên. |
 | Danh mục công cụ lớp học | V1.7C.5 | Đã tích hợp cục bộ | 15 mục ở `/teaching/randomizer`, tìm không dấu và truy cập nhanh. Chỉ lưu ID mục yêu thích. |
-| Mở rộng học liệu, RC & Production | V1.8–V2.0 | Kế hoạch (Roadmap) | Mở rộng IPA/audio Movers & Flyers, kiểm thử tải/thiết bị thật, tách project production & phát hành |
+| Mở rộng kho từ tích hợp | V1.8A | Đã kiểm thử dữ liệu cục bộ | 444 mục có IPA UK/US và ví dụ Anh–Việt. Trạng thái duyệt do giáo viên quyết định. |
+| Mở rộng audio, Phonics, Cambridge và quy trình học liệu | V1.8B–G | Kế hoạch (Roadmap) | Triển khai theo checkpoint. |
+| RC & Production | V1.9–V2.0 | Kế hoạch (Roadmap) | Kiểm thử tải và thiết bị thật, tách project production và phát hành. |
 
 ---
 

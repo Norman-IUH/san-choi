@@ -56,6 +56,13 @@ export function VocabularyLibrary({ words, initial }: { words: BankWord[]; initi
             <span><strong lang="en">{word.word}</strong><span>{word.meaning}</span></span>
           </label>
           <small>{word.topic}{word.ipa ? " · " + word.ipa : ""}</small>
+          {word.example && <details>
+            <summary>Ví dụ và phát âm<span className="sr-only"> của {word.word}</span></summary>
+            {word.ipaUs && <small>UK {word.ipa} · US {word.ipaUs}</small>}
+            <div lang="en">{word.example}</div>
+            {word.exampleVi && <div>{word.exampleVi}</div>}
+            {word.related && <small>{word.related}</small>}
+          </details>}
           <Link className="bank-edit" href={word.id.startsWith("catalog/") ? "/library/words/new?" + new URLSearchParams({ copy: word.id }) : `/library/words/${word.id}`}>
             {word.id.startsWith("catalog/") ? "Sao chép" : "Sửa"}<span className="sr-only"> {word.word}</span>
           </Link>

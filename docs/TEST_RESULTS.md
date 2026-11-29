@@ -1,5 +1,9 @@
 # Kết quả kiểm thử
 
+## V1.8A Vocabulary Enrichment
+
+Typecheck đạt. Vitest nhóm từ vựng và practice đạt 9/9 trên hai file. Báo cáo độ phủ chạy thành công và xác minh 444 mục từ, 194 mục lô B2, IPA, bản dịch và đường dẫn media. Rà soát cách phát âm và tính phù hợp sư phạm thuộc quy trình duyệt giáo viên.
+
 ## V1.7C.5 Final Integration & Polish · 28/11/2026
 
 | Hạng mục | Kết quả |

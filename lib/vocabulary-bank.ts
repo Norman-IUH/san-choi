@@ -12,6 +12,7 @@ const audio = mediaPath.refine(path => /\.(mp3|wav|ogg)$/.test(path));
 export const bankWordSchema = z.object({
   word: required(100), meaning: required(240), level: z.enum(levels), topic: required(80),
   part: optional(40), ipa: optional(100), example: optional(400), related: optional(240),
+  ipaUs: z.string().trim().max(100).optional(), exampleVi: z.string().trim().max(400).optional(),
   image: z.union([image, sampleImagePath]).nullish(), uk: z.union([audio, sampleAudioPath]).nullish(), us: z.union([audio, sampleAudioPath]).nullish(),
 });
 export type BankWord = z.infer<typeof bankWordSchema> & { id: string; archived_at?: string | null };

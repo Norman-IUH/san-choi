@@ -1,16 +1,18 @@
-# Độ phủ học liệu V1.5B3
+# Độ phủ học liệu V1.8
 
 Tệp sinh từ danh mục và tệp media trong repo bằng `npm run vocabulary:coverage`.
 
-| Cấp độ | Tổng | Nghĩa VI | Từ loại | Chủ đề | IPA | Ví dụ | Ảnh theo từ | Audio UK | Audio US | Từ liên quan |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Kids | 110 | 110 | 110 | 110 | 110 | 110 | 2 | 27 | 27 | 0 |
-| Pre A1 Starters | 110 | 110 | 110 | 110 | 110 | 110 | 0 | 20 | 20 | 0 |
-| A1 Movers | 110 | 110 | 110 | 110 | 5 | 5 | 0 | 5 | 5 | 0 |
-| A2 Flyers | 110 | 110 | 110 | 110 | 5 | 5 | 0 | 5 | 5 | 0 |
-| Tổng | 440 | 440 | 440 | 440 | 230 | 230 | 2 | 57 | 57 | 0 |
+| Cấp độ | Tổng | Nghĩa VI | Từ loại | Chủ đề | IPA UK | IPA US | Ví dụ EN | Ví dụ VI | Ảnh theo từ | Audio UK | Audio US | Từ liên quan |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kids | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 2 | 27 | 27 | 2 |
+| Pre A1 Starters | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 0 | 20 | 20 | 3 |
+| A1 Movers | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 0 | 5 | 5 | 3 |
+| A2 Flyers | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 111 | 0 | 5 | 5 | 6 |
+| Tổng | 444 | 444 | 444 | 444 | 444 | 444 | 444 | 444 | 2 | 57 | 57 | 14 |
 
-Kids và Starters có 220/220 mục với cả IPA và câu ví dụ. Còn 173 mục Kids/Starters thiếu cặp audio và 218 mục chưa có ảnh theo từ. Ảnh chỉ gắn khi hỗ trợ nhận diện.
+Mốc V1.7 có 440 mục, 230 IPA và ví dụ, 57 cặp audio và 2 ảnh. V1.8A giữ 440 ID và thêm bốn mục theo chủ đề.
+
+IPA bổ sung sinh bằng eSpeak NG 1.0.2 từ vựng tách riêng. Một số cách đọc đã hiệu chỉnh theo nghĩa, phần còn lại thuộc bản nháp cần giáo viên rà soát cách phát âm, trọng âm và cách đọc cụm từ. Câu ví dụ và bản dịch mới do Sân Chơi biên soạn.
 
 Lô B2 bổ sung 194 mục với IPA và ví dụ. Trạng thái duyệt của từng giáo viên được lưu trong database và hiển thị ở Thư viện → Duyệt học liệu. Bảng này đo độ phủ kỹ thuật của repo.
 

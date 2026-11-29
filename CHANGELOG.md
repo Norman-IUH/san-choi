@@ -2,6 +2,11 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.8A] — Vocabulary Enrichment
+
+- Giữ 440 ID từ vựng và thêm bốn mục theo chủ đề. Bổ sung 210 ví dụ Movers/Flyers, bản dịch tiếng Việt và IPA UK/US cho danh mục tích hợp.
+- Thư viện và Duyệt học liệu hiển thị IPA hai giọng, ví dụ song ngữ và các cụm từ, từ đồng nghĩa, trái nghĩa hoặc họ từ tại mục có dữ liệu.
+
 ## [V1.7C.5] — Final Integration & Polish
 
 - Tập hợp 15 công cụ vào ba danh mục có tìm kiếm tiếng Việt, bộ lọc, mục yêu thích và đường dẫn truy cập nhanh.

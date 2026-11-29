@@ -5,12 +5,12 @@ import { starterLessons, vocabularyCatalog } from "../lib/vocabulary-catalog";
 import { grade, levels } from "../lib/game";
 import { readVocabularyRows } from "../lib/vocabulary-import";
 
-test("catalog has 110 original entries at each internal level with unique stable IDs", () => {
-  expect(new Set(vocabularyCatalog.map(word => word.id)).size).toBe(440);
+test("catalog contains unique IDs and bilingual examples across the four levels", () => {
+  expect(new Set(vocabularyCatalog.map(word => word.id)).size).toBe(444);
   for (const level of levels) {
     const words = vocabularyCatalog.filter(word => word.level === level);
-    expect(words).toHaveLength(110);
-    expect(words.every(word => word.word && word.meaning && word.part && word.topic)).toBe(true);
+    expect(words).toHaveLength(111);
+    expect(words.every(word => word.word && word.meaning && word.part && word.topic && word.ipa && word.ipaUs && word.example && word.exampleVi)).toBe(true);
   }
   expect(vocabularyCatalog.filter(word => word.ipa && word.example && word.uk && word.us)).toHaveLength(57);
 });

@@ -45,7 +45,10 @@ export default async function VocabularyReview({ searchParams }: { searchParams:
         <Link className="button" href={catalog ? `/library/words/new?${new URLSearchParams({ copy: word.id })}` : `/library/words/${word.id}`}>
           {catalog ? "Sao chép vào kho riêng" : "Chỉnh nội dung"}</Link>
       </div>
-        <p>{word.ipa || "Chưa có IPA"}</p><p lang="en">{word.example || "Chưa có câu ví dụ"}</p>
+        <p>{word.ipa ? `UK ${word.ipa}` : "Chưa có IPA"}{word.ipaUs && ` · US ${word.ipaUs}`}</p>
+        <p lang="en">{word.example || "Chưa có câu ví dụ"}</p>
+        {word.exampleVi && <p>{word.exampleVi}</p>}
+        {word.related && <p>{word.related}</p>}
         <div className="inline-actions">{(["uk", "us"] as const).map(accent => {
           const source = word[accent] && assets[word[accent]];
           return source && <div key={accent}><p>{accent === "uk" ? "Anh–Anh" : "Anh–Mỹ"}</p>

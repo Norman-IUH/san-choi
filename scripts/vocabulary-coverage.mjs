@@ -23,7 +23,7 @@ const batchIds = new Set();
 const variants = new Map();
 const spellings = new Map([["color", "colour"], ["gray", "grey"], ["yogurt", "yoghurt"], ["apologize", "apologise"]]);
 const publicRoot = new URL("../public/", import.meta.url);
-const fields = ["meaning", "part", "topic", "ipa", "example", "image", "uk", "us", "related"];
+const fields = ["meaning", "part", "topic", "ipa", "ipaUs", "example", "exampleVi", "image", "uk", "us", "related"];
 const mediaFields = ["image", "uk", "us"];
 
 function verifyAsset(path, field) {
@@ -44,6 +44,8 @@ for (const [id, ipa, example] of vocabularyBatchB2.entries) {
 for (const word of vocabularyCatalog) {
   const schema = bankWordSchema.safeParse(word);
   if (!schema.success || !expectedParts.has(word.part) || !word.meaning.trim() || !word.topic.trim()) issues.push(`Kiểm tra nghĩa, từ loại, chủ đề và schema: ${word.id}`);
+  if (![word.ipa, word.ipaUs].every(ipa => ipa && /^\/[\p{L}\p{M}ˈˌː .]+\/$/u.test(ipa)) ||
+    !/^[A-Z].*[.!?]$/.test(word.example) || !word.exampleVi?.trim()) issues.push(`Thiếu IPA, ví dụ hoặc bản dịch hợp lệ: ${word.id}`);
   if (ids.has(word.id)) issues.push(`ID lặp: ${word.id}`);
   const sense = [word.level, normalize(word.word), normalize(word.meaning)].join("|");
   if (senses.has(sense)) issues.push(`Từ và nghĩa trùng trong cấp độ: ${word.id}`);
@@ -62,16 +64,15 @@ function coverage(label, entries) {
   const counts = fields.map(field => entries.filter(word => !!word[field]).length);
   return `| ${[label, entries.length, ...counts].join(" | ")} |`;
 }
-const beginning = vocabularyCatalog.filter(word => levels.slice(0, 2).some(level => word.level === level));
 const variantGroups = [...variants.values()].filter(group => group.length > 1);
 const text = [
-  "# Độ phủ học liệu V1.5B3", "", "Tệp sinh từ danh mục và tệp media trong repo bằng `npm run vocabulary:coverage`.", "",
-  "| Cấp độ | Tổng | Nghĩa VI | Từ loại | Chủ đề | IPA | Ví dụ | Ảnh theo từ | Audio UK | Audio US | Từ liên quan |",
-  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+  "# Độ phủ học liệu V1.8", "", "Tệp sinh từ danh mục và tệp media trong repo bằng `npm run vocabulary:coverage`.", "",
+  "| Cấp độ | Tổng | Nghĩa VI | Từ loại | Chủ đề | IPA UK | IPA US | Ví dụ EN | Ví dụ VI | Ảnh theo từ | Audio UK | Audio US | Từ liên quan |",
+  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
   ...levels.map(level => coverage(level, vocabularyCatalog.filter(word => word.level === level))),
   coverage("Tổng", vocabularyCatalog), "",
-  `Kids và Starters có ${beginning.filter(word => word.ipa && word.example).length}/${beginning.length} mục với cả IPA và câu ví dụ. ` +
-    `Còn ${beginning.filter(word => !(word.uk && word.us)).length} mục Kids/Starters thiếu cặp audio và ${beginning.filter(word => !word.image).length} mục chưa có ảnh theo từ. Ảnh chỉ gắn khi hỗ trợ nhận diện.`, "",
+  "Mốc V1.7 có 440 mục, 230 IPA và ví dụ, 57 cặp audio và 2 ảnh. V1.8A giữ 440 ID và thêm bốn mục theo chủ đề.", "",
+  "IPA bổ sung sinh bằng eSpeak NG 1.0.2 từ vựng tách riêng. Một số cách đọc đã hiệu chỉnh theo nghĩa, phần còn lại thuộc bản nháp cần giáo viên rà soát cách phát âm, trọng âm và cách đọc cụm từ. Câu ví dụ và bản dịch mới do Sân Chơi biên soạn.", "",
   `Lô B2 bổ sung ${batchIds.size} mục với IPA và ví dụ. Trạng thái duyệt của từng giáo viên được lưu trong database và hiển thị ở Thư viện → Duyệt học liệu. Bảng này đo độ phủ kỹ thuật của repo.`, "",
   `Nguồn lô B2. ${vocabularyBatchB2.source} IPA đã được hiệu chỉnh một số quy ước và cách đọc Anh–Anh sau khi tạo. ` +
     "Công cụ kiểm tra định dạng và tệp. Giáo viên xác nhận nghĩa, từ loại, chủ đề, ví dụ và phát âm bằng lượt rà soát riêng. [eSpeak NG](https://github.com/espeak-ng/espeak-ng)", "",
