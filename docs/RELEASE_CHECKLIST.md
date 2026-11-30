@@ -15,9 +15,11 @@
 RC2 đã qua các cổng cục bộ, bao gồm kiểm tra phục hồi dữ liệu tổng hợp vào PGlite tách biệt. Các kiểm tra staging bên dưới cần bằng chứng trên đích được duyệt. [Kết quả RC2](TEST_RESULTS.md)
 
 - [x] Chủ dự án phê duyệt staging $0 từ `b63504f`. Đã xác minh `SanChoi-Staging` ở Singapore, đủ 18 migration, RLS, quyền RPC, hai bucket riêng tư và kết quả Advisor sau migration. [Kết quả staging](TEST_RESULTS.md#v20-staging--30112026)
-- [ ] Xác minh Preview chỉ kết nối staging, gồm redirect Auth, tài khoản QA và hai cờ ghi âm. Vercel hiện có biến Preview dùng chung với production. Cấu hình override theo nhánh trước khi push.
+- [x] Tắt signup ở Supabase Auth staging, xác minh Google tắt và lưu Site URL cùng callback riêng. Đã push nhánh RC2 với guard deploy riêng để Vercel chấp nhận override cho nhánh.
+- [ ] Điền secret key staging và ID giáo viên QA vào Preview của nhánh, xác minh đủ override và lần build chỉ kết nối staging. Đã đặt publishable key staging và hai cờ ghi âm về `0` ở Preview nhánh. Chưa xác minh trên deployment.
 - [ ] Chủ dự án xử lý hoặc xác nhận tình trạng khóa từng lộ. Dùng cấu hình và khóa riêng cho production. Kiểm tra Security Advisor, tắt signup/Google ở cả app và Auth, xác nhận giáo viên được phép vẫn đăng nhập.
-- [ ] Diễn tập backup/restore và chạy luồng đăng nhập, giao bài, sinh viên tổng hợp nộp và retry, chấm thủ công, tiến độ, media, CSV, XLSX, PDF và QR trên staging.
+- [x] Xuất một bộ dữ liệu tổng hợp từ staging, khôi phục vào PGlite cô lập và kiểm snapshot, điểm 0 và quyền đọc theo chủ sở hữu.
+- [ ] Diễn tập backup/restore đầy đủ DB và object Storage. Chạy luồng đăng nhập, giao bài, học sinh tổng hợp nộp và retry, chấm thủ công, tiến độ, media, CSV, XLSX, PDF và QR trên staging.
 - [x] Kiểm tra broadcast thật trên staging với hai nhóm 30 và 50 socket. Nhóm 50 đo resubscribe sau khi mở lại kết nối. Kiểm tra 100 lượt và retry ở tầng SQL staging. [Kết quả staging](TEST_RESULTS.md#v20-staging--30112026)
 - [ ] Chạy tải HTTP 100 học sinh qua IP NAT chung. Kiểm Live Classroom 30 và Live Poll 50 qua app Preview, cùng reconnect khi đổi mạng. [Số đo cục bộ](PERFORMANCE_REPORT.md)
 - [ ] Có biên bản duyệt nội dung và biên bản thiết bị thực cho các chức năng sẽ phát hành.
