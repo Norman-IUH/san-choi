@@ -36,7 +36,7 @@ vi.mock("@/lib/supabase", () => ({
   urlFor: (path: string) => path,
 }));
 vi.mock("@/lib/assignment-server", () => ({ insertAssignment: vi.fn() }));
-vi.mock("@/lib/attempt-rate", () => ({ attemptLimit: vi.fn() }));
+vi.mock("@/lib/attempt-rate", () => ({ attemptLimit: vi.fn(), classroomEntryLimit: vi.fn() }));
 vi.mock("@/lib/lesson-plan-server", () => ({ lessonActivity: vi.fn() }));
 vi.mock("@/lib/live-server", () => ({
   liveCookie: (code: string) => "live-" + code,
@@ -50,8 +50,9 @@ vi.mock("@/lib/live-server", () => ({
 import { changeActivity } from "../app/activities/actions";
 import { joinLive } from "../app/live/actions";
 import { account, privilegedDatabase } from "@/lib/supabase";
-import { attemptLimit } from "@/lib/attempt-rate";
+import { attemptLimit, classroomEntryLimit } from "@/lib/attempt-rate";
 import { findRoom } from "@/lib/live-server";
+import { studentCodeHash } from "@/lib/student-code";
 
 const owner = "11111111-1111-4111-8111-111111111111";
 const folderId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -83,20 +84,13 @@ function activitiesDb(id: string) {
   };
 }
 
-const attempts: Array<{ id: string; operation: string }> = [];
-let studentCodeLimit: Awaited<ReturnType<typeof attemptLimit>> = null;
-vi.mocked(attemptLimit).mockImplementation(async (_db, id, operation): Promise<Awaited<ReturnType<typeof attemptLimit>>> => {
-  attempts.push({ id, operation });
-  return operation === "student-code" ? studentCodeLimit : null;
-});
-
 const rpc = vi.fn(async () => ({ data: "ok", error: null }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   h.redirects.length = 0;
-  attempts.length = 0;
-  studentCodeLimit = null;
+  vi.mocked(attemptLimit).mockResolvedValue(null);
+  vi.mocked(classroomEntryLimit).mockResolvedValue(null);
 });
 
 describe("changeActivity folder UUID validation", () => {
@@ -140,18 +134,19 @@ describe("joinLive student-code rate limiting", () => {
   test("consumes the student-code limit for classroom-bound rooms", async () => {
     vi.mocked(privilegedDatabase).mockReturnValue({ rpc } as unknown as ReturnType<typeof privilegedDatabase>);
     vi.mocked(findRoom).mockResolvedValue(classroomRoom);
-    const result = await joinLive(code, "");
+    const personalCode = "FixtureStudentCode01";
+    const result = await joinLive(code, personalCode);
     expect(result.error).toBeTruthy();
-    expect(attempts.map(row => row.operation)).toEqual(["start", "student-code"]);
-    expect(attempts[1].id).toBe(roomId);
+    expect(attemptLimit).toHaveBeenCalledWith(expect.anything(), "live", "start");
+    expect(classroomEntryLimit).toHaveBeenCalledWith(expect.anything(), folderId, `live:${roomId}`, studentCodeHash(personalCode));
     expect(rpc).toHaveBeenCalledWith("join_live_room", expect.objectContaining({ p_room: roomId }));
   });
 
   test("blocks joining a classroom-bound room when the student-code limit is reached", async () => {
     vi.mocked(privilegedDatabase).mockReturnValue({ rpc } as unknown as ReturnType<typeof privilegedDatabase>);
     vi.mocked(findRoom).mockResolvedValue(classroomRoom);
-    studentCodeLimit = "Có quá nhiều yêu cầu. Hãy thử lại sau một phút.";
-    const result = await joinLive(code, "");
+    vi.mocked(classroomEntryLimit).mockResolvedValue("Có quá nhiều yêu cầu. Hãy thử lại sau một phút.");
+    const result = await joinLive(code, "FixtureStudentCode01");
     expect(result).toEqual({ error: "Có quá nhiều yêu cầu. Hãy thử lại sau một phút." });
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -161,7 +156,7 @@ describe("joinLive student-code rate limiting", () => {
     vi.mocked(findRoom).mockResolvedValue(openRoom);
     const result = await joinLive(code, "");
     expect(result.error).toBeTruthy();
-    expect(attempts.map(row => row.operation)).toEqual(["start"]);
+    expect(classroomEntryLimit).not.toHaveBeenCalled();
     expect(rpc).toHaveBeenCalledWith("join_live_room", expect.objectContaining({ p_room: roomId }));
   });
 });
