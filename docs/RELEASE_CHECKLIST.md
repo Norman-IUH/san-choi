@@ -1,6 +1,6 @@
 # Checklist phát hành Sân Chơi
 
-**V1.9 RC đã qua các cổng cục bộ để review. No-Go cho production.** Các mục bên dưới cần nghiệm thu độc lập trước khi triển khai.
+**V1.9.1 RC2 chờ staging. No-Go cho V2.0 Official.** Các mục bên dưới cần nghiệm thu độc lập trước khi phát hành.
 
 ## Bằng chứng V1.9
 
@@ -12,10 +12,12 @@
 
 ## Cổng còn chờ để phát hành
 
+RC2 đã qua các cổng cục bộ, bao gồm kiểm tra phục hồi dữ liệu tổng hợp vào PGlite tách biệt. Các kiểm tra staging bên dưới cần bằng chứng trên đích được duyệt. [Kết quả RC2](TEST_RESULTS.md)
+
 - [ ] Chủ dự án phê duyệt môi trường staging cô lập, tập commit và thao tác từ xa. Xác minh mã dự án mục tiêu, changelog, migration, Storage, role, redirect Auth và Vercel Preview.
 - [ ] Chủ dự án xử lý hoặc xác nhận tình trạng khóa từng lộ. Dùng cấu hình và khóa riêng cho production. Kiểm tra Security Advisor, tắt signup/Google ở cả app và Auth, xác nhận giáo viên được phép vẫn đăng nhập.
 - [ ] Diễn tập backup/restore và chạy luồng đăng nhập, giao bài, sinh viên tổng hợp nộp và retry, chấm thủ công, tiến độ, media, CSV, XLSX, PDF và QR trên staging.
-- [ ] Chạy tải HTTP 100 học sinh, socket thật 30 Live Classroom và 50 Live Poll, reconnect và đổi mạng. Kiểm tra riêng 100 lượt nhập mã qua IP NAT chung. Kho hiện tại giới hạn 60 lượt/phút trong cùng bucket mã cá nhân.
+- [ ] Chạy tải HTTP 100 học sinh, socket thật 30 Live Classroom và 50 Live Poll, reconnect và đổi mạng. Kiểm tra 100 lượt nhập mã qua IP NAT chung với limiter RC2. Trên PGlite, 100/100 mã hợp lệ qua trong đợt có nhập sai lặp. [Số đo cục bộ](PERFORMANCE_REPORT.md)
 - [ ] Có biên bản duyệt nội dung và biên bản thiết bị thực cho các chức năng sẽ phát hành.
 - [ ] Xác nhận giới hạn lưu/xóa dữ liệu, quy trình theo dõi, người chịu trách nhiệm phát hành và đích rollback. Ghi âm giữ tắt ở lần phát hành này.
 

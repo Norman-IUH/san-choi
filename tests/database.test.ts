@@ -45,7 +45,7 @@ test("all shipped migrations install in order and protect storage and public tab
   } finally { await db.close(); }
 }, 30000);
 
-test("ordered upgrade retains legacy anonymous submissions and activity snapshots", async () => {
+test("ordered upgrade and isolated restore retain legacy submissions and activity snapshots", async () => {
   const owner = "11111111-1111-4111-8111-111111111111";
   const db = await releaseDatabase(async (database, name) => {
     if (!name.endsWith("_foundation.sql")) return;
@@ -57,12 +57,24 @@ test("ordered upgrade retains legacy anonymous submissions and activity snapshot
     await database.query(`insert into public.attempts(id,assignment_id,nickname,score,total,completed_at,answers)
       values (gen_random_uuid(),$1,'Former anonymous pupil',0,1,now(),'[]')`, [snapshots[0].id]);
   });
+  const snapshotQuery = `select a.title,a.show_review,a.classroom_id,t.nickname,t.score,t.total,t.student_id
+    from assignments a join attempts t on t.assignment_id=a.id`;
+  const expected = [{ title: "Snapshot title", show_review: false, classroom_id: null, nickname: "Former anonymous pupil",
+    score: 0, total: 1, student_id: null }];
+  let archive: Blob;
   try {
-    expect((await db.query(`select a.title,a.show_review,a.classroom_id,t.nickname,t.score,t.total,t.student_id
-      from assignments a join attempts t on t.assignment_id=a.id`)).rows).toEqual([
-      { title: "Snapshot title", show_review: false, classroom_id: null, nickname: "Former anonymous pupil", score: 0, total: 1, student_id: null },
-    ]);
+    expect((await db.query(snapshotQuery)).rows).toEqual(expected);
+    archive = await db.dumpDataDir("gzip");
   } finally { await db.close(); }
+  const restored = new PGlite({ loadDataDir: archive });
+  try {
+    expect((await restored.query(snapshotQuery)).rows).toEqual(expected);
+    await restored.exec("set role service_role");
+    expect((await restored.query("select consume_attempt_limit('student-code',$1) as allowed", ["a".repeat(64)])).rows)
+      .toEqual([{ allowed: true }]);
+    await restored.exec("reset role; set role anon");
+    await expect(restored.query("select * from attempts")).rejects.toThrow(/permission denied/);
+  } finally { await restored.close(); }
 }, 30000);
 
 test("migration provisions accounts, locks teacher rows and allows one authoritative completion", async () => {

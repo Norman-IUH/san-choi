@@ -1,10 +1,27 @@
 # Kế hoạch triển khai V2.0
 
-V1.9 ở trạng thái **No-Go cho production**. Chỉ tiếp tục khi các mục bắt buộc có bằng chứng và chủ dự án đồng ý. [Checklist](RELEASE_CHECKLIST.md)
+V1.9.1 RC2 chuẩn bị staging. **No-Go cho V2.0 Official.** Chỉ bắt đầu thao tác ghi staging sau một lần phê duyệt tổng hợp. [Checklist](RELEASE_CHECKLIST.md)
+
+## Đích, chi phí và phạm vi staging
+
+- Đích đề xuất là project Supabase riêng `SanChoi-Staging` ở Singapore, tổ chức `QuizStudy`, cùng Preview của `norman22/san-choi` chạy nhánh `feat/v191-final-release`. Kiểm tra project ref mới và hostname Preview, cùng cấu hình Git production branch trước khi ghi. QuizStudy hiện hữu dành cho development và không nằm trong đợt ghi.
+- Ngân sách đề xuất **$0**. Danh sách tổ chức hiện thấy một project, cần API báo giá và quota thực tế trước khi tạo. Supabase Free công bố hai project, 200 kết nối Realtime, 100 lượt join/giây và 100 tin/giây. Tách kịch bản Live/Poll, đo lại quota thực tế. Vercel Hobby áp dụng cho sử dụng cá nhân hoặc phi thương mại; xác minh gói và giới hạn tài khoản. Dừng trước thao tác có phí. [Supabase billing](https://supabase.com/docs/guides/platform/billing-on-supabase) · [Realtime limits](https://supabase.com/docs/guides/realtime/limits) · [Vercel Hobby](https://vercel.com/docs/plans/hobby)
+- Phạm vi một lần duyệt gồm tạo project staging; nhân danh tài khoản QA tổng hợp để cấu hình Auth, Storage và Realtime; áp migration staging; đặt biến Preview chỉ cho nhánh RC2; push nhánh và kiểm tra deployment; chạy Advisor, E2E, load có giới hạn và diễn tập backup/restore/rollback ở đích cô lập. Giữ nguyên production branch, domain, QuizStudy, tài khoản hiện tại và hai cờ ghi âm.
 
 ## Tập commit và preview
 
 Baseline V1.8 `a698644` chứa chuỗi tính năng dựng trên `master` `fb3ebda`. Nhánh `feat/v19-release-candidate` bổ sung các checkpoint theo thứ tự A–J. Khi được phép, đọc lại GitHub và `merge-base`, đối chiếu từng PR xếp chồng từ V1.3 đến V1.6C rồi các nhánh V1.6D–V1.9. Review tổng diff cuối với `master`. Chọn một đường tích hợp bảo toàn commit và migration theo thứ tự. Nếu tích hợp theo từng PR, xác minh lại base và diff PR kế tiếp sau mỗi lần merge để tránh nhân đôi thay đổi. Chạy hồi quy trên commit ứng viên cuối. Tạo Preview chỉ với staging cô lập để kiểm thử trước khi gắn domain production.
+
+RC2 lấy `b04d18e` làm tổ tiên trực tiếp. GitHub vẫn có 11 draft PR xếp chồng theo base cũ, `master` remote ở `fb3ebda` trong lần đối chiếu. Check Vercel của PR #11 chỉ xác minh build lịch sử tại `4cf508d`. Chưa có Preview của RC2. [PR #11](https://github.com/Norman-IUH/san-choi/pull/11)
+
+## Thứ tự nghiệm thu staging
+
+1. Tạo project miễn phí nếu còn quota. Dùng riêng credentials của đích mới, đặt `APP_URL`, Auth redirect chính xác và tắt signup cho bài test Single Teacher. Tạo hai giáo viên QA tổng hợp. Chạy thử quyền hai giáo viên trong app cục bộ trỏ chính xác đến staging với `TEACHING_MODE=development`. Chạy lại Single Teacher trên Preview với allowlist chỉ có một giáo viên QA.
+2. Áp 18 migration đúng thứ tự trên staging mới. Kiểm tra lịch sử, role, index, RLS, Storage và hai Advisor. Thử nâng cấp từ bản sao Foundation tổng hợp trên một DB cô lập khác. Đảm bảo Preview override đủ biến Supabase, Auth và ghi âm cho riêng nhánh RC2 trước khi push để build không dùng cấu hình Preview cũ. [Biến môi trường theo nhánh](https://vercel.com/docs/environment-variables/manage-across-environments)
+3. Chạy các spec hosted đã phân loại trong [TEST_RESULTS](TEST_RESULTS.md) với hai phiên QA. Chạy `classroom-poll.spec.ts` ở Preview đã duyệt, đặt `E2E_STAGING_ORIGIN` bằng đúng origin Preview và `PLAYWRIGHT_BASE_URL` cùng giá trị. Ca này yêu cầu có đăng ký kênh và nhận broadcast thật. Thử Single Teacher, ký URL và hết hạn, replica giáo án/Cambridge, kết quả riêng, export và reload. Tách cache/credentials từng lần chạy.
+4. Chạy lần lượt 100 học sinh nộp và retry, 100 mã từ một NAT, 30 Live Classroom, 50 Poll, 200 Randomizer. Ghi p50/p95/p99, throughput, HTTP 429, lỗi ngoài dự kiến, RSS tiến trình đo và thời gian reconnect. Cổng đề xuất là lỗi ngoài dự kiến dưới 1%, p95 API dưới 1 giây, ít nhất 95% client reconnect trong 5 giây, không mất hoặc nhân đôi dữ liệu và không chặn hàng loạt mã hợp lệ. `release-load.mjs` đã kiểm lớp SQL. Traffic HTTP và socket thật cần diễn tập riêng trên staging.
+5. Backup DB và object Storage thành hai bộ. Khôi phục vào đích cô lập cục bộ với PostgreSQL/Supabase CLI nếu vẫn còn trong ngân sách $0. Kiểm các ID tổng hợp, số hàng, schema, quyền, hash object, signed URL mới và dữ liệu sau thử lỗi. Lưu hai Preview RC và RC2 để kiểm tương thích schema cùng rollback app, giữ nguyên production alias. [Supabase backup và restore](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) · [Rollback Vercel](https://vercel.com/docs/instant-rollback)
+6. Kiểm Preview trên Chromium và WebKit desktop, tablet và mobile. Giáo viên ghi bằng chứng trên thiết bị thật và duyệt IPA, audio UK/US, Phonics, Cambridge. [Checklist thiết bị](RELEASE_CHECKLIST.md) · [Duyệt học liệu](TEACHER_CONTENT_REVIEW.md)
 
 Ảnh chụp dung lượng tại checkpoint H (`88c5d64`): Git báo 0 commit chỉ có ở `master` và 89 commit chỉ có ở nhánh RC. Git có 2.592 file theo dõi và 44,63 MiB object cục bộ. `public` có 68.794.461 byte (2.152 file), riêng audio 66.096.070 byte (1.983 file). Trong đó 1.784 MP3 của bộ từ/ví dụ/hội thoại chiếm 17.015.436 byte. Các WAV cũ được giữ để bài đã lưu dùng lại. Build cục bộ `.next/server` và `.next/static` có 46.051.611 byte. Kích thước chức năng của Vercel cần kiểm tra từ Preview thật sau khi được phép.
 

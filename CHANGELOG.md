@@ -2,6 +2,14 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.9.1 RC2] — Kiểm tra phát hành và chuẩn bị staging
+
+- Ổn định ba ca Cambridge từng timeout và giảm clip mở đầu Flyers từ WAV xuống MP3, giữ tham chiếu dữ liệu cũ.
+- Phân tầng giới hạn nhập mã lớp theo mạng, lớp, bài/phòng và mã. Kiểm thử 100 lượt hợp lệ cùng scope mạng và retry.
+- Thu gọn phiếu A4, giữ nhóm câu hỏi và hình, cân trang cuối, kiểm dấu tiếng Việt, IPA và QR trên bản render.
+- Siết allowlist cho Poll, cập nhật TypeScript ESLint và thêm chẩn đoán số liệu trong tab theo tùy chọn.
+- Chuẩn bị Preview, cổng bảo mật, tải và khôi phục staging. [Kế hoạch](docs/V2_DEPLOYMENT_PLAN.md)
+
 ## [V1.9 RC] — Ổn định và nghiệm thu cục bộ · 30/11/2026
 
 - Giữ dấu câu trong từ khóa tìm kiếm. Chỉnh điều hướng màn hẹp, focus bàn phím, tương phản, trạng thái dashboard và thử tải lại trang lỗi. Giữ trạng thái danh sách tham gia khi mở trước lúc trang khởi tạo xong.

@@ -9,8 +9,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng trong nhánh:** V1.8G gồm 34 mẫu game, 15 công cụ lớp, 444 mục từ, 88 Cambridge Parts và 18 Mock Tests. Chạy production cần cổng phát hành riêng.
 - **Mốc hiện tại:** V1.9.1 RC2 trên nhánh `feat/v191-final-release`, baseline RC `b04d18e`. Ba ca Playwright từng timeout đã qua 45 lượt kiểm lại. [Kết quả](docs/TEST_RESULTS.md)
-- **Checkpoint hiện tại:** RC2 A–D có bằng chứng cục bộ. Đã siết allowlist cho Poll, cập nhật dependency và đọc Advisor của QuizStudy. Tiếp theo đo hiệu năng và hoàn thiện staging. [Kết quả](docs/TEST_RESULTS.md) · [Kế hoạch V2.0](docs/V2_DEPLOYMENT_PLAN.md)
-- **Giới hạn phát hành:** No-Go production. 17 migration đã qua fresh/upgrade cục bộ. Cờ ghi âm giữ tắt. Socket Supabase thật, thiết bị vật lý, tải qua mạng, phục hồi từ backup và rủi ro Secret Key từng lộ vẫn là cổng mở. [Checklist](docs/RELEASE_CHECKLIST.md)
+- **Checkpoint hiện tại:** RC2 A–E nghiệm thu cục bộ. Lint, typecheck, 189 Vitest, kiểm học liệu, production build và hai audit đều đạt. Đã lưu bản PDF và dữ liệu hiệu năng. [Kết quả](docs/TEST_RESULTS.md)
+- **Công việc còn chờ:** Một lần phê duyệt staging $0, xác nhận quota, project ref mới và tài khoản Vercel, sau đó mới push nhánh và tạo Preview. E2E, tải HTTP/NAT/socket và backup/restore/rollback staging chưa chạy. Phục hồi PGlite tổng hợp đã qua. **No-Go V2.0 Official.** [Checklist](docs/RELEASE_CHECKLIST.md) · [Kế hoạch V2.0](docs/V2_DEPLOYMENT_PLAN.md)
 
 ---
 
@@ -73,7 +73,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 | `app/embed/[id]/` & `app/resource/[id]/` | Nhúng iframe công khai (`public` only) và xem học liệu `public`/`unlisted` |
 | `lib/randomizer/` | Shared Classroom Randomizer Engine (participant model, random algorithms, session state, team grouping) — V1.7A.1 |
 | `app/teaching/randomizer/`, `components/randomizer/` | Hub, route roster theo quyền giáo viên và giao diện phiên dùng chung — V1.7A.2 |
-| `supabase/migrations/` | 17 migration SQL theo thứ tự thời gian |
+| `supabase/migrations/` | 18 migration SQL theo thứ tự thời gian |
 | `scripts/vocabulary-coverage.mjs` | Kiểm tra độ phủ 444 mục từ, 194 mục lô B2 và các clip V1.8 |
 
 ---
@@ -94,7 +94,7 @@ Tuyệt đối không lưu hoặc in giá trị thật của `.env.local` vào G
 
 ---
 
-## 6. Danh sách 17 migration hiện có
+## 6. Danh sách 18 migration hiện có
 
 1. `20261114113207_foundation.sql` — `profiles`, `workspaces`, `folders`, `activities`, `activity_versions`, `assignments`, `attempts`, RLS & `finish_attempt`
 2. `20261126104943_attempt_rate_limits.sql` — `private.attempt_rate_limits`, `consume_attempt_limit`
@@ -113,6 +113,7 @@ Tuyệt đối không lưu hoặc in giá trị thật của `.env.local` vào G
 15. `20261128142926_classroom_live_poll.sql` — phòng, danh tính/phiếu, RLS, RPC và tín hiệu bình chọn
 16. `20261128143919_lesson_classroom_tool_steps.sql` — bổ sung bước công cụ vào kiểm tra giáo án
 17. `20261129024633_v18_vocabulary_enrichment.sql` — thêm IPA US, bản dịch ví dụ và đường dẫn học liệu tích hợp cho kho riêng
+18. `20261130150510_classroom_access_limits.sql` — RPC `consume_classroom_entry`, giới hạn nhập mã nhiều lớp, giữ RPC cũ để rollback app tương thích
 
 ---
 
@@ -140,7 +141,7 @@ node -e "const {spawnSync}=require('child_process'); const r=spawnSync('npx.cmd'
 1. **Xoay / thu hồi Secret Key từng lộ trên QuizStudy** và thiết lập project Supabase Production tách biệt hoàn toàn với QuizStudy development.
 2. **Xử lý Advisor trên Supabase Dashboard/SQL Editor:** Thu hồi quyền `EXECUTE` trên `public.rls_auto_enable()` khỏi `public, anon, authenticated` và bật **Leaked Password Protection** (chi tiết SQL xem `docs/DEPLOYMENT.md`).
 3. **Lịch dọn dữ liệu tự động:** Thiết lập cron dọn `private.attempt_rate_limits` (> 1 ngày) và xử lý `voice_recordings` hết hạn trước khi bật tính năng ghi âm.
-4. **Cập nhật phụ thuộc dev (7 cảnh báo `moderate`):** Thuộc chuỗi `minimatch` trong `@typescript-eslint/*` / `eslint-config-next`. Không chạy `npm audit fix --force`; chỉ nâng cấp từng bước tương thích và chạy lại `npm run lint`.
+4. **Dependency audit:** RC2 đã cập nhật nhóm TypeScript ESLint và audit ghi nhận 0 runtime/dev tại thời điểm đo. Chạy lại trên SHA đem triển khai nếu lockfile thay đổi.
 5. **Merge chuỗi nhánh `codex/*` → `feat/v16d-stabilization-handoff` lên `master`** theo quy trình review PR.
 6. **Kiểm thử thực tế cho V1.9 / V2.0:** Tải 100 học sinh, 30 thiết bị Realtime đồng thời, thiết bị iOS/Android thật, máy chiếu lớp học, máy in vật lý và diễn tập backup/rollback.
 

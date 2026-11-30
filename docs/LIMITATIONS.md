@@ -1,13 +1,13 @@
-# Phạm vi còn lại và hạn chế của V1.9 RC
+# Phạm vi còn lại và hạn chế của V1.9.1 RC2
 
 ## 1. Cổng bảo mật & Hạ tầng (Chặn phát hành Production)
 
 - **Secret Key từng được chia sẻ trên QuizStudy (development):** Vẫn chưa xoay/thu hồi; không được dùng lại project hoặc khóa này cho production.
 - **Project Supabase Production chưa khởi tạo:** Mốc `V2.0 Production Release` ở trạng thái *Not Started*. Cần tạo project riêng, bật `TEACHING_MODE=single`, điền `TEACHER_ACCOUNT_ID`, tắt signup công khai và Google OAuth, đồng thời diễn tập backup/rollback.
-- **Cảnh báo Supabase Advisor trên QuizStudy:** Tài liệu V1.6D ghi nhận quyền `EXECUTE` của `public.rls_auto_enable()` và Leaked Password Protection. V1.9 chưa xác minh lại trạng thái từ xa.
+- **Cảnh báo Supabase Advisor trên QuizStudy:** RC2 đọc lại Advisor và xác nhận quyền `EXECUTE` của event trigger `public.rls_auto_enable()` với `anon` và `authenticated`, cùng cảnh báo Leaked Password Protection. [Chi tiết bảo mật](RELEASE_SECURITY.md)
 - **Dọn dữ liệu định kỳ chưa có cron tự động:** Bảng `private.attempt_rate_limits` cần được dọn hằng ngày bằng SQL owner/pg_cron; các bản ghi `voice_recordings` hết hạn hiện phụ thuộc thao tác thủ công của giáo viên trên `/results`.
-- **Rate limit cùng IP hoặc ngoài Vercel:** 100 yêu cầu mã cá nhân cùng bucket tại PGlite có 60 lượt được chấp nhận trong phút đầu. Kiểm thử staging cần mô phỏng mạng chung của trường. [Báo cáo tải](PERFORMANCE_REPORT.md)
-- **7 cảnh báo bảo mật mức trung bình (devDependencies):** Thuộc chuỗi `minimatch` (`GHSA-g3hv-75wg-m249`) trong `@typescript-eslint/*` và `eslint-config-next`. Kiểm tra runtime (`npm audit --omit=dev`) ghi nhận **0 cảnh báo**.
+- **Rate limit cùng IP hoặc ngoài Vercel:** RC2 xử lý 100/100 mã hợp lệ dưới cùng scope mạng trong PGlite. Một IP hoặc mạng trường vẫn chịu ngưỡng tổng khi có đợt vượt 180 lượt nhập mã/phút, và ngoài Vercel dùng bucket mạng chung. Cần đo trên NAT và IP tin cậy của Vercel. [Báo cáo tải](PERFORMANCE_REPORT.md)
+- **Cảnh báo dependency cũ:** Bảy cảnh báo TypeScript ESLint đã được xử lý bằng cập nhật trong phạm vi tương thích; audit RC2 báo 0 tại thời điểm chạy.
 
 ## 2. Học liệu & Tính năng đang giới hạn
 

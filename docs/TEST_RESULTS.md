@@ -20,6 +20,16 @@ Phiếu Flyers Bộ 2 có 44 câu, tranh kể chuyện, IPA, hướng dẫn ti�
 
 Đối chiếu quyền EXECUTE bằng PGlite, kiểm tra Poll cho chủ sở hữu hợp lệ và từ chối giáo viên ngoài allowlist. Hồi quy Playwright Poll và Lesson Builder đạt 5 ca, bỏ qua 1 theo profile. Đọc Security Advisor và metadata quyền EXECUTE trên QuizStudy. Sau cập nhật TypeScript ESLint, `npm audit` và `npm audit --omit=dev` đều báo 0. [Bảo mật và quy trình dữ liệu](RELEASE_SECURITY.md) · [Log](../output/playwright/v191-privacy.log)
 
+### Cổng cuối RC2
+
+| Cổng | Kết quả |
+|---|---|
+| Lint, typecheck, học liệu, build | Đạt. Production build 71 trang, tích hợp Supabase từ xa và ghi âm tắt trong bản kiểm cục bộ. [Log build](../output/playwright/v191-build-final.log) |
+| Vitest | **189 đạt trên 38 file**. Kiểm thử mới xác minh cookie Poll giả bị từ chối trước khi dùng bucket theo phiên. [Log](../output/playwright/v191-final-vitest.log) |
+| Playwright hồi quy chọn lọc | **44 đạt, 6 bỏ qua theo profile** sau đối chiếu. Lượt đầu có một ca đo INP không nhận được mẫu. Đã chờ ứng viên LCP và dùng thao tác thật có thời lượng đủ để Chromium ghi Event Timing. Ba profile Chromium lặp 4 lần, **12/12 đạt**. Poll và giáo án sau sửa phiên cuối **11 đạt, 4 bỏ qua theo profile**, trên 5 profile. [Hồi quy](../output/playwright/v191-final.log) · [Chẩn đoán](../output/playwright/v191-diagnostics-stable.log) · [Poll và giáo án](../output/playwright/v191-poll-final.log) |
+| Backup/restore cục bộ | Snapshot nén PGlite tổng hợp phục hồi vào DB nhúng khác. Snapshot bài giao, điểm 0, RPC cũ và quyền từ chối `anon` được xác nhận sau restore. Đây là kiểm thử cục bộ. |
+| Staging | Còn chờ phê duyệt. Hosted E2E, Security/Performance Advisor trên đích mới, tải HTTP/socket, backup database và Storage, restore và rollback Preview đều **blocked**. [Kế hoạch](V2_DEPLOYMENT_PLAN.md) |
+
 ## V1.9 Release Candidate · 30/11/2026
 
 | Phạm vi | Kết quả đã xác minh |

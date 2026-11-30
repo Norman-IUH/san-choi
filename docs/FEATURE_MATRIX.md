@@ -37,6 +37,7 @@
 | Quản lý học liệu giáo viên | V1.8F | Đã kiểm thử cục bộ | Độ phủ và trạng thái duyệt, CSV/XLSX, biên tập kho riêng, đổi phân loại hàng loạt, đưa bài vào Editor. |
 | Hồi quy tổng hợp | V1.8G | Đạt cục bộ | Lint, typecheck, Vitest, kiểm media, production build và hồi quy trên Chromium/WebKit. [Kết quả](TEST_RESULTS.md) |
 | Release Candidate | V1.9 | Kiểm thử cục bộ | 17 migration, 34 mẫu game, 15 công cụ, dữ liệu học liệu và browser fixture. Tải SQL và socket thật có phạm vi nghiệm thu riêng. [Kết quả](TEST_RESULTS.md) |
+| RC2 | V1.9.1 | Chuẩn bị staging | 18 migration, sửa giới hạn cùng NAT tại lớp SQL, PDF A4, hồi quy có chọn lọc và chẩn đoán trong tab. [Kết quả](TEST_RESULTS.md) |
 | Production | V2.0 | Chờ cổng phát hành | Supabase/Vercel, tải qua mạng, thiết bị vật lý, khôi phục và quyền riêng tư. [Checklist](RELEASE_CHECKLIST.md) |
 
 ---

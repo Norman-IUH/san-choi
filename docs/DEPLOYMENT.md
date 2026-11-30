@@ -12,6 +12,8 @@
 
 `.env.example` liệt kê biến URL, API, origin, Single Teacher và ghi âm. `supabase/config.toml` cho phép đăng ký trong môi trường CLI phát triển. Với production, thiết lập Auth phải được kiểm tra trên project mục tiêu và tắt đăng ký công khai; cấu hình CLI local không xác nhận cấu hình Dashboard. `next.config.ts` tắt `poweredByHeader`, có tracing cho font/ảnh PDF và dùng `frame-ancestors 'none'` ngoài route embed công khai. Repo dùng preset Next.js của Vercel. Tài liệu này dùng dữ liệu cục bộ, chưa đọc cấu hình project triển khai.
 
+RC2 có 18 migration. Migration `20261130150510_classroom_access_limits.sql` thêm RPC nhập mã, giữ RPC cũ phục vụ rollback ứng dụng. Triển khai migration trước build RC2. Bật `NEXT_PUBLIC_RELEASE_DIAGNOSTICS=1` khi cần đo trên đích được duyệt. Các số liệu nằm trong bộ nhớ tab và đặt mặc định tắt. [Kế hoạch staging](V2_DEPLOYMENT_PLAN.md) · [Chẩn đoán](PERFORMANCE_REPORT.md)
+
 ## Diễn tập migration V1.9
 
 1. So danh sách migration đã áp dụng với 17 file SQL đã sắp theo timestamp. Kiểm tra cả tên và phiên bản. Dừng khi gặp migration thiếu, ngoài danh sách hoặc sai thứ tự. Giữ các file đã áp dụng để dự án cũ có thể nâng cấp.
