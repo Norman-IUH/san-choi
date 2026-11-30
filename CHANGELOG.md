@@ -2,6 +2,14 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## [V1.9 RC] — Ổn định và nghiệm thu cục bộ · 30/11/2026
+
+- Giữ dấu câu trong từ khóa tìm kiếm. Chỉnh điều hướng màn hẹp, focus bàn phím, tương phản, trạng thái dashboard và thử tải lại trang lỗi. Giữ trạng thái danh sách tham gia khi mở trước lúc trang khởi tạo xong.
+- Giảm JavaScript ban đầu của gallery và thêm cache cho audio đã có đường dẫn phiên bản. Đo thực tế cho thấy FCP/LCP tăng ở một số màn dù số byte JavaScript giảm.
+- Siết vai trò khi ký lại media của activity và đặt `no-store` cho callback Auth, phản hồi upload có signed URL.
+- Kiểm tra 17 migration cục bộ, dữ liệu cũ và quyền Storage. Đo tải tổng hợp ở lớp SQL và kiểm tra Poll qua mạng giả lập ngắt/kết nối lại.
+- Kiểm dữ liệu học liệu và chuẩn bị checklist giáo viên. Kết quả hiện hành và cổng production ở [TEST_RESULTS](docs/TEST_RESULTS.md) và [RELEASE_CHECKLIST](docs/RELEASE_CHECKLIST.md).
+
 ## [V1.8G] — Tích hợp và hồi quy
 
 - Rà soát một số IPA và bổ sung từ liên quan, nâng độ phủ trường từ liên quan lên 59 mục. Từ điển tranh và trang phát âm dùng bố cục một cột trên điện thoại hẹp.

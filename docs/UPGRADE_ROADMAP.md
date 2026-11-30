@@ -20,8 +20,8 @@
 | V1.7B Classroom Management Tools | Sáu công cụ đã kiểm thử cục bộ | Timer, Scoreboard, Dice, Seating, Signals và Classroom Screen. |
 | V1.7C Interactive Classroom Experience | Live Poll, Whiteboard, Presentation, Rewards và hub tích hợp cục bộ | Kiểm thử socket Supabase thật và thiết bị lớp học trước phát hành. |
 | V1.8 English Content Expansion | A–G đạt cục bộ | 444 mục, 13 bài Phonics, Bộ 2 Cambridge cho 44 Part, 10 bài tiếng Anh, từ điển 27 tranh, xuất XLSX và duyệt học liệu. [Học liệu](ENGLISH_LEARNING.md) · [Kiểm thử](TEST_RESULTS.md) |
-| V1.9 Release Candidate | A đã đối chiếu cục bộ | [Đối chiếu tính năng](RELEASE_AUDIT.md). Các cổng tải, bảo mật, thiết bị thật và triển khai theo checkpoint. |
-| V2.0 Production Release | Not Started | Project Supabase production riêng biệt, xoay secret key, cấu hình `TEACHING_MODE=single`, backup/rollback drill và triển khai HTTPS chính thức. |
+| V1.9 Release Candidate | RC cục bộ, No-Go production | [Đối chiếu tính năng](RELEASE_AUDIT.md) · [Kết quả](TEST_RESULTS.md) · [Cổng phát hành](RELEASE_CHECKLIST.md) |
+| V2.0 Production Release | Chưa triển khai | Project production riêng, Single Teacher, kiểm thử thật và diễn tập backup/restore. [Kế hoạch](V2_DEPLOYMENT_PLAN.md) |
 
 ---
 

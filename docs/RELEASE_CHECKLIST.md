@@ -1,12 +1,14 @@
 # Checklist phát hành Sân Chơi
 
+**V1.9 RC đã qua các cổng cục bộ để review. No-Go cho production.** Các mục bên dưới cần nghiệm thu độc lập trước khi triển khai.
+
 ## Bằng chứng V1.9
 
 - [x] Đối chiếu tính năng, ancestry và dữ liệu cũ. [Đối chiếu tính năng](RELEASE_AUDIT.md)
 - [x] Rà giao diện trên năm profile, lưu ảnh và đo JavaScript, FCP, LCP, CLS, tải SQL cục bộ. [Báo cáo hiệu năng](PERFORMANCE_REPORT.md)
 - [x] Rà quyền ứng dụng, kiểm tra 17 migration fresh và upgrade trong PGlite. [Bảo mật](RELEASE_SECURITY.md) · [Migration](DEPLOYMENT.md)
 - [x] Kiểm dữ liệu và media tự động, chuẩn bị phiếu duyệt sư phạm. [Duyệt học liệu](TEACHER_CONTENT_REVIEW.md)
-- [ ] Gắn kết quả hồi quy và kiểm tra build cuối vào commit RC. [Kết quả kiểm thử](TEST_RESULTS.md)
+- [x] Chốt kết quả sau hồi quy, kiểm tra runtime audit, lint, typecheck, Vitest, vocabulary check và production build cục bộ. [Kết quả kiểm thử](TEST_RESULTS.md)
 
 ## Cổng còn chờ để phát hành
 

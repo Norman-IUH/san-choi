@@ -2,13 +2,13 @@
 
 Giáo viên mở **Công cụ lớp học** để chọn trong 15 công cụ thuộc ba nhóm chọn ngẫu nhiên, quản lý và tương tác. [Hướng dẫn Classroom Tools](docs/CLASSROOM_TOOLS.md) · [Công cụ chọn ngẫu nhiên](docs/CLASSROOM_RANDOMIZER.md)
 
-Ứng dụng tiếng Việt dành cho giáo viên soạn hoạt động tương tác, giảng dạy tiếng Anh, quản lý lớp học, tổ chức phòng chơi trực tiếp và theo dõi kết quả. Phiên bản chức năng hiện tại là **V1.6C** (đang ổn định hóa và chuẩn hóa bàn giao ở **V1.6D**).
+Ứng dụng tiếng Việt dành cho một giáo viên soạn hoạt động tương tác, giảng dạy tiếng Anh, quản lý lớp học, tổ chức phòng chơi trực tiếp và theo dõi kết quả. Nhánh **V1.9 Release Candidate** dùng bộ chức năng V1.8 và đang ở phạm vi phát triển cục bộ. [Checklist phát hành](docs/RELEASE_CHECKLIST.md)
 
-## Phạm vi tính năng hiện có (V1.6C)
+## Phạm vi tính năng hiện có
 
 - **34 mẫu hoạt động & trò chơi tương tác:** 12 mẫu cơ bản, 8 mẫu từ vựng (`V1.4A`), 7 câu đố tương tác (`V1.4B`) và 7 mẫu arcade (`V1.4C`, dùng Phaser lazy-load cho 5 game canvas), với Game Shell, toàn màn hình, bàn phím/chạm và giảm chuyển động (`V1.4D`).
-- **Kho học liệu tiếng Anh (440 mục từ):** 4 cấp độ (`Kids`, `Pre A1 Starters`, `A1 Movers`, `A2 Flyers`), từ riêng của giáo viên, nhập/xuất CSV/XLSX, quy trình duyệt học liệu (`V1.5B3`) và Lesson Builder đa bước kèm trình chiếu giáo án (`V1.5B2`).
-- **Luyện kỹ năng & Cambridge YLE Paper-based:** Nghe, Phonics, Đọc hiểu (6 chế độ), Ngữ pháp (21 chủ điểm), Nói/Viết với chấm thủ công theo rubric (`V1.5B1–B3`) và bộ đề gốc **44 Part + 9 Mock Test** cho Starters (13 Part), Movers (15 Part), Flyers (16 Part) (`V1.5C1–C3`).
+- **Kho học liệu tiếng Anh (444 mục từ):** Kids, Pre A1 Starters, A1 Movers và A2 Flyers. Có IPA/clip UK và US, ví dụ Anh–Việt, từ điển tranh, kho riêng, nhập/xuất CSV/XLSX và Lesson Builder.
+- **Luyện kỹ năng & Cambridge YLE Paper-based:** 13 bài Phonics, 10 English Activities, nghe/đọc/ngữ pháp, nói/viết có rubric và hai bộ đề gốc **88 Parts + 18 Mock Tests** cho Starters, Movers và Flyers. [Duyệt học liệu](docs/TEACHER_CONTENT_REVIEW.md)
 - **Teaching Tools (`V1.6A`):** In & xuất PDF học sinh/đáp án/transcript/giáo án (Noto Sans Unicode + ảnh), tạo và tải mã QR (PNG/SVG/trình chiếu), xuất Excel 3 sheet và CSV.
 - **Lớp học & Tiến độ (`V1.6B`):** Danh sách lớp, hồ sơ học sinh, nhập CSV/XLSX tối đa 200 dòng, mã cá nhân 20 ký tự dạng hash, giao bài theo lớp/cá nhân, dashboard tiến độ và báo cáo PDF/XLSX riêng cho giáo viên và phụ huynh.
 - **Lớp trực tiếp & Công cụ nhanh (`V1.6C`):** Phòng chơi Realtime (tối đa 30 người, mã phòng/QR, bảng vinh danh cá nhân/2 đội tùy chọn), tạo bản nháp hoạt động nhanh theo quy tắc nội bộ tại `/activities/generate` và mã nhúng iframe công khai tại `/embed/[id]`.
@@ -36,11 +36,13 @@ npm run typecheck
 npm test
 npm run vocabulary:check
 npm run build
-npx playwright install chromium
-npm run e2e
+npx playwright install chromium webkit
+$env:E2E_WEBKIT='1'
+node scripts/randomizer-e2e.mjs --all
+node scripts/release-load.mjs
 ```
 
-Vitest kiểm tra luật trò chơi, chấm điểm, xuất PDF/CSV/XLSX, độ phủ học liệu và các migration RLS/RPC liên quan trên PostgreSQL nhúng (`@electric-sql/pglite`). Chạy `node scripts/randomizer-e2e.mjs` để kiểm thử V1.7 với fixture loopback và dữ liệu tổng hợp. Các bài `*-hosted.spec.ts` yêu cầu tài khoản QA được cấu hình riêng cho Supabase development/staging. [Kết quả kiểm thử](docs/TEST_RESULTS.md)
+Vitest kiểm tra luật trò chơi, chấm điểm, xuất PDF/CSV/XLSX, độ phủ học liệu và migration/RLS/RPC trên PGlite. Runner Playwright ở trên dùng loopback và dữ liệu tổng hợp, các ca hosted được bỏ qua. Để kiểm thử hosted, dùng project Supabase staging cô lập được phê duyệt và tài khoản QA riêng. [Kết quả kiểm thử](docs/TEST_RESULTS.md)
 
 ## Tài liệu dự án & Bàn giao AI
 

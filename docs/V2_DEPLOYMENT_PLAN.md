@@ -1,6 +1,6 @@
 # Kế hoạch triển khai V2.0
 
-**Trạng thái V1.9:** chờ phê duyệt phát hành. Chỉ tiếp tục khi các mục bắt buộc trong [Checklist](RELEASE_CHECKLIST.md) có bằng chứng và chủ dự án đồng ý. Tài liệu này là kế hoạch vận hành.
+V1.9 ở trạng thái **No-Go cho production**. Chỉ tiếp tục khi các mục bắt buộc có bằng chứng và chủ dự án đồng ý. [Checklist](RELEASE_CHECKLIST.md)
 
 ## Tập commit và preview
 

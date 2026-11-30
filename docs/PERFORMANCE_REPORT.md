@@ -17,6 +17,8 @@ Tách dữ liệu demo sang Server Component giảm 40.709 byte JavaScript trên
 
 [Dữ liệu trước](../output/playwright/v19-perf-before.json) · [Dữ liệu sau](../output/playwright/v19-perf-after.json)
 
+Đo lại bản RC cuối cùng với cùng cấu hình. Số byte JavaScript vẫn là 147.271 trên trang chủ, 199.245 trên Quiz và Maze Chase, 148.105 trên Phát âm. LCP trung vị lần đo cuối lần lượt là 992, 3.028, 1.796 và 844 ms. Trang chủ dao động từ 932 đến 1.124 ms ở ba lần chạy RC, nên chưa có bằng chứng LCP cải thiện bền vững. Cả bốn tuyến vẫn có CLS 0. [Dữ liệu RC](../output/playwright/v19-perf-rc.json)
+
 ## Tải tổng hợp cục bộ
 
 `node scripts/release-load.mjs` tạo DB tạm bằng PGlite và phát một đợt thao tác cho mỗi kịch bản. Một kết nối SQL cục bộ xử lý hàng đợi, vì vậy các số dưới đây gồm thời gian chờ và thiếu chi phí HTTP, WebSocket, API và nhiều worker. RSS là mức tiến trình Node/PGlite lấy mẫu, từ 342,9 MiB đầu đợt đến đỉnh quan sát 351,9 MiB. Randomizer đo 30 lần tạo tám đội từ danh sách 200 người.

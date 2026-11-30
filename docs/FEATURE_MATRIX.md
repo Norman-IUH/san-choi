@@ -1,6 +1,6 @@
 # Ma trận tính năng
 
-## Tổng quan trạng thái triển khai (V1.6D)
+## Tổng quan trạng thái tại V1.9 RC
 
 | Nhóm tính năng | Phiên bản | Trạng thái | Bằng chứng & Phạm vi |
 |---|---|---|---|
@@ -36,7 +36,8 @@
 | Hoạt động tiếng Anh | V1.8E | Đã kiểm thử cục bộ | `/samples/learning` có 10 bài, từ điển 27 tranh, ôn từ theo lịch trình duyệt và xem lại câu sai. |
 | Quản lý học liệu giáo viên | V1.8F | Đã kiểm thử cục bộ | Độ phủ và trạng thái duyệt, CSV/XLSX, biên tập kho riêng, đổi phân loại hàng loạt, đưa bài vào Editor. |
 | Hồi quy tổng hợp | V1.8G | Đạt cục bộ | Lint, typecheck, Vitest, kiểm media, production build và hồi quy trên Chromium/WebKit. [Kết quả](TEST_RESULTS.md) |
-| RC & Production | V1.9–V2.0 | Kế hoạch (Roadmap) | Kiểm thử tải và thiết bị thật, tách project production và phát hành. |
+| Release Candidate | V1.9 | Kiểm thử cục bộ | 17 migration, 34 mẫu game, 15 công cụ, dữ liệu học liệu và browser fixture. Tải SQL và socket thật có phạm vi nghiệm thu riêng. [Kết quả](TEST_RESULTS.md) |
+| Production | V2.0 | Chờ cổng phát hành | Supabase/Vercel, tải qua mạng, thiết bị vật lý, khôi phục và quyền riêng tư. [Checklist](RELEASE_CHECKLIST.md) |
 
 ---
 

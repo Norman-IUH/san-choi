@@ -12,6 +12,7 @@
 | Nội dung | `npm run vocabulary:check` đạt 444 mục, 1.784 MP3 từ/ví dụ/hội thoại. Kiểm đủ 13 Phonics, 10 English Activities, 88 Parts và 18 Mock Tests. [Checklist giáo viên](TEACHER_CONTENT_REVIEW.md) |
 | Tải và kết nối cục bộ | PGlite đạt 100 lượt mở với bucket riêng, 100 nộp, 100 retry, 30 Live, 50 Poll và chia đội 200 người. Chromium/WebKit iPhone đạt Poll offline, reconnect và reload qua HTTP fallback. [Báo cáo](PERFORMANCE_REPORT.md) |
 | Audit gói | Runtime 0, cả cây có 7 moderate ở dev. [Bảo mật](RELEASE_SECURITY.md) |
+| Cổng mã nguồn | `npm run lint`, `npm run typecheck`, `npm test`, `npm run vocabulary:check` và `npm run build` đã chạy thành công. Build Next.js 16.4.6 tạo 71 trang với tích hợp Supabase và ghi âm bị tắt trong lần chạy cục bộ. [Build](../output/playwright/v19-build-final.log) |
 | Cổng còn chờ | E2E Supabase staging thật, tải HTTP/Realtime, backup/restore, signing/project config hiện hành và thiết bị vật lý. [Checklist](RELEASE_CHECKLIST.md) |
 
 35 ảnh của bảy màn chính trên năm profile được chụp lại sau khi ảnh gallery tải. Các spec khác lưu ảnh gameplay, Cambridge, Randomizer và Poll. Trình duyệt dev vẫn báo đề xuất lazy-load/LCP cho ảnh quyển sách trong từ điển tranh. [Ảnh giao diện](../output/playwright/v19-focused/) · [Ảnh hồi quy diện rộng](../output/playwright/v19-full/)
