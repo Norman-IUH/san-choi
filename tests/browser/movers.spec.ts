@@ -92,7 +92,8 @@ for (const part of [1, 2, 3, 4]) {
     }
     await expect(page.locator("audio, .starter-sheet input, .starter-sheet textarea")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /microphone|ghi âm/ })).toHaveCount(0);
-    await next(page, 1);
+    await button(page, "Nộp bài").press("Enter");
+    await expect(page.getByRole("heading", { name: "Hoàn thành!" })).toBeVisible();
     await expect(page.locator(".game-completion strong")).toHaveCount(0);
   });
 }

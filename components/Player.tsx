@@ -392,7 +392,8 @@ export function Player({ title, description, backHref, template, initialItems = 
       </details>
       {round}
     </div> : <>
-      {starterAudio && <StartersAudio key={starterAudio} url={assets[starterAudio] ?? starterAudio} mock={!!starters.mock} session={practiceSession}/>}
+      {starterAudio && <StartersAudio key={starterAudio} source={starterAudio} url={assets[starterAudio] ?? starterAudio}
+        mock={!!starters.mock} session={practiceSession}/>}
       {items[index]?.practice?.mode === "grammar" && items[index].practice?.stimulus &&
         <p className="grammar-example">Ví dụ <span lang="en">{items[index].practice.stimulus}</span></p>}
       {round}

@@ -1,9 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
 
-export function StartersAudio({ url, mock, session }: { url: string; mock: boolean; session?: string }) {
+export function StartersAudio({ source, url, mock, session }: { source: string; url: string; mock: boolean; session?: string }) {
   const audio = useRef<HTMLAudioElement>(null);
-  const key = `san-choi-starters-listens:${session}:${url}`;
+  const key = `san-choi-starters-listens:${session}:${source}`;
   const [listens, setListens] = useState(() => {
     try { return Number(sessionStorage.getItem(key)) || 0; } catch { return 0; }
   });

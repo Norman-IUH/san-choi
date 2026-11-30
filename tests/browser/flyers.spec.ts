@@ -54,6 +54,7 @@ test("Flyers mock keeps time, answers and audio listens after reload", async ({ 
 for (const part of [1, 2, 3, 4, 5]) {
   test(`Flyers Listening Part ${part}`, async ({ page }) => {
     await start(page, "listening?part=" + part);
+    if (part === 1) await expect(page.locator("audio")).toHaveAttribute("src", "/audio/flyers/l1.mp3");
     await button(page, "Nghe đoạn hội thoại").click();
     await expect(button(page, "Dừng nghe")).toBeVisible();
     await expect.poll(() => page.locator("audio").evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(0);
@@ -92,10 +93,12 @@ const reading = [
 test("Cambridge Practice dashboard links all 44 parts and nine full mocks", async ({ page }) => {
   await page.goto("/samples/cambridge");
   await expect(page.getByRole("link", { name: /^Thi thử/ })).toHaveCount(9);
-  for (const [label, count] of [["Pre A1 Starters", 13], ["A1 Movers", 15], ["A2 Flyers", 16]] as const) {
-    await page.getByRole("link", { name: "Luyện " + label, exact: true }).click();
+  for (const [level, label, count] of [["starters", "Pre A1 Starters", 13], ["movers", "A1 Movers", 15], ["flyers", "A2 Flyers", 16]] as const) {
+    const link = page.getByRole("link", { name: "Luyện " + label, exact: true });
+    await expect(link).toHaveAttribute("href", "/samples/cambridge-" + level);
+    await Promise.all([page.waitForURL("**/samples/cambridge-" + level), link.click()]);
     await expect(page.locator(".starter-paper-grid ol a")).toHaveCount(count);
-    await page.getByRole("link", { name: /Cambridge Practice/ }).click();
+    await Promise.all([page.waitForURL("**/samples/cambridge"), page.getByRole("link", { name: /Cambridge Practice/ }).click()]);
     await expect(page.getByRole("heading", { name: "Cambridge Practice", exact: true })).toBeVisible();
   }
   expect((await page.goto(root + "/listening?part=6"))?.status()).toBe(404);

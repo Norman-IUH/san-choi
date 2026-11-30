@@ -1,5 +1,13 @@
 # Kết quả kiểm thử
 
+## V1.9.1 RC2
+
+### Ổn định Playwright
+
+Đọc ba trace từ lượt V1.9. Flyers Listening dừng ở request WAV 3.319.790 byte chưa hoàn tất. Clip phát hiện tại dùng MP3 452.023 byte, vẫn giữ WAV, nội dung snapshot và khóa đếm lượt nghe cũ. Dashboard đợi đúng URL trước khi đếm liên kết Part; trace cũ cho thấy request điều hướng mất 4,9 giây. Movers Speaking kiểm tra nộp bằng Enter sau chuỗi thao tác bàn phím; trace cũ dừng ở bước WebKit đợi vị trí nút ổn định. Không tăng timeout. Ba ca chạy 5 lần trên từng profile Chromium desktop, WebKit desktop và iPhone mô phỏng. **45 đạt, 0 lỗi, 0 bỏ qua.** [Log](../output/playwright/v191-stability.log)
+
+Trong 375 lượt bỏ qua của V1.9, 15 do profile thiết bị không áp dụng (12 giới hạn theo profile và 3 giới hạn CDP). 360 lượt còn lại thuộc nhóm spec cần tài khoản/backend; trong nhóm này, chỉ chạy tổ hợp thiết bị mà điều kiện trong spec cho phép. Cổng staging bắt buộc gồm teacher/session security, media và từ vựng, 34 mẫu giao/nộp, Cambridge các cấp, chấm thủ công, Lesson Builder, Classroom, xuất báo cáo và Live Classroom. Bổ sung Live Poll qua socket thật vì ca Poll cũ dùng fixture HTTP. Ca ghi âm chỉ áp dụng cho phiên tổng hợp có phê duyệt riêng và vẫn bỏ qua cho đợt này. [Kế hoạch staging](V2_DEPLOYMENT_PLAN.md)
+
 ## V1.9 Release Candidate · 30/11/2026
 
 | Phạm vi | Kết quả đã xác minh |

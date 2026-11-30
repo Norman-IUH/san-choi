@@ -31,5 +31,6 @@ export function builtInMediaUrls(items: Item[]) {
     ...(item.practice?.starters?.groups?.flat() ?? []), ...(item.practice?.starters?.cards?.map(card => card.image) ?? []),
     ...(item.practice?.starters?.targets?.map(target => target.mask) ?? []),
     ...(item.optionMedia?.flatMap(media => [media.image, media.audio]) ?? [])]
-    .filter((path): path is string => typeof path === "string" && builtIn(path)).map(path => [path, path])));
+    .filter((path): path is string => typeof path === "string" && builtIn(path))
+    .map(path => [path, path === "/audio/flyers/l1.wav" ? "/audio/flyers/l1.mp3" : path])));
 }
