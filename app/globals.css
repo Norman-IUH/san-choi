@@ -153,7 +153,15 @@ audio{max-width:100%}
 .lesson-details>summary{padding-block:.45rem;font-weight:700}
 .lesson-details[open]>summary{margin-bottom:.8rem}
 .sample-link{display:block;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff}
-.sample-link:hover,.button[aria-current=page]{border-color:var(--accent);background:var(--lilac)}
+.sample-link:hover,.button[aria-current=page]{border-color:var(--accent);background:var(--lilac);color:var(--ink)}
+.view-toggle a:focus-visible{outline-offset:-3px}
+.loading-skeleton{display:grid;gap:.75rem}
+.loading-skeleton span{display:block;min-height:2.75rem;border-radius:10px;background:var(--lilac)}
+.loading-skeleton span:first-child{width:min(18rem,100%)}
+@media(max-width:660px){
+  .header-inner nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:0 .25rem}
+  .header-inner nav a{justify-content:center;text-align:center;white-space:normal;line-height:1.25}
+}
 .sample-art{display:block;aspect-ratio:1;background-image:url("/illustrations/english-decks.webp");background-size:200% 200%}
 .sample-art-kids{background-position:left top}
 .sample-art-starters{background-position:right top}

@@ -84,7 +84,10 @@ export default async function Activities({ searchParams }: { searchParams: Promi
           {templateId && <Image src={`/illustrations/gameplay/${templateId}.webp`} alt="" fill unoptimized loading="lazy"/>}
           {activity.favorite && <Heart size={17}/>}</span>
         <div><strong>{activity.title}</strong><small>{meta?.title} {activity.draft ? "· Bản nháp" : ""}</small></div></Link>;
-    })}</div> : <div className="empty"><Library size={35}/><h2>Chưa có hoạt động</h2><p>{term || template ? "Thử từ khóa hoặc bộ lọc khác." : "Hoạt động trong mục này sẽ xuất hiện tại đây."}</p></div>}
+    })}</div> : <div className="empty"><Library size={35}/><h2>Chưa có hoạt động</h2>
+      {term || template ? <><p>Thử từ khóa hoặc bộ lọc khác.</p><Link href={href({ q: undefined, template: undefined })}>Xóa bộ lọc</Link></>
+        : view === "all" ? <Link href="/activities/new">Chọn mẫu để tạo hoạt động</Link> : <p>Hoạt động trong mục này sẽ xuất hiện tại đây.</p>}
+    </div>}
     {(page > 1 || (count ?? 0) > page * 12) && <nav className="inline-actions" aria-label="Phân trang">
       {page > 1 && <Link className="button" href={href({ page: String(page - 1) })}>Trang trước</Link>}<span>Trang {page}</span>
       {(count ?? 0) > page * 12 && <Link className="button" href={href({ page: String(page + 1) })}>Trang sau</Link>}</nav>}

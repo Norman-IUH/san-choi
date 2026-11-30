@@ -12,6 +12,7 @@ const specs = process.argv.slice(2);
 const filters = specs.filter(arg => !arg.startsWith("--"));
 const pollFixture = !filters.length || filters.some(spec => /classroom-(poll|lesson)/.test(spec)) ? await createPollFixture(teacher, own, first) : null;
 const vocabularyFixture = filters.some(spec => spec.includes("vocabulary-management.spec.ts"));
+const releaseUi = filters.some(spec => spec.includes("release-ui.spec.ts"));
 const bank = [];
 const wordReviews = new Map();
 const user = { id: teacher, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" };
@@ -35,7 +36,7 @@ const fixture = createServer((request, response) => {
   if (request.headers.authorization !== "Bearer " + access_token) return json({ message: "Fixture requires a synthetic session" }, 401);
   if (url.pathname === "/auth/v1/user") return json(user);
   if (url.pathname === "/rest/v1/profiles") return json({ role: "teacher", display_name: "Giáo viên mẫu" });
-  if (vocabularyFixture && ["/rest/v1/vocabulary_entries", "/rest/v1/vocabulary_reviews"].includes(url.pathname)) {
+  if ((vocabularyFixture || releaseUi) && ["/rest/v1/vocabulary_entries", "/rest/v1/vocabulary_reviews"].includes(url.pathname)) {
     const reviews = url.pathname.endsWith("vocabulary_reviews");
     if (request.method === "GET") {
       if (url.searchParams.get("owner_id") !== "eq." + teacher) return json({ message: "Missing vocabulary scope" }, 400);
@@ -54,7 +55,7 @@ const fixture = createServer((request, response) => {
       return;
     }
   }
-  if (vocabularyFixture && !pollFixture && url.pathname === "/rest/v1/vocabulary_lessons" && request.method === "GET") {
+  if ((vocabularyFixture || releaseUi) && !pollFixture && url.pathname === "/rest/v1/vocabulary_lessons" && request.method === "GET") {
     if (url.searchParams.get("owner_id") !== "eq." + teacher) return json({ message: "Missing lesson scope" }, 400);
     return json([]);
   }
@@ -62,7 +63,8 @@ const fixture = createServer((request, response) => {
     void pollFixture.lesson(request, url, json);
     return;
   }
-  if (pollFixture && url.pathname === "/rest/v1/activities") return json([]);
+  if ((pollFixture || releaseUi) && url.pathname === "/rest/v1/activities") return json([]);
+  if (releaseUi && url.pathname === "/rest/v1/folders" && request.method === "GET") return json([]);
   if (url.pathname === "/rest/v1/classrooms") {
     if (url.searchParams.get("owner_id") !== "eq." + teacher || url.searchParams.get("archived_at") !== "is.null") return json({ message: "Missing classroom scope" }, 400);
     const id = url.searchParams.get("id");

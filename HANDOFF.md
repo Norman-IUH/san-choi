@@ -9,7 +9,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
 - **Mốc hiện tại:** **V1.9A** trên nhánh `feat/v19-release-candidate`, baseline V1.8 `a698644`. Đã lập đối chiếu tính năng và sửa lỗi tìm tên có gạch nối hoặc dấu nháy. [Đối chiếu](docs/RELEASE_AUDIT.md)
-- **Checkpoint tiếp theo:** V1.9B kiểm tra giao diện thực tế. Staging, thiết bị vật lý và Supabase Realtime thật cần nghiệm thu riêng.
+- **Checkpoint hiện tại:** V1.9B qua kiểm tra Chromium và WebKit. Tiếp theo đo bản production cục bộ trước và sau tối ưu V1.9C. Staging, thiết bị vật lý và Supabase Realtime thật cần nghiệm thu riêng.
 - **Giới hạn phát hành:** Hai migration V1.7 chỉ chạy cục bộ. Socket Supabase Realtime thật, máy chiếu/loa và tải thực tế còn chờ nghiệm thu riêng. Cổng bảo mật hiện hữu vẫn áp dụng cho production.
 
 ---

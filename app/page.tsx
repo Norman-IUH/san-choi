@@ -16,7 +16,7 @@ export default function Home() {
       <Sparkles className="art-spark" size={46} strokeWidth={1.6}/>
       <div className="art-card art-back"><span>Aa</span></div>
       <Link href="/demo/quiz" className="art-card art-front" aria-label="Chơi thử Khám phá hệ Mặt Trời">
-        <div><span className="art-label"><Play size={14} fill="currentColor"/> Chơi thử</span><span>01 / 03</span></div>
+        <div><span className="art-label"><Play size={14} fill="currentColor"/> Chơi thử</span></div>
         <strong>Hành tinh nào<br/>có màu đỏ?</strong>
         <span className="art-answer"><Check size={17}/> Sao Hỏa</span>
       </Link>

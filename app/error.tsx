@@ -1,5 +1,5 @@
 "use client";
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
-  return <div className="narrow"><section className="panel stack"><h1>Chưa tải được trang</h1><p>Kiểm tra kết nối rồi thử lại.</p><button className="button primary" onClick={reset}>Thử lại</button></section></div>;
+export default function ErrorPage({ retry }: { retry: () => void }) {
+  return <div className="narrow"><section className="panel stack"><h1>Chưa tải được trang</h1><p role="alert">Kiểm tra kết nối rồi thử tải lại trang.</p><button className="button primary" onClick={retry}>Thử lại</button></section></div>;
 }

@@ -1,0 +1,47 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ trace: "off", reducedMotion: "reduce" });
+
+test("release screens render without horizontal page overflow", async ({ page, context, baseURL }, info) => {
+  test.setTimeout(60_000);
+  test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Requires the isolated release UI fixture.");
+  await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+  for (const [name, path, heading] of [
+    ["home", "/", "Học mà chơi."], ["dashboard", "/activities", "Hoạt động của tôi"],
+    ["library", "/library", "Thư viện tiếng Anh"], ["editor", "/activities/new?practice=dictation", "Dictation"],
+    ["player", "/demo/quiz", "Khám phá hệ Mặt Trời"], ["cambridge", "/samples/cambridge", "Cambridge Practice"],
+    ["classroom-tools", "/teaching/randomizer", "Công cụ lớp học"],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: new RegExp(heading) })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+    await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true, animations: "disabled", caret: "initial", scale: "css" });
+  }
+});
+
+test("mobile navigation exposes every link and the skip link moves keyboard focus", async ({ page }) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+  await page.getByRole("link", { name: "Đến nội dung" }).press("Enter");
+  await expect(main).toBeFocused();
+  const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
+  const links = await nav.getByRole("link").all();
+  for (const link of links) {
+    const box = (await link.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  await page.goto("/samples/learning/pictures");
+  const contrast = await page.locator('[aria-current="page"]').evaluate(element => {
+    function luminance(color: string) {
+      const [r, g, b] = color.match(/[\d.]+/g)!.slice(0, 3).map(value => {
+        const channel = Number(value) / 255;
+        return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+      });
+      return .2126 * r + .7152 * g + .0722 * b;
+    }
+    const style = getComputedStyle(element);
+    const [light, dark] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
+    return (light + .05) / (dark + .05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+});

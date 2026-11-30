@@ -16,3 +16,9 @@ Baseline cục bộ `a698644`. `master` tại `fb3ebda` là tổ tiên, với 81
 ## Lỗi đã sửa
 
 1. Bộ lọc hoạt động và cộng đồng đổi dấu gạch nối và dấu nháy trong tên thành khoảng trắng trước khi truy vấn, nên không tìm được dạng gốc như `T-shirt`. Hai trang dùng chung cách chuẩn hóa NFC và giữ dấu câu cần thiết. PGlite xác minh kết quả `ILIKE` và bộ lọc loại ký hiệu wildcard do người dùng nhập.
+2. Thanh điều hướng hẹp từng cắt các mục bên phải trong vùng cuộn. Bố cục ba cột giữ đủ các điểm đến trên màn hẹp.
+3. Liên kết bỏ qua điều hướng cần đích nhận focus. Playwright xác nhận Enter chuyển focus đến nội dung chính.
+4. Nút cấp độ hiện tại của từ điển có chữ sáng trên nền sáng. Màu mới dùng màu chữ chính và qua kiểm tra tỷ lệ tương phản 4,5:1.
+5. Nút thử lại của error boundary dùng `retry` của Next.js để lấy lại nội dung server. Dashboard có trạng thái đang tải và đường dẫn xóa bộ lọc hoặc chọn mẫu khi danh sách trống.
+
+V1.9B chạy 25 ca theo profile trên năm cấu hình, 20 đạt và năm ca cần server chưa cấu hình Supabase được bỏ qua trong fixture có Auth. Chụp 35 ảnh ở bảy màn chính. [Ảnh trước](../output/playwright/v19-ui-before) · [Ảnh sau](../output/playwright/v19-ui)
