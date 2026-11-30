@@ -3,6 +3,57 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { cambridgeMaterial } from "../lib/cambridge-papers";
 import { activitySearchTerm } from "../lib/activity-search";
+import { releaseDatabase, releaseMigrations } from "../scripts/release-database.mjs";
+
+test("all shipped migrations install in order and protect storage and public tables", async () => {
+  expect(releaseMigrations.length).toBeGreaterThanOrEqual(17);
+  const db = await releaseDatabase();
+  try {
+    expect((await db.query(`select relname from pg_class where relnamespace='public'::regnamespace
+      and relkind='r' and not relrowsecurity`)).rows).toEqual([]);
+    const { rows } = await db.query<{ indexname: string }>(`select indexname from pg_indexes where schemaname='public' and
+      tablename in ('attempts','live_answers','classroom_poll_voters')`);
+    expect(rows.map(row => row.indexname)).toEqual(expect.arrayContaining([
+      "attempts_pkey", "live_answers_pkey", "classroom_poll_voters_pkey",
+    ]));
+    expect((await db.query("select id,public from storage.buckets order by id")).rows)
+      .toEqual([{ id: "practice-voice", public: false }, { id: "teaching-media", public: false }]);
+    const owner = "11111111-1111-4111-8111-111111111111";
+    const other = "22222222-2222-4222-8222-222222222222";
+    const path = owner + "/test.webp";
+    await db.query("insert into auth.users values ($1),($2)", [owner, other]);
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [owner]);
+    await db.exec("set role authenticated");
+    await db.query("insert into storage.objects values ('teaching-media',$1)", [path]);
+    expect((await db.query("select name from storage.objects")).rows).toEqual([{ name: path }]);
+    await expect(db.query("insert into storage.objects values ('practice-voice',$1)", [path])).rejects.toThrow(/row-level security/);
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [other]);
+    expect((await db.query("select name from storage.objects")).rows).toEqual([]);
+    await expect(db.query("insert into storage.objects values ('teaching-media',$1)", [owner + "/new.webp"])).rejects.toThrow(/row-level security/);
+    await db.exec("reset role; set role anon");
+    expect((await db.query("select name from storage.objects")).rows).toEqual([]);
+  } finally { await db.close(); }
+}, 30000);
+
+test("ordered upgrade retains legacy anonymous submissions and activity snapshots", async () => {
+  const owner = "11111111-1111-4111-8111-111111111111";
+  const db = await releaseDatabase(async (database, name) => {
+    if (!name.endsWith("_foundation.sql")) return;
+    await database.query("insert into auth.users values ($1)", [owner]);
+    const { rows } = await database.query<{ id: string }>(`insert into public.activities(owner_id,title,template,content)
+      values ($1,'Original','quiz','[]') returning id`, [owner]);
+    const { rows: snapshots } = await database.query<{ id: string }>(`insert into public.assignments(owner_id,activity_id,title,template,content)
+      values ($1,$2,'Snapshot title','quiz','[]') returning id`, [owner, rows[0].id]);
+    await database.query(`insert into public.attempts(id,assignment_id,nickname,score,total,completed_at,answers)
+      values (gen_random_uuid(),$1,'Former anonymous pupil',0,1,now(),'[]')`, [snapshots[0].id]);
+  });
+  try {
+    expect((await db.query(`select a.title,a.show_review,a.classroom_id,t.nickname,t.score,t.total,t.student_id
+      from assignments a join attempts t on t.assignment_id=a.id`)).rows).toEqual([
+      { title: "Snapshot title", show_review: false, classroom_id: null, nickname: "Former anonymous pupil", score: 0, total: 1, student_id: null },
+    ]);
+  } finally { await db.close(); }
+}, 30000);
 
 test("migration provisions accounts, locks teacher rows and allows one authoritative completion", async () => {
   const db = new PGlite();

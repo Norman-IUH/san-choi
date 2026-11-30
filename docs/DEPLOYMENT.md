@@ -8,6 +8,15 @@
 
 [Next.js trên Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) · [Supabase local development](https://supabase.com/docs/guides/local-development) · [Supabase Auth SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs)
 
+## Diễn tập migration V1.9
+
+1. So danh sách migration đã áp dụng với 17 file SQL đã sắp theo timestamp. Kiểm tra cả tên và phiên bản. Dừng khi gặp migration thiếu, ngoài danh sách hoặc sai thứ tự. Giữ các file đã áp dụng để dự án cũ có thể nâng cấp.
+2. Trên staging cô lập được phê duyệt, ghi nhận commit ứng dụng, schema, đếm bảng trọng yếu và chụp backup DB. Lưu bản sao object Storage ngoài DB với quyền riêng tư tương đương. Kiểm thử phục hồi vào một đích staging mới trước khi tiếp tục.
+3. Chạy dry run trên đích đã đối chiếu. Áp dụng các migration còn thiếu theo timestamp. So lại số hàng trước/sau, đặc biệt snapshot, attempts, reviews, lớp và học liệu riêng. Kiểm tra role giáo viên, học sinh/khách, quyền Storage và socket Live/Poll trên đích staging.
+4. Nếu lỗi ứng dụng, quay về bản Vercel đã ghi nhận sau khi xác minh tương thích với schema hiện tại. Nếu có lỗi dữ liệu, tạm ngưng ghi, bảo toàn backup và log, dựng một đích phục hồi cô lập, kiểm tra rồi xin phê duyệt trước khi đổi đích. Không tự động đảo SQL hoặc ghi đè dữ liệu đang phục vụ.
+
+V1.9 đã áp dụng đủ 17 migration vào PGlite mới và vào một schema Foundation có snapshot và bài nộp tổng hợp. Kiểm tra bảng có RLS, khóa/index chính, Storage theo role và dữ liệu cũ đều qua. PGlite mô phỏng Auth, Storage và ghi nhận tín hiệu Realtime ở lớp SQL. Backup/restore trên Supabase và kiểm thử WebSocket thật vẫn chờ.
+
 ---
 
 ## Production cá nhân (Single-Teacher Mode) và Preview
