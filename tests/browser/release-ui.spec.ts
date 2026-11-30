@@ -15,6 +15,15 @@ test("release screens render without horizontal page overflow", async ({ page, c
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: new RegExp(heading) })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+    if (name === "home") {
+      for (const thumbnail of await page.locator("[data-thumbnail]").all()) {
+        await thumbnail.scrollIntoViewIfNeeded();
+        const image = thumbnail.locator("img");
+        await expect(image).toBeVisible();
+        await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      }
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    }
     await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true, animations: "disabled", caret: "initial", scale: "css" });
   }
 });

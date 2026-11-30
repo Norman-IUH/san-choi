@@ -9,10 +9,10 @@ test("picker preserves a session across modes, confirms reset, and distinguishes
   await page.getByRole("link", { name: "Mở công cụ gọi tên" }).click();
   const go = page.getByRole("button", { name: "Gọi ngẫu nhiên" });
   await expect(go).toBeDisabled();
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).tap();
   await page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" }).fill("Minh\nMinh\nÁnh");
   await page.getByRole("button", { name: "Thêm tên", exact: true }).click();
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).tap();
   await go.click();
   await page.getByRole("button", { name: "Hủy lượt gọi" }).click();
   await expect(page.locator("[data-picked-id]")).toHaveCount(0);

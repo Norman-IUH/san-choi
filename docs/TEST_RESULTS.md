@@ -1,5 +1,21 @@
 # Kết quả kiểm thử
 
+## V1.9 Release Candidate · 30/11/2026
+
+| Phạm vi | Kết quả đã xác minh |
+|---|---|
+| Vitest và PGlite | 186 bài đạt trên 38 file. Kiểm tra 17 migration fresh/upgrade, giữ snapshot/dữ liệu ẩn danh cũ, role/RLS/RPC, điểm đúng/sai, chống nộp trùng, CSV/XLSX, QR và tài liệu PDF. |
+| Playwright, ma trận ban đầu | 1.045 ca theo profile, **648 đạt, 385 bỏ qua, 12 thất bại**. Chromium desktop/mobile/tablet, WebKit desktop/iPhone mô phỏng. Các lượt chạy sau rà lại ca lỗi và toàn bộ nhóm vừa chỉnh. [Log](../output/playwright/v19-browser.log) · [JSON](../output/playwright/v19-browser-summary.json) |
+| Playwright, chạy lại sau sửa | **61 đạt, 4 bỏ qua theo profile, 0 thất bại** trong nhóm Randomizer/Scoreboard/Seating và giao diện trên cả năm profile. Chín ca danh sách tham gia trước đó qua sau khi sửa hydration và dùng thao tác chạm ở test iPhone. Hai ca Flyers desktop và một ca Movers WebKit bị timeout lần đầu và đạt khi chạy riêng. [Nhóm sửa](../output/playwright/v19-focused.log) · [Flyers](../output/playwright/v19-initial-rerun.log) · [Movers](../output/playwright/v19-movers-rerun.log) |
+| Playwright, kết quả gộp | **670 đạt, 375 bỏ qua, 0 lỗi còn mở** trên 1.045 tổ hợp ban đầu sau khi đối chiếu các lượt chạy. Có 3 ca không ổn định lần đầu. Cấu hình Single Teacher và chưa nối Supabase bổ sung 10 ca đạt. 375 ca còn bỏ qua gồm 360 phụ thuộc Auth/backend hoặc fixture hosted, và 15 theo điều kiện profile. [Single Teacher](../output/playwright/v19-single-teacher.log) · [Chưa cấu hình](../output/playwright/v19-unconfigured.log) |
+| PDF và mẫu in | Tạo PDF A4 với 32 câu tổng hợp. Bản học sinh 5 trang, đáp án 3 trang. Render bằng Poppler, kiểm tra dấu Việt, hai chuỗi IPA, vị trí câu đầu/cuối và việc tách đáp án. [Bản PDF và ảnh](../output/pdf/v19/) |
+| Nội dung | `npm run vocabulary:check` đạt 444 mục, 1.784 MP3 từ/ví dụ/hội thoại. Kiểm đủ 13 Phonics, 10 English Activities, 88 Parts và 18 Mock Tests. [Checklist giáo viên](TEACHER_CONTENT_REVIEW.md) |
+| Tải và kết nối cục bộ | PGlite đạt 100 lượt mở với bucket riêng, 100 nộp, 100 retry, 30 Live, 50 Poll và chia đội 200 người. Chromium/WebKit iPhone đạt Poll offline, reconnect và reload qua HTTP fallback. [Báo cáo](PERFORMANCE_REPORT.md) |
+| Audit gói | Runtime 0, cả cây có 7 moderate ở dev. [Bảo mật](RELEASE_SECURITY.md) |
+| Cổng còn chờ | E2E Supabase staging thật, tải HTTP/Realtime, backup/restore, signing/project config hiện hành và thiết bị vật lý. [Checklist](RELEASE_CHECKLIST.md) |
+
+35 ảnh của bảy màn chính trên năm profile được chụp lại sau khi ảnh gallery tải. Các spec khác lưu ảnh gameplay, Cambridge, Randomizer và Poll. Trình duyệt dev vẫn báo đề xuất lazy-load/LCP cho ảnh quyển sách trong từ điển tranh. [Ảnh giao diện](../output/playwright/v19-focused/) · [Ảnh hồi quy diện rộng](../output/playwright/v19-full/)
+
 ## V1.8G Tích hợp và hồi quy · 29/11/2026
 
 | Hạng mục | Kết quả |

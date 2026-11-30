@@ -6,10 +6,10 @@ test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Dùng fixture loopback.");
 test("team generator balances, honors locks, swaps and exports real CSV", async ({ page, context, baseURL }, info) => {
   await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
   await page.goto("/teaching/randomizer/teams");
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).tap();
   await page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" }).fill("Minh\nMinh\nÁnh\nBình\nLan");
   await page.getByRole("button", { name: "Thêm tên", exact: true }).click();
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).tap();
   await page.getByRole("button", { name: "Chia nhóm", exact: true }).click();
   const members = page.locator("[data-team-member]");
   await expect(members).toHaveCount(5);

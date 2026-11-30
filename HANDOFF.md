@@ -7,10 +7,10 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 ## 1. Tóm tắt trạng thái hiện tại
 
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
-- **Phiên bản chức năng đã triển khai:** **V1.6C** (toàn bộ tính năng từ V1.1 đến V1.6C đều đã có code và migration); **V1.6D** (Stabilization & AI Handoff) đã nghiệm thu.
-- **Mốc hiện tại:** **V1.9A** trên nhánh `feat/v19-release-candidate`, baseline V1.8 `a698644`. Đã lập đối chiếu tính năng và sửa lỗi tìm tên có gạch nối hoặc dấu nháy. [Đối chiếu](docs/RELEASE_AUDIT.md)
-- **Checkpoint hiện tại:** V1.9G đã kiểm tra số lượng, schema và media học liệu. Tiếp theo V1.9H chạy hồi quy. [Duyệt học liệu](docs/TEACHER_CONTENT_REVIEW.md) · [Số đo](docs/PERFORMANCE_REPORT.md) · [Bảo mật](docs/RELEASE_SECURITY.md)
-- **Giới hạn phát hành:** Hai migration V1.7 chỉ chạy cục bộ. Socket Supabase Realtime thật, máy chiếu/loa và tải thực tế còn chờ nghiệm thu riêng. Cổng bảo mật hiện hữu vẫn áp dụng cho production.
+- **Phiên bản chức năng trong nhánh:** V1.8G gồm 34 mẫu game, 15 công cụ lớp, 444 mục từ, 88 Cambridge Parts và 18 Mock Tests. Chạy production cần cổng phát hành riêng.
+- **Mốc hiện tại:** V1.9 RC trên nhánh `feat/v19-release-candidate`, baseline V1.8 `a698644`. [Đối chiếu](docs/RELEASE_AUDIT.md)
+- **Checkpoint hiện tại:** V1.9H đã tổng hợp kết quả năm profile, xử lý lỗi danh sách tham gia lúc hydration và lưu ảnh giao diện/PDF. Tiếp theo V1.9I hoàn thiện bàn giao triển khai. [Kết quả](docs/TEST_RESULTS.md) · [Số đo](docs/PERFORMANCE_REPORT.md)
+- **Giới hạn phát hành:** 17 migration đã qua fresh/upgrade cục bộ. Socket Supabase thật, thiết bị vật lý, tải qua mạng và phục hồi từ backup vẫn chờ. [Checklist](docs/RELEASE_CHECKLIST.md)
 
 ---
 

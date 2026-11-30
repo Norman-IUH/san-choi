@@ -20,5 +20,9 @@ Baseline cục bộ `a698644`. `master` tại `fb3ebda` là tổ tiên, với 81
 3. Liên kết bỏ qua điều hướng cần đích nhận focus. Playwright xác nhận Enter chuyển focus đến nội dung chính.
 4. Nút cấp độ hiện tại của từ điển có chữ sáng trên nền sáng. Màu mới dùng màu chữ chính và qua kiểm tra tỷ lệ tương phản 4,5:1.
 5. Nút thử lại của error boundary dùng `retry` của Next.js để lấy lại nội dung server. Dashboard có trạng thái đang tải và đường dẫn xóa bộ lọc hoặc chọn mẫu khi danh sách trống.
+6. Luồng cấp lại URL media của activity từng kiểm tra chủ sở hữu và allowlist mà thiếu bước `account(true)` như các thao tác giáo viên khác. Giờ kiểm tra thêm vai trò và vẫn đối chiếu chủ sở hữu.
+7. Phản hồi upload media chứa URL có chữ ký chưa ghi rõ `private, no-store`. Đã đặt chính sách cache cho phản hồi có URL.
+8. Callback Auth thất bại chưa ghi rõ `private, no-store`. Đã áp dụng chính sách của nhánh thành công cho cả hai trường hợp.
+9. Danh sách tham gia trên màn hẹp có thể bị đóng khi hydrate nếu người dùng chạm sớm. Trình duyệt giữ trạng thái `<details>` vừa chọn. Kiểm thử trì hoãn JavaScript, chạm trước khi hydrate rồi nhập danh sách trên Chromium và WebKit.
 
 V1.9B chạy 25 ca theo profile trên năm cấu hình, 20 đạt và năm ca cần server chưa cấu hình Supabase được bỏ qua trong fixture có Auth. Chụp 35 ảnh ở bảy màn chính. [Ảnh trước](../output/playwright/v19-ui-before) · [Ảnh sau](../output/playwright/v19-ui)

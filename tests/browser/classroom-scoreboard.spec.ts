@@ -5,8 +5,19 @@ test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Dùng fixture loopback.");
 
 test("scoreboard receives teams without roster, scores, awards, undoes and resets", async ({ page, context, baseURL }, info) => {
   await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
-  await page.goto("/teaching/randomizer/teams");
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) {
+    let hydrate!: () => void;
+    const scriptsReady = new Promise<void>(resolve => { hydrate = resolve; });
+    await page.route(url => url.pathname.startsWith("/_next/") && url.pathname.endsWith(".js"), async route => {
+      await scriptsReady;
+      await route.continue();
+    });
+    try {
+      await page.goto("/teaching/randomizer/teams", { waitUntil: "commit" });
+      await page.getByText("Danh sách tham gia", { exact: true }).tap();
+      await expect(page.locator(".wheel-participants")).toHaveAttribute("open", "");
+    } finally { hydrate(); }
+  } else await page.goto("/teaching/randomizer/teams");
   await page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" }).fill("Học sinh Mẫu\nÁnh\nBình");
   await page.getByRole("button", { name: "Thêm tên", exact: true }).click();
   await page.getByRole("button", { name: "Chia nhóm", exact: true }).click();

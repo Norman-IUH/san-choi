@@ -6,11 +6,11 @@ test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Dùng fixture loopback.");
 test("seating skips absent students and supports keyboard swap, lock, undo and export", async ({ page, context, baseURL }, info) => {
   await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
   await page.goto("/teaching/tools/seating");
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).tap();
   await page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" }).fill("Minh\nMinh\nÁnh\nBình");
   await page.getByRole("button", { name: "Thêm tên", exact: true }).click();
   await page.getByRole("button", { name: "Đánh dấu vắng Bình", exact: true }).click();
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).tap();
   await page.getByLabel("Số hàng").fill("2");
   await page.getByLabel("Số cột").fill("2");
   await page.getByRole("button", { name: "Xếp chỗ ngẫu nhiên" }).click();

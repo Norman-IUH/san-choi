@@ -7,7 +7,7 @@ import { PresentationStage } from "@/components/teaching/PresentationStage";
 
 const preference = "(prefers-reduced-motion: reduce)";
 const openParticipantsOnDesktop = (node: HTMLDetailsElement | null) => {
-  if (node) node.open = !window.matchMedia("(max-width: 760px)").matches;
+  if (node && !window.matchMedia("(max-width: 760px)").matches) node.open = true;
 };
 const subscribe = (notify: () => void) => {
   const query = window.matchMedia(preference);
@@ -74,7 +74,9 @@ export function RandomizerLayout({ classrooms, title = "Chuẩn bị phiên", re
     data-reduced-motion={reducedMotion} data-sound={sound}>
     <header className="randomizer-session-header"><h2 id={titleId}>{title}</h2></header>
     <div className={embedded ? "stack randomizer-embedded" : "randomizer-workspace"}>
-      {renderSettings ? <details className="wheel-participants" ref={openParticipantsOnDesktop}><summary>Danh sách tham gia</summary>{selector}</details> : selector}
+      {renderSettings ? <details className="wheel-participants" ref={openParticipantsOnDesktop} suppressHydrationWarning>
+        <summary>Danh sách tham gia</summary>{selector}
+      </details> : selector}
       <div className="stack randomizer-workspace-main">
         {embedded ? presentation : <PresentationStage>{presentation}</PresentationStage>}
         {renderSettings ? <details className="panel wheel-details"><summary>Cài đặt phiên</summary>{settings}</details> :

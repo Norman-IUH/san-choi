@@ -8,11 +8,16 @@ const own = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const foreign = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const first = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const second = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
-const specs = process.argv.slice(2);
+const args = process.argv.slice(2);
+const modes = ["--all", "--unconfigured", "--single-teacher"];
+const allSpecs = args.includes("--all");
+const unconfigured = args.includes("--unconfigured");
+const singleTeacher = args.includes("--single-teacher");
+const specs = args.filter(arg => !modes.includes(arg));
 const filters = specs.filter(arg => !arg.startsWith("--"));
-const pollFixture = !filters.length || filters.some(spec => /classroom-(poll|lesson)/.test(spec)) ? await createPollFixture(teacher, own, first) : null;
-const vocabularyFixture = filters.some(spec => spec.includes("vocabulary-management.spec.ts"));
-const releaseUi = filters.some(spec => spec.includes("release-ui.spec.ts"));
+const pollFixture = allSpecs || !filters.length || filters.some(spec => /classroom-(poll|lesson)/.test(spec)) ? await createPollFixture(teacher, own, first) : null;
+const vocabularyFixture = allSpecs || filters.some(spec => spec.includes("vocabulary-management.spec.ts"));
+const releaseUi = allSpecs || filters.some(spec => spec.includes("release-ui.spec.ts"));
 const bank = [];
 const wordReviews = new Map();
 const user = { id: teacher, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" };
@@ -89,11 +94,13 @@ const fixture = createServer((request, response) => {
 await new Promise((resolve, reject) => fixture.once("error", reject).listen(0, "127.0.0.1", resolve));
 const base = "http://localhost:3052";
 const env = {
-  ...process.env, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:" + fixture.address().port,
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local-fixture", SUPABASE_SECRET_KEY: pollFixture ? pollFixtureSecret : "",
-  TEACHING_MODE: "development", TEACHER_ACCOUNT_ID: "", VERCEL_ENV: "",
+  ...process.env, NEXT_PUBLIC_SUPABASE_URL: unconfigured ? "" : "http://127.0.0.1:" + fixture.address().port,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: unconfigured ? "" : "local-fixture", SUPABASE_SECRET_KEY: !unconfigured && pollFixture ? pollFixtureSecret : "",
+  TEACHING_MODE: singleTeacher ? "single" : "development", TEACHER_ACCOUNT_ID: singleTeacher ? teacher : "", VERCEL_ENV: "",
   VOICE_RECORDING_ENABLED: "0", VOICE_RECORDING_RELEASE_APPROVED: "0", APP_URL: base,
-  PLAYWRIGHT_BASE_URL: base, RANDOMIZER_FIXTURE_COOKIE: cookie,
+  PLAYWRIGHT_BASE_URL: base, RANDOMIZER_FIXTURE_COOKIE: unconfigured ? "" : cookie,
+  E2E_SINGLE_TEACHER: singleTeacher ? "1" : "", E2E_EXPECT_UNCONFIGURED: unconfigured ? "1" : "",
+  E2E_TEACHER_EMAIL: "", E2E_TEACHER_PASSWORD: "", E2E_OTHER_EMAIL: "", E2E_OTHER_PASSWORD: "", E2E_VOICE_FIXTURE: "",
 };
 const run = args => spawn(process.execPath, args, { env, stdio: "inherit" });
 let app;
@@ -107,12 +114,13 @@ try {
   }
   if (!ready) throw Error("Local Next.js did not start");
   const test = run(["node_modules/@playwright/test/cli.js", "test",
-    ...(filters.length ? specs : ["randomizer.spec.ts", "randomizer-wheel.spec.ts", "randomizer-picker.spec.ts", "randomizer-race.spec.ts",
+    ...(allSpecs || filters.length ? specs : ["randomizer.spec.ts", "randomizer-wheel.spec.ts", "randomizer-picker.spec.ts", "randomizer-race.spec.ts",
       "randomizer-teams.spec.ts", "classroom-timer.spec.ts", "classroom-scoreboard.spec.ts",
       "classroom-dice.spec.ts", "classroom-seating.spec.ts", "classroom-signals.spec.ts", "classroom-screen.spec.ts",
       "classroom-poll.spec.ts", "classroom-whiteboard.spec.ts", "classroom-lesson.spec.ts", "classroom-rewards.spec.ts", "classroom-catalog.spec.ts", ...specs]),
     ...(specs.some(spec => spec.startsWith("--workers=")) ? [] : ["--workers=1"]),
-    "--reporter=line", ...(specs.some(spec => spec.startsWith("--output=")) ? [] : ["--output=output/playwright/" +
+    ...(specs.some(spec => spec.startsWith("--reporter=")) ? [] : ["--reporter=line"]),
+    ...(specs.some(spec => spec.startsWith("--output=")) ? [] : ["--output=output/playwright/" +
       (filters.find(spec => /^classroom-[\w-]+\.spec\.ts$/.test(spec))?.replace(".spec.ts", "") ?? (filters.length ? "v17-focused" : "v17"))])]);
   process.exitCode = await new Promise(resolve => test.on("exit", resolve));
   if (foreignRosterRead) throw Error("The server queried a roster before confirming ownership");

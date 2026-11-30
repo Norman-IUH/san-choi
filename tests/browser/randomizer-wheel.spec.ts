@@ -18,7 +18,7 @@ test("wheel starts from the hub, animates to the actual winner and records a sin
   const spin = button(page, "Quay vòng");
   const stage = page.locator(".wheel-stage");
   await expect(spin).toBeDisabled();
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).tap();
   const names = page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" });
   await names.fill("Minh\nMinh\nÁnh Nguyễn\nPhương Anh\nLinh\nBình");
   await button(page, "Thêm tên").click();
@@ -29,7 +29,7 @@ test("wheel starts from the hub, animates to the actual winner and records a sin
   await page.getByLabel("Thời lượng quay").selectOption("7");
   await page.getByLabel("Hiệu ứng giấy màu").check();
   await settings.click();
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).tap();
   expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   await stage.evaluate(node => node.scrollIntoView({ block: "center" }));
   const face = (await stage.locator("svg").boundingBox())!;
@@ -65,7 +65,7 @@ test("wheel starts from the hub, animates to the actual winner and records a sin
 test("fixture duplicates, weighted draw, reduced motion, reset and fullscreen", async ({ page }, info) => {
   test.setTimeout(60_000);
   await page.goto(app + "/wheel");
-  if (info.project.name === "mobile") await page.getByText("Danh sách tham gia", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).tap();
   await page.getByLabel("Lớp học", { exact: true }).selectOption(own);
   await button(page, "Dùng danh sách lớp").click();
   await expect(page.getByText("Đã tải 2 học sinh.")).toBeVisible();

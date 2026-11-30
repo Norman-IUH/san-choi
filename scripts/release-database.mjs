@@ -4,7 +4,8 @@ import { readFile, readdir } from "node:fs/promises";
 const directory = new URL("../supabase/migrations/", import.meta.url);
 export const releaseMigrations = (await readdir(directory)).filter(name => name.endsWith(".sql")).sort();
 
-export async function releaseDatabase(afterMigration = async (_db, _name) => {}) {
+/** @param {(db: PGlite, name: string) => Promise<void>} [afterMigration] */
+export async function releaseDatabase(afterMigration) {
   const db = new PGlite();
   try {
     // shortcut: model platform SQL dependencies only, use isolated Supabase for service and socket verification.
@@ -33,7 +34,7 @@ export async function releaseDatabase(afterMigration = async (_db, _name) => {})
     for (const name of releaseMigrations) {
       try {
         await db.exec(await readFile(new URL(name, directory), "utf8"));
-        await afterMigration(db, name);
+        await afterMigration?.(db, name);
       } catch (cause) {
         throw new Error(`Local migration check failed at ${name}`, { cause });
       }
