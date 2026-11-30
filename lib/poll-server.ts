@@ -34,17 +34,22 @@ export async function pollToken(code: string) {
   return value && /^[A-Za-z0-9_-]{43}$/.test(value) ? value : null;
 }
 
+export async function verifyPollVoter(db: ReturnType<typeof privilegedDatabase>, room: PollRow, token: string) {
+  if (Date.parse(room.expires_at) <= Date.now()) return null;
+  const { data: voter, error } = await db.from("classroom_poll_voters").select("id,choices").eq("poll_id", room.id)
+    .eq("token_hash", studentCodeHash(token)).maybeSingle();
+  if (error || !voter) return null;
+  const valid = await db.rpc("poll_voter_valid", { p_poll: room.id, p_voter: voter.id });
+  return valid.data === true && !valid.error ? voter : null;
+}
+
 export async function pollState(room: PollRow, host: boolean, token?: string | null): Promise<PollState | null> {
   const db = privilegedDatabase();
   const expired = Date.parse(room.expires_at) <= Date.now();
   let voted = false;
   if (!host) {
-    if (!token || expired) return null;
-    const { data: voter, error } = await db.from("classroom_poll_voters").select("id,choices").eq("poll_id", room.id)
-      .eq("token_hash", studentCodeHash(token)).maybeSingle();
-    if (error || !voter) return null;
-    const valid = await db.rpc("poll_voter_valid", { p_poll: room.id, p_voter: voter.id });
-    if (valid.error || valid.data !== true) return null;
+    const voter = token ? await verifyPollVoter(db, room, token) : null;
+    if (!voter) return null;
     voted = voter.choices !== null;
   }
   let results: PollState["results"] = null;

@@ -49,6 +49,8 @@ vi.mock("@/lib/live-server", () => ({
 
 import { changeActivity } from "../app/activities/actions";
 import { joinLive } from "../app/live/actions";
+import { submitPoll } from "../app/teaching/tools/poll/actions";
+import { cookies } from "next/headers";
 import { account, allowedTeacher, privilegedDatabase } from "@/lib/supabase";
 import { attemptLimit, classroomEntryLimit } from "@/lib/attempt-rate";
 import { findRoom } from "@/lib/live-server";
@@ -106,6 +108,19 @@ test("poll lookup observes the teacher allowlist before returning a room", async
   await expect(findPoll("id", roomId, owner)).resolves.toEqual(room);
   expect(allowedTeacher).toHaveBeenCalledWith(owner);
   expect(query.eq).toHaveBeenCalledWith("owner_id", owner);
+});
+
+test("a forged poll cookie cannot allocate a vote rate bucket or submit a ballot", async () => {
+  vi.mocked(cookies).mockResolvedValueOnce({ get: () => ({ value: "A".repeat(43) }) } as unknown as Awaited<ReturnType<typeof cookies>>);
+  const room = { id: roomId, owner_id: owner, code, classroom_id: null, question: "Question",
+    kind: "single", options: ["A", "B"], phase: "open", guest_topic: roomId, host_topic: folderId, expires_at: "2030-01-01" };
+  const database = { from: (table: string) => ({ select: () => ({ eq: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: table === "classroom_polls" ? room : null, error: null }),
+  }) }), rpc };
+  vi.mocked(privilegedDatabase).mockReturnValue(database as unknown as ReturnType<typeof privilegedDatabase>);
+  await expect(submitPoll(code, [0])).resolves.toHaveProperty("error");
+  expect(attemptLimit).not.toHaveBeenCalled();
+  expect(rpc).not.toHaveBeenCalled();
 });
 
 describe("changeActivity folder UUID validation", () => {

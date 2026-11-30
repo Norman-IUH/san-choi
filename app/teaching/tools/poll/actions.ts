@@ -8,7 +8,7 @@ import { attemptLimit, classroomEntryLimit } from "@/lib/attempt-rate";
 import { joinCodeSchema } from "@/lib/classroom";
 import { liveCode } from "@/lib/live";
 import { pollChoices, pollDraft, pollPhases } from "@/lib/poll";
-import { findPoll, pollCookie, pollState, pollToken } from "@/lib/poll-server";
+import { findPoll, pollCookie, pollState, pollToken, verifyPollVoter } from "@/lib/poll-server";
 import { studentCodeHash } from "@/lib/student-code";
 import { account, privilegedDatabase, serverConfigured } from "@/lib/supabase";
 
@@ -91,7 +91,9 @@ export async function submitPoll(code: string, choices: number[]) {
   const room = await findPoll("code", parsed.data);
   if (!room) return { error: unavailable };
   const db = privilegedDatabase();
-  const limited = await attemptLimit(db, room.id, "finish", `poll:${studentCodeHash(token)}`);
+  const voter = await verifyPollVoter(db, room, token);
+  if (!voter) return { error: unavailable };
+  const limited = await attemptLimit(db, room.id, "finish", `poll:${voter.id}`);
   if (limited) return { error: limited };
   const { data, error } = await db.rpc("vote_classroom_poll", { p_poll: room.id, p_hash: studentCodeHash(token), p_choices: choices });
   const state = await refreshPollGuest(parsed.data);
