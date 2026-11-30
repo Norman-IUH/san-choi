@@ -22,6 +22,12 @@ test("all shipped migrations install in order and protect storage and public tab
       from pg_roles where rolname in ('anon','authenticated','service_role') order by rolname`)).rows).toEqual([
       { rolname: "anon", allowed: false }, { rolname: "authenticated", allowed: false }, { rolname: "service_role", allowed: true },
     ]);
+    expect((await db.query(`select proname from pg_proc where pronamespace='public'::regnamespace
+      and has_function_privilege('anon',oid,'execute')`)).rows).toEqual([]);
+    expect((await db.query(`select proname from pg_proc where pronamespace='public'::regnamespace
+      and has_function_privilege('authenticated',oid,'execute') order by proname`)).rows).toEqual([
+      { proname: "clone_classroom" }, { proname: "import_classroom_students" }, { proname: "move_classroom_student" },
+    ]);
     const owner = "11111111-1111-4111-8111-111111111111";
     const other = "22222222-2222-4222-8222-222222222222";
     const path = owner + "/test.webp";

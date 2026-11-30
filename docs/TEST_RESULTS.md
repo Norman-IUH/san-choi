@@ -16,6 +16,10 @@ Migration thứ 18 qua cả cài mới và nâng cấp có snapshot cũ trong PG
 
 Phiếu Flyers Bộ 2 có 44 câu, tranh kể chuyện, IPA, hướng dẫn tiếng Việt và một QR mẫu, giảm từ 7 xuống 6 trang. Đáp án giảm từ 6 xuống 5 trang. Fixture 32 câu giảm từ 5 xuống 4 trang cho bản học sinh và vẫn tách chuỗi đáp án kiểm thử. Transcript dài được chia thành 2 trang theo ranh giới từ. Đã render bằng Poppler, xem ảnh các trang, trích văn bản để xác nhận số câu, glyph, quyền tách đáp án/transcript và giải mã QR từ raster trang A4. QR kiểm thử trỏ đến miền `example.test`. [Bản in và ảnh](../output/pdf/v191/)
 
+### Bảo mật
+
+Đối chiếu quyền EXECUTE bằng PGlite, kiểm tra Poll cho chủ sở hữu hợp lệ và từ chối giáo viên ngoài allowlist. Hồi quy Playwright Poll và Lesson Builder đạt 5 ca, bỏ qua 1 theo profile. Đọc Security Advisor và metadata quyền EXECUTE trên QuizStudy. Sau cập nhật TypeScript ESLint, `npm audit` và `npm audit --omit=dev` đều báo 0. [Bảo mật và quy trình dữ liệu](RELEASE_SECURITY.md) · [Log](../output/playwright/v191-privacy.log)
+
 ## V1.9 Release Candidate · 30/11/2026
 
 | Phạm vi | Kết quả đã xác minh |

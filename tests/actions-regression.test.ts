@@ -26,7 +26,7 @@ vi.mock("@/lib/supabase", () => ({
   serverConfigured: true,
   singleTeacher: false,
   teacherId: undefined,
-  allowedTeacher: () => true,
+  allowedTeacher: vi.fn(() => true),
   check: (error: { code?: string } | null) => {
     if (error) throw new Error("check:" + error.code);
   },
@@ -49,9 +49,10 @@ vi.mock("@/lib/live-server", () => ({
 
 import { changeActivity } from "../app/activities/actions";
 import { joinLive } from "../app/live/actions";
-import { account, privilegedDatabase } from "@/lib/supabase";
+import { account, allowedTeacher, privilegedDatabase } from "@/lib/supabase";
 import { attemptLimit, classroomEntryLimit } from "@/lib/attempt-rate";
 import { findRoom } from "@/lib/live-server";
+import { findPoll } from "@/lib/poll-server";
 import { studentCodeHash } from "@/lib/student-code";
 
 const owner = "11111111-1111-4111-8111-111111111111";
@@ -91,6 +92,20 @@ beforeEach(() => {
   h.redirects.length = 0;
   vi.mocked(attemptLimit).mockResolvedValue(null);
   vi.mocked(classroomEntryLimit).mockResolvedValue(null);
+  vi.mocked(allowedTeacher).mockReturnValue(true);
+});
+
+test("poll lookup observes the teacher allowlist before returning a room", async () => {
+  const room = { id: roomId, owner_id: owner, code, classroom_id: null, question: "Question",
+    kind: "single", options: ["A", "B"], phase: "open", guest_topic: roomId, host_topic: folderId, expires_at: "2030-01-01" };
+  const query = { eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: room, error: null }) };
+  const database = { from: () => ({ select: () => query }) };
+  vi.mocked(privilegedDatabase).mockReturnValue(database as unknown as ReturnType<typeof privilegedDatabase>);
+  vi.mocked(allowedTeacher).mockReturnValueOnce(false);
+  await expect(findPoll("code", code)).resolves.toBeNull();
+  await expect(findPoll("id", roomId, owner)).resolves.toEqual(room);
+  expect(allowedTeacher).toHaveBeenCalledWith(owner);
+  expect(query.eq).toHaveBeenCalledWith("owner_id", owner);
 });
 
 describe("changeActivity folder UUID validation", () => {

@@ -1,13 +1,13 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { privilegedDatabase, serverConfigured } from "./supabase";
+import { allowedTeacher, privilegedDatabase, serverConfigured } from "./supabase";
 import { studentCodeHash } from "./student-code";
 import { countPollVotes, pollPhases, type PollState } from "./poll";
 
 export const pollCookie = (code: string) => `sanch-poll-${code}`;
 const pollRow = z.object({
-  id: z.uuid(), code: z.string(), classroom_id: z.uuid().nullable(), question: z.string(),
+  id: z.uuid(), owner_id: z.uuid(), code: z.string(), classroom_id: z.uuid().nullable(), question: z.string(),
   kind: z.enum(["single", "multiple", "yes_no"]), options: z.array(z.string()),
   phase: pollPhases, guest_topic: z.uuid(), host_topic: z.uuid(), expires_at: z.string(),
 });
@@ -21,11 +21,12 @@ export async function ownedPolls(owner: string) {
 }
 
 export async function findPoll(field: "id" | "code", value: string, owner?: string) {
-  let query = privilegedDatabase().from("classroom_polls").select("id,code,classroom_id,question,kind,options,phase,guest_topic,host_topic,expires_at").eq(field, value);
+  let query = privilegedDatabase().from("classroom_polls").select("id,owner_id,code,classroom_id,question,kind,options,phase,guest_topic,host_topic,expires_at").eq(field, value);
   if (owner) query = query.eq("owner_id", owner);
   const { data, error } = await query.maybeSingle();
   if (error) throw Error("Chưa đọc được bình chọn.");
-  return pollRow.safeParse(data).data ?? null;
+  const room = pollRow.safeParse(data).data;
+  return room && allowedTeacher(room.owner_id) ? room : null;
 }
 
 export async function pollToken(code: string) {
