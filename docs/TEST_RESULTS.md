@@ -1,5 +1,19 @@
 # Kết quả kiểm thử
 
+## V2.0 Staging · 30/11/2026
+
+| Cổng | Bằng chứng |
+|---|---|
+| Môi trường | Supabase Free báo giá $0/tháng và tạo `SanChoi-Staging` tại Singapore, ref `wyxdlrozijpftsfhcifo`, trạng thái `ACTIVE_HEALTHY`. Trước khi áp, lịch sử trống, không có bảng ứng dụng và đã có các phụ thuộc Auth, Storage và Realtime. |
+| Migration và quyền | Áp đủ **18/18** theo thứ tự. MCP sinh timestamp lúc áp. Sau mỗi file, đối chiếu đúng tên và đồng bộ timestamp của bản ghi đó với Git trước khi áp file kế tiếp. Sau cùng, lịch sử khớp 18 file. Có **21/21 bảng `public` bật RLS**, 17 policy và 55 index. Sáu RPC kiểm tra cho phiên bài giao, limiter, Live và Poll chỉ cấp `EXECUTE` cho `service_role` trong ba vai trò API. REST dùng trình khách chưa đăng nhập bị từ chối đọc `activities` và `attempts` với HTTP 401 / `42501`, khớp quyền đã cấp. |
+| Storage | `teaching-media` và `practice-voice` đều riêng tư. Chưa kiểm tải object, cấp signed URL hoặc hết hạn. |
+| Security Advisor | 8 finding mức INFO cùng loại `rls_enabled_no_policy`, gồm các bảng nội bộ để đóng truy cập trực tiếp và dùng phía server. Không có WARN/ERROR trong lần đo sau migration. Kiểm tra quyền app và cấu hình Auth còn mở. [Supabase linter](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) |
+| Performance Advisor | INFO cho 10 khóa ngoại thiếu index bao phủ và 19 index chưa được dùng trên staging mới. Health Advisor không có finding. Chờ số đo tải ứng dụng trước khi quyết định chỉnh index. [Khóa ngoại](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys) · [Index chưa dùng](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index) |
+| SQL chức năng trên Supabase thật | Trong giao dịch tổng hợp, 100/100 mã hợp lệ đi qua limiter, mở bài, nộp và retry giữ điểm ban đầu. 8/20 lượt lặp cùng mã đi qua limiter. Có đúng 100 lượt đã nộp trong giao dịch. Sau rollback kiểm tra còn 0 tài khoản, lớp, lượt làm và object. Đây là kiểm tra SQL tuần tự trên stage. |
+| Realtime tầng vận chuyển | Topic tổng hợp qua `realtime.send`. Nhóm 30 kết nối có một lần timeout ban đầu, sau đó đủ 30/30 nhận đúng một broadcast. Nhóm 50 có 50/50 kết nối ngay, p50/p95/p99 **619/1.221/1.273 ms**. Sau khi đóng và mở lại socket từ trình kiểm thử, 50/50 đăng ký lại trong 5 giây, p50/p95/p99 **811/2.244/2.798 ms**. Cả 50 nhận đúng một broadcast sau kết nối lại. Chưa đo độ trễ gửi–nhận đồng hồ khác máy, hay chạy Live/Poll qua UI Preview. |
+| Vercel | Đã xác thực CLI và xác minh gói Hobby, repo và nhánh production `master`. Bảy biến Preview gốc dùng cùng cấu hình với production. Việc push RC2 sẽ tiếp tục sau khi override đủ biến Supabase/Auth/ghi âm riêng cho nhánh. |
+| Cổng còn mở | Cấu hình Auth và tài khoản QA, Preview cô lập, hosted Playwright, tải HTTP/NAT, Live/Poll qua app, backup DB và Storage, restore và rollback Preview, thiết bị thật. |
+
 ## V1.9.1 RC2
 
 ### Ổn định Playwright
@@ -28,7 +42,7 @@ Phiếu Flyers Bộ 2 có 44 câu, tranh kể chuyện, IPA, hướng dẫn ti�
 | Vitest | **189 đạt trên 38 file**. Kiểm thử mới xác minh cookie Poll giả bị từ chối trước khi dùng bucket theo phiên. [Log](../output/playwright/v191-final-vitest.log) |
 | Playwright hồi quy chọn lọc | **44 đạt, 6 bỏ qua theo profile** sau đối chiếu. Lượt đầu có một ca đo INP không nhận được mẫu. Đã chờ ứng viên LCP và dùng thao tác thật có thời lượng đủ để Chromium ghi Event Timing. Ba profile Chromium lặp 4 lần, **12/12 đạt**. Poll và giáo án sau sửa phiên cuối **11 đạt, 4 bỏ qua theo profile**, trên 5 profile. [Hồi quy](../output/playwright/v191-final.log) · [Chẩn đoán](../output/playwright/v191-diagnostics-stable.log) · [Poll và giáo án](../output/playwright/v191-poll-final.log) |
 | Backup/restore cục bộ | Snapshot nén PGlite tổng hợp phục hồi vào DB nhúng khác. Snapshot bài giao, điểm 0, RPC cũ và quyền từ chối `anon` được xác nhận sau restore. Đây là kiểm thử cục bộ. |
-| Staging | Còn chờ phê duyệt. Hosted E2E, Security/Performance Advisor trên đích mới, tải HTTP/socket, backup database và Storage, restore và rollback Preview đều **blocked**. [Kế hoạch](V2_DEPLOYMENT_PLAN.md) |
+| Staging | Chủ dự án đã phê duyệt sau khi nghiệm thu commit `b63504f`. Theo dõi kết quả ở mục V2.0 Staging phía trên. [Kế hoạch](V2_DEPLOYMENT_PLAN.md) |
 
 ## V1.9 Release Candidate · 30/11/2026
 

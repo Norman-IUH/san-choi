@@ -10,7 +10,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 - **Phiên bản chức năng trong nhánh:** V1.8G gồm 34 mẫu game, 15 công cụ lớp, 444 mục từ, 88 Cambridge Parts và 18 Mock Tests. Chạy production cần cổng phát hành riêng.
 - **Mốc hiện tại:** V1.9.1 RC2 trên nhánh `feat/v191-final-release`, baseline RC `b04d18e`. Ba ca Playwright từng timeout đã qua 45 lượt kiểm lại. [Kết quả](docs/TEST_RESULTS.md)
 - **Checkpoint hiện tại:** RC2 A–E nghiệm thu cục bộ. Lint, typecheck, 189 Vitest, kiểm học liệu, production build và hai audit đều đạt. Đã lưu bản PDF và dữ liệu hiệu năng. [Kết quả](docs/TEST_RESULTS.md)
-- **Công việc còn chờ:** Một lần phê duyệt staging $0, xác nhận quota, project ref mới và tài khoản Vercel, sau đó mới push nhánh và tạo Preview. E2E, tải HTTP/NAT/socket và backup/restore/rollback staging chưa chạy. Phục hồi PGlite tổng hợp đã qua. **No-Go V2.0 Official.** [Checklist](docs/RELEASE_CHECKLIST.md) · [Kế hoạch V2.0](docs/V2_DEPLOYMENT_PLAN.md)
+- **Staging V2.0:** Chủ dự án đã duyệt phạm vi $0 từ RC2 `b63504f`. `SanChoi-Staging` (`wyxdlrozijpftsfhcifo`, Singapore) đang hoạt động trên Supabase Free. Đã áp và xác minh đủ 18 migration, kiểm tra RLS, hai bucket riêng tư, Advisor và broadcast Realtime. Vercel Hobby `norman22/san-choi` xác nhận `master` là nhánh production. [Kết quả staging](docs/TEST_RESULTS.md)
+- **Công việc còn chờ:** Cấu hình Auth và tài khoản QA riêng, override Preview theo nhánh trước khi push, rồi xác minh Preview, chạy hosted E2E, tải HTTP/NAT, backup/restore và rollback. Kiểm tra thiết bị thật và duyệt học liệu vẫn là cổng phát hành. **No-Go V2.0 Official.** [Checklist](docs/RELEASE_CHECKLIST.md) · [Kế hoạch V2.0](docs/V2_DEPLOYMENT_PLAN.md)
 
 ---
 

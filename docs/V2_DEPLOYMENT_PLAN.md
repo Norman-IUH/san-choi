@@ -1,18 +1,22 @@
 # Kế hoạch triển khai V2.0
 
-V1.9.1 RC2 chuẩn bị staging. **No-Go cho V2.0 Official.** Chỉ bắt đầu thao tác ghi staging sau một lần phê duyệt tổng hợp. [Checklist](RELEASE_CHECKLIST.md)
+Chủ dự án đã duyệt V2.0 Staging từ V1.9.1 RC2 `b63504f`, với trần **$0**. **No-Go cho V2.0 Official.** [Checklist](RELEASE_CHECKLIST.md)
 
 ## Đích, chi phí và phạm vi staging
 
-- Đích đề xuất là project Supabase riêng `SanChoi-Staging` ở Singapore, tổ chức `QuizStudy`, cùng Preview của `norman22/san-choi` chạy nhánh `feat/v191-final-release`. Kiểm tra project ref mới và hostname Preview, cùng cấu hình Git production branch trước khi ghi. QuizStudy hiện hữu dành cho development và không nằm trong đợt ghi.
-- Ngân sách đề xuất **$0**. Danh sách tổ chức hiện thấy một project, cần API báo giá và quota thực tế trước khi tạo. Supabase Free công bố hai project, 200 kết nối Realtime, 100 lượt join/giây và 100 tin/giây. Tách kịch bản Live/Poll, đo lại quota thực tế. Vercel Hobby áp dụng cho sử dụng cá nhân hoặc phi thương mại; xác minh gói và giới hạn tài khoản. Dừng trước thao tác có phí. [Supabase billing](https://supabase.com/docs/guides/platform/billing-on-supabase) · [Realtime limits](https://supabase.com/docs/guides/realtime/limits) · [Vercel Hobby](https://vercel.com/docs/plans/hobby)
+- Đích Supabase `SanChoi-Staging` đã tạo trong tổ chức `QuizStudy` tại Singapore, ref `wyxdlrozijpftsfhcifo`, trạng thái `ACTIVE_HEALTHY`. QuizStudy hiện hữu nằm ngoài phạm vi ghi. Vercel đã xác minh `norman22/san-choi`, gói Hobby và nhánh production `master`. Preview dành cho `feat/v191-final-release`.
+- Supabase báo giá $0/tháng trước khi tạo. Supabase Free công bố 200 kết nối Realtime, 100 lượt join/giây và 100 tin/giây. Tách kịch bản Live/Poll. Vercel Hobby áp dụng cho sử dụng cá nhân hoặc phi thương mại. Dừng trước thao tác có phí. [Supabase billing](https://supabase.com/docs/guides/platform/billing-on-supabase) · [Realtime limits](https://supabase.com/docs/guides/realtime/limits) · [Vercel Hobby](https://vercel.com/docs/plans/hobby)
 - Phạm vi một lần duyệt gồm tạo project staging; nhân danh tài khoản QA tổng hợp để cấu hình Auth, Storage và Realtime; áp migration staging; đặt biến Preview chỉ cho nhánh RC2; push nhánh và kiểm tra deployment; chạy Advisor, E2E, load có giới hạn và diễn tập backup/restore/rollback ở đích cô lập. Giữ nguyên production branch, domain, QuizStudy, tài khoản hiện tại và hai cờ ghi âm.
 
 ## Tập commit và preview
 
 Baseline V1.8 `a698644` chứa chuỗi tính năng dựng trên `master` `fb3ebda`. Nhánh `feat/v19-release-candidate` bổ sung các checkpoint theo thứ tự A–J. Khi được phép, đọc lại GitHub và `merge-base`, đối chiếu từng PR xếp chồng từ V1.3 đến V1.6C rồi các nhánh V1.6D–V1.9. Review tổng diff cuối với `master`. Chọn một đường tích hợp bảo toàn commit và migration theo thứ tự. Nếu tích hợp theo từng PR, xác minh lại base và diff PR kế tiếp sau mỗi lần merge để tránh nhân đôi thay đổi. Chạy hồi quy trên commit ứng viên cuối. Tạo Preview chỉ với staging cô lập để kiểm thử trước khi gắn domain production.
 
-RC2 lấy `b04d18e` làm tổ tiên trực tiếp. GitHub vẫn có 11 draft PR xếp chồng theo base cũ, `master` remote ở `fb3ebda` trong lần đối chiếu. Check Vercel của PR #11 chỉ xác minh build lịch sử tại `4cf508d`. Chưa có Preview của RC2. [PR #11](https://github.com/Norman-IUH/san-choi/pull/11)
+RC2 lấy `b04d18e` làm tổ tiên trực tiếp. GitHub vẫn có 11 draft PR xếp chồng theo base cũ, `master` remote ở `fb3ebda` trong lần đối chiếu. Check Vercel của PR #11 chỉ xác minh build lịch sử tại `4cf508d`. Khi mở đợt staging, nhánh RC2 chưa có trên remote và chưa có Preview. Vercel xác nhận bảy biến Preview gốc dùng chung với production. Cần override toàn bộ biến Supabase/Auth/ghi âm riêng cho nhánh trước khi push. [PR #11](https://github.com/Norman-IUH/san-choi/pull/11)
+
+## Checkpoint staging · 30/11/2026
+
+Đã áp 18 migration, xác minh RLS/RPC/bucket, kiểm hai Advisor và broadcast thật trên hai nhóm 30 và 50 socket. Auth Settings của staging trả `disable_signup=false` và Google tắt ở lần kiểm tra ban đầu. Cần tắt signup và tạo hai user QA trước khi nghiệm thu đăng nhập. [Kết quả và các cổng còn mở](TEST_RESULTS.md#v20-staging--30112026)
 
 ## Thứ tự nghiệm thu staging
 

@@ -1,6 +1,6 @@
 # Checklist phát hành Sân Chơi
 
-**V1.9.1 RC2 chờ staging. No-Go cho V2.0 Official.** Các mục bên dưới cần nghiệm thu độc lập trước khi phát hành.
+**V2.0 Staging đã bắt đầu. No-Go cho V2.0 Official.** Các mục bên dưới cần nghiệm thu độc lập trước khi phát hành.
 
 ## Bằng chứng V1.9
 
@@ -14,10 +14,12 @@
 
 RC2 đã qua các cổng cục bộ, bao gồm kiểm tra phục hồi dữ liệu tổng hợp vào PGlite tách biệt. Các kiểm tra staging bên dưới cần bằng chứng trên đích được duyệt. [Kết quả RC2](TEST_RESULTS.md)
 
-- [ ] Chủ dự án phê duyệt môi trường staging cô lập, tập commit và thao tác từ xa. Xác minh mã dự án mục tiêu, changelog, migration, Storage, role, redirect Auth và Vercel Preview.
+- [x] Chủ dự án phê duyệt staging $0 từ `b63504f`. Đã xác minh `SanChoi-Staging` ở Singapore, đủ 18 migration, RLS, quyền RPC, hai bucket riêng tư và kết quả Advisor sau migration. [Kết quả staging](TEST_RESULTS.md#v20-staging--30112026)
+- [ ] Xác minh Preview chỉ kết nối staging, gồm redirect Auth, tài khoản QA và hai cờ ghi âm. Vercel hiện có biến Preview dùng chung với production. Cấu hình override theo nhánh trước khi push.
 - [ ] Chủ dự án xử lý hoặc xác nhận tình trạng khóa từng lộ. Dùng cấu hình và khóa riêng cho production. Kiểm tra Security Advisor, tắt signup/Google ở cả app và Auth, xác nhận giáo viên được phép vẫn đăng nhập.
 - [ ] Diễn tập backup/restore và chạy luồng đăng nhập, giao bài, sinh viên tổng hợp nộp và retry, chấm thủ công, tiến độ, media, CSV, XLSX, PDF và QR trên staging.
-- [ ] Chạy tải HTTP 100 học sinh, socket thật 30 Live Classroom và 50 Live Poll, reconnect và đổi mạng. Kiểm tra 100 lượt nhập mã qua IP NAT chung với limiter RC2. Trên PGlite, 100/100 mã hợp lệ qua trong đợt có nhập sai lặp. [Số đo cục bộ](PERFORMANCE_REPORT.md)
+- [x] Kiểm tra broadcast thật trên staging với hai nhóm 30 và 50 socket. Nhóm 50 đo resubscribe sau khi mở lại kết nối. Kiểm tra 100 lượt và retry ở tầng SQL staging. [Kết quả staging](TEST_RESULTS.md#v20-staging--30112026)
+- [ ] Chạy tải HTTP 100 học sinh qua IP NAT chung. Kiểm Live Classroom 30 và Live Poll 50 qua app Preview, cùng reconnect khi đổi mạng. [Số đo cục bộ](PERFORMANCE_REPORT.md)
 - [ ] Có biên bản duyệt nội dung và biên bản thiết bị thực cho các chức năng sẽ phát hành.
 - [ ] Xác nhận giới hạn lưu/xóa dữ liệu, quy trình theo dõi, người chịu trách nhiệm phát hành và đích rollback. Ghi âm giữ tắt ở lần phát hành này.
 
