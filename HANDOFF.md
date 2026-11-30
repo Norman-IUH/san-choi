@@ -9,7 +9,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng trong nhánh:** V1.8G gồm 34 mẫu game, 15 công cụ lớp, 444 mục từ, 88 Cambridge Parts và 18 Mock Tests. Chạy production cần cổng phát hành riêng.
 - **Mốc hiện tại:** V1.9.1 RC2 trên nhánh `feat/v191-final-release`, baseline RC `b04d18e`. Ba ca Playwright từng timeout đã qua 45 lượt kiểm lại. [Kết quả](docs/TEST_RESULTS.md)
-- **Checkpoint hiện tại:** RC2 A và B đã kiểm lại ba ca timeout và 100 học sinh cùng mạng tại lớp SQL. Tiếp theo PDF, bảo mật còn mở và đo hiệu năng. [Kết quả](docs/TEST_RESULTS.md) · [Kế hoạch V2.0](docs/V2_DEPLOYMENT_PLAN.md)
+- **Checkpoint hiện tại:** RC2 A–C có bằng chứng về ổn định trình duyệt, 100 học sinh cùng mạng tại lớp SQL và PDF A4 sau khi render. Tiếp theo bảo mật còn mở và đo hiệu năng. [Kết quả](docs/TEST_RESULTS.md) · [Kế hoạch V2.0](docs/V2_DEPLOYMENT_PLAN.md)
 - **Giới hạn phát hành:** No-Go production. 17 migration đã qua fresh/upgrade cục bộ. Cờ ghi âm giữ tắt. Socket Supabase thật, thiết bị vật lý, tải qua mạng, phục hồi từ backup và rủi ro Secret Key từng lộ vẫn là cổng mở. [Checklist](docs/RELEASE_CHECKLIST.md)
 
 ---

@@ -12,6 +12,10 @@ Trong 375 lượt bỏ qua của V1.9, 15 do profile thiết bị không áp d�
 
 Migration thứ 18 qua cả cài mới và nâng cấp có snapshot cũ trong PGlite. Chỉ `service_role` được gọi RPC mới. Kịch bản tải cùng NAT đạt 100/100, giới hạn mã lặp, phiên giả, bỏ phiếu và điểm trùng có kiểm tra. Poll và Lesson Builder qua 7 ca Playwright cục bộ, 2 ca bỏ theo profile. [Số đo tải](PERFORMANCE_REPORT.md) · [Log Poll và giáo án](../output/playwright/v191-classroom.log)
 
+### PDF A4
+
+Phiếu Flyers Bộ 2 có 44 câu, tranh kể chuyện, IPA, hướng dẫn tiếng Việt và một QR mẫu, giảm từ 7 xuống 6 trang. Đáp án giảm từ 6 xuống 5 trang. Fixture 32 câu giảm từ 5 xuống 4 trang cho bản học sinh và vẫn tách chuỗi đáp án kiểm thử. Transcript dài được chia thành 2 trang theo ranh giới từ. Đã render bằng Poppler, xem ảnh các trang, trích văn bản để xác nhận số câu, glyph, quyền tách đáp án/transcript và giải mã QR từ raster trang A4. QR kiểm thử trỏ đến miền `example.test`. [Bản in và ảnh](../output/pdf/v191/)
+
 ## V1.9 Release Candidate · 30/11/2026
 
 | Phạm vi | Kết quả đã xác minh |

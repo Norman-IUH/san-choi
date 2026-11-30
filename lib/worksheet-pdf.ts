@@ -17,16 +17,19 @@ export async function renderWorksheet(document: PaperDocument, options: PaperOpt
   const accent = options.colour ? "#24555a" : "#242424";
   const border = options.colour ? "#aec4bf" : "#aaaaaa";
   const fontSize = Number(options.fontSize);
-  const margin = 40;
+  const margin = 36;
+  const lineGap = 1;
+  const answerSpace = Math.max(20, fontSize + 5);
+  const title = options.title || document.title;
   let page = 0, y = margin;
   const width = () => doc.page.width - 2 * margin;
-  const bottom = () => doc.page.height - 51;
+  const bottom = () => doc.page.height - 45;
 
   function height(text: string, size: number, area: number) {
-    return text ? doc.fontSize(size).heightOfString(text, { width: area, lineGap: 2 }) : 0;
+    return text ? doc.fontSize(size).heightOfString(text, { width: area, lineGap }) : 0;
   }
   function text(value: string, x: number, top: number, area: number, size: number, ink = "#222222") {
-    doc.fillColor(ink).fontSize(size).text(value, x, top, { width: area, lineGap: 2 });
+    doc.fillColor(ink).fontSize(size).text(value, x, top, { width: area, lineGap });
     return top + height(value, size, area);
   }
   function newPage(first: boolean) {
@@ -34,16 +37,17 @@ export async function renderWorksheet(document: PaperDocument, options: PaperOpt
     page++;
     y = margin;
     doc.moveTo(margin, bottom() + 9).lineTo(doc.page.width - margin, bottom() + 9).strokeColor(border).stroke();
-    text(`Sân Chơi · ${document.heading} · ${page}`, margin, bottom() + 15, width(), 9, accent);
-    y = text(first ? document.heading : (options.title || document.title), margin, y, width(), first ? 11 : 10, accent) + 7;
+    text(`Sân Chơi · ${document.heading}`, margin, bottom() + 14, width() - 47, 9, accent);
+    doc.fillColor(accent).fontSize(9).text(`Trang ${page}`, doc.page.width - margin - 47, bottom() + 14, { width: 47, align: "right" });
+    y = text(first ? document.heading : title, margin, y, width(), 10, accent) + 6;
     if (!first) return;
-    y = text(options.title || document.title, margin, y, width(), 22, accent) + 10;
+    y = text(title, margin, y, width(), 21, accent) + 8;
     if (options.version === "worksheet" && (document.showStudentFields ?? document.heading !== "Giáo án")) {
       const fields = `Họ tên ${options.student || "____________________"}     Lớp ${options.className || "________"}     Ngày ${options.date || "________"}`;
-      y = text(fields, margin, y, width(), fontSize) + 8;
+      y = text(fields, margin, y, width(), Math.min(12, fontSize)) + 7;
     }
-    if (options.instructions) y = text(options.instructions, margin, y, width(), fontSize) + 8;
-    y += 5;
+    if (options.instructions) y = text(options.instructions, margin, y, width(), fontSize) + 7;
+    y += 3;
   }
 
   function measure(block: PaperBlock, area: number) {
@@ -57,17 +61,17 @@ export async function renderWorksheet(document: PaperDocument, options: PaperOpt
       rows.push({ figures: visible, captionHeight: Math.max(0, ...visible.map(figure => height(figure.label ?? "", 9, colWidth))) });
     }
     const cell = block.grid ? Math.min(19, area / block.grid.width) : 0;
-    const total = height(block.heading ?? "", fontSize + 1, area) + (block.heading ? 5 : 0) +
-      height(block.text ?? "", fontSize, area) + (block.text ? 5 : 0) +
-      rows.reduce((sum, row) => sum + photo + row.captionHeight + 8, 0) +
-      (block.grid ? cell * block.grid.height + 8 : 0) + (block.lines ?? 0) * (fontSize + 9) + 7;
+    const total = height(block.heading ?? "", fontSize + 1, area) + (block.heading ? 3 : 0) +
+      height(block.text ?? "", fontSize, area) + (block.text ? 3 : 0) +
+      rows.reduce((sum, row) => sum + photo + row.captionHeight + 6, 0) +
+      (block.grid ? cell * block.grid.height + 6 : 0) + (block.lines ?? 0) * answerSpace + 6;
     return { total, rows, colWidth, photo, cell };
   }
 
   function draw(block: PaperBlock, x: number, top: number, area: number, layout = measure(block, area)) {
     let rowY = top;
-    if (block.heading) rowY = text(block.heading, x, rowY, area, fontSize + 1, accent) + 5;
-    if (block.text) rowY = text(block.text, x, rowY, area, fontSize) + 5;
+    if (block.heading) rowY = text(block.heading, x, rowY, area, fontSize + 1, accent) + 3;
+    if (block.text) rowY = text(block.text, x, rowY, area, fontSize) + 3;
     for (const row of layout.rows) {
       row.figures.forEach((figure, i) => {
         const image = images.get(figure.path);
@@ -88,7 +92,7 @@ export async function renderWorksheet(document: PaperDocument, options: PaperOpt
         }
         if (figure.label) text(figure.label, imageX, rowY + layout.photo, layout.colWidth, 9);
       });
-      rowY += layout.photo + row.captionHeight + 8;
+      rowY += layout.photo + row.captionHeight + 6;
     }
     if (block.grid) {
       const step = layout.cell;
@@ -101,10 +105,10 @@ export async function renderWorksheet(document: PaperDocument, options: PaperOpt
         if (cell.number) doc.fontSize(6).fillColor(accent).text(cell.number, cx + 1, cy + 1, { lineBreak: false });
         if (cell.value) doc.fontSize(10).fillColor("#222222").text(cell.value, cx, cy + 4, { width: step, align: "center", lineBreak: false });
       }
-      rowY += step * block.grid.height + 8;
+      rowY += step * block.grid.height + 6;
     }
     for (let i = 0; i < (block.lines ?? 0); i++) {
-      rowY += fontSize + 9;
+      rowY += answerSpace;
       doc.moveTo(x, rowY - 3).lineTo(x + area, rowY - 3).strokeColor(border).stroke();
     }
   }
@@ -124,25 +128,57 @@ export async function renderWorksheet(document: PaperDocument, options: PaperOpt
       y += rowHeight + 11;
     }
   } else {
-    for (const [index, block] of document.blocks.entries()) {
-      const size = measure(block, width()).total;
-      const following = document.blocks[index + 1];
-      const sectionHeading = block.heading && !block.text && !block.figures?.length && !block.grid && !block.lines;
-      const keepWithNext = sectionHeading && following ? Math.min(160, measure(following, width()).total) : 0;
-      if (size > 610 && block.text) {
-        const parts = block.text.match(/[^\n]{1,360}(?:\n|$)|[^\n]{1,360}/gu) ?? [];
-        const [first, ...rest] = parts;
-        const pieces = [{ ...block, text: first }, ...rest.map(text => ({ text }))];
-        for (const piece of pieces) {
-          const height = measure(piece, width()).total;
-          if (y + height > bottom()) newPage(false);
-          draw(piece, margin, y, width());
-          y += height;
+    const capacity = bottom() - margin - height(title, 10, width()) - 6;
+    const blocks = document.blocks.flatMap((block, index) => {
+      if (!block.text || measure(block, width()).total <= capacity) return [block];
+      const { heading, text, ...rest } = block;
+      const overhead = measure({ ...rest, heading }, width()).total + 3;
+      const space = Math.max(fontSize * 3, capacity - overhead);
+      const firstSpace = index === 0 ? Math.max(fontSize * 3, Math.min(space, bottom() - y - overhead)) : space;
+      const chunks: string[] = [];
+      let chunk = "";
+      for (const word of text.match(/\r?\n|\S+[^\S\r\n]*/gu) ?? []) {
+        if (chunk.trim() && height(chunk + word, fontSize, width()) > (chunks.length ? space : firstSpace)) {
+          chunks.push(chunk.trim());
+          chunk = "";
         }
-      } else {
-        if (y + size + keepWithNext > bottom()) newPage(false);
-        draw(block, margin, y, width());
-        y += size;
+        chunk += word;
+      }
+      if (chunk.trim()) chunks.push(chunk.trim());
+      return chunks.map((text, index) => ({ ...(index === 0 && { heading }),
+        ...(index === chunks.length - 1 && rest), text }));
+    }).map(block => ({ block, layout: measure(block, width()) }));
+    const sectionHeading = ({ heading, text, figures, grid, lines }: PaperBlock) => heading && !text && !figures?.length && !grid && !lines;
+    const pages = [{ blocks: [] as typeof blocks, used: 0, capacity: bottom() - y }];
+    for (const [index, item] of blocks.entries()) {
+      let current = pages[pages.length - 1];
+      const next = blocks[index + 1];
+      const keepWithNext = next && sectionHeading(item.block) && item.layout.total + next.layout.total <= capacity ? next.layout.total : 0;
+      if (current.used + item.layout.total + keepWithNext > current.capacity) {
+        current = { blocks: [], used: 0, capacity };
+        pages.push(current);
+      }
+      current.blocks.push(item);
+      current.used += item.layout.total;
+    }
+    if (pages.length > 1) {
+      const [previous, last] = pages.slice(-2);
+      while (last.used < last.capacity / 4 && previous.blocks.length > 1) {
+        const lead = previous.blocks.at(-2)!;
+        const count = sectionHeading(lead.block) ? 2 : 1;
+        const moved = previous.blocks.slice(-count);
+        const total = moved.reduce((sum, item) => sum + item.layout.total, 0);
+        if (previous.used - total < last.used + total || last.used + total > last.capacity) break;
+        last.blocks.unshift(...previous.blocks.splice(-count));
+        previous.used -= total;
+        last.used += total;
+      }
+    }
+    for (const [index, page] of pages.entries()) {
+      if (index > 0) newPage(false);
+      for (const { block, layout } of page.blocks) {
+        draw(block, margin, y, width(), layout);
+        y += layout.total;
       }
     }
   }

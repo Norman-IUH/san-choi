@@ -1,12 +1,15 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import QRCode from "qrcode";
+import sharp from "sharp";
 import { worksheet, canPrint, paperOptions, type PaperDocument } from "../lib/worksheet";
-import { renderWorksheet } from "../lib/worksheet-pdf";
+import { renderWorksheet, type PrintImage } from "../lib/worksheet-pdf";
 import { flyerPaper } from "../lib/flyers-paper";
 import { moverPaper } from "../lib/movers-paper";
 import { starterPaper } from "../lib/starters-paper";
 import { demoContent } from "../lib/demo";
+import { cambridgeAudioJobs, cambridgeMaterial } from "../lib/cambridge-papers";
 import transcripts from "../lib/cambridge-transcripts.json";
 
 test("worksheet and teacher key use separate projections", () => {
@@ -71,4 +74,42 @@ test("PDFKit renders a multi-page handout with an embedded Unicode font", async 
     expect(objects).toContain("/FontFile2");
     if (folder) writeFileSync(join(folder, name + ".pdf"), pdf);
   }
+});
+
+test("real mixed Cambridge material prints with original illustrations, IPA, private key and QR", async () => {
+  const paper = cambridgeMaterial("flyers", "reading", undefined, "2")!;
+  const listening = cambridgeMaterial("flyers", "listening", 1, "2")!;
+  const scripts = Object.fromEntries(cambridgeAudioJobs.map(([path, script]) => [path, script]));
+  const student = worksheet(paper.title, paper.template, paper.items, "worksheet", scripts);
+  student.blocks.push({ heading: "Ôn phát âm và mở bài trực tuyến", text: "children /ˈtʃɪldrən/ · third /θɜːd/",
+    figures: [{ path: "qr", label: "Quét mã bằng camera để mở bài luyện." }] });
+  const key = worksheet(paper.title, paper.template, paper.items, "key", scripts);
+  const transcript = worksheet(listening.title, listening.template, listening.items, "transcript", scripts);
+  const longTranscript = { ...transcript, blocks: [{ heading: "Bản nghe đầy đủ", text: cambridgeAudioJobs
+    .filter(([path]) => path.startsWith("/audio/flyers/"))
+    .map(([, script]) => script).join("\n\n") }] };
+  expect(student.blocks.some(block => block.figures?.some(figure => figure.path !== "qr"))).toBe(true);
+  expect(JSON.stringify(student)).not.toContain(transcript.blocks[0].text);
+  const images = new Map<string, PrintImage>();
+  const figures = new Set(student.blocks.flatMap(block => block.figures?.map(figure => figure.path) ?? []));
+  for (const path of figures) {
+    const source = path === "qr" ? await QRCode.toBuffer("https://example.test/samples/cambridge-flyers", { width: 512 })
+      : readFileSync(join("public", path));
+    const { data, info } = await sharp(source).resize({ width: 900, withoutEnlargement: true }).png().toBuffer({ resolveWithObject: true });
+    images.set(path, { bytes: data, width: info.width, height: info.height });
+  }
+  const folder = process.env.WORKSHEET_PDF_EVIDENCE;
+  if (folder) mkdirSync(folder, { recursive: true });
+  for (const [version, document] of [["worksheet", student], ["key", key], ["transcript", transcript]] as const) {
+    const pdf = await renderWorksheet(document, paperOptions.parse({ version, title: "Bờ biển và những chuyến đi",
+      instructions: version === "worksheet" ? "Đọc kỹ yêu cầu mỗi phần. Viết rõ đáp án vào dòng trống." : "" }), images);
+    expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
+    const objects = pdf.toString("latin1");
+    expect(objects).toContain("/FontFile2");
+    if (version === "worksheet") expect(objects.match(/\/Subtype \/Image\b/g)?.length).toBeGreaterThan(1);
+    if (folder) writeFileSync(join(folder, `flyers-${version}.pdf`), pdf);
+  }
+  const long = await renderWorksheet(longTranscript, paperOptions.parse({ fontSize: "16", version: "transcript" }));
+  expect(long.toString("latin1").match(/\/Type \/Page\b/g)?.length).toBeGreaterThan(1);
+  if (folder) writeFileSync(join(folder, "flyers-long-transcript.pdf"), long);
 });
