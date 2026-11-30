@@ -33,8 +33,11 @@ test("two guests vote once, totals update for host and stay hidden until publica
     await expect(guests[0].getByRole("button", { name: "Gửi phiếu" })).toHaveCount(0);
     await expect(page.getByText("Book · 2 (100%)", { exact: true })).toBeVisible({ timeout: 10_000 });
     await page.screenshot({ path: info.outputPath("live-poll.png"), scale: "css", caret: "initial" });
+    await contexts[0].setOffline(true);
     await page.getByRole("button", { name: "Đóng bình chọn" }).click();
     await page.getByRole("button", { name: "Công bố kết quả" }).click();
+    await expect(guests[0].getByRole("heading", { name: "Kết quả bình chọn" })).toHaveCount(0);
+    await contexts[0].setOffline(false);
     await expect(guests[0].getByText("Book · 2 (100%)", { exact: true })).toBeVisible({ timeout: 12_000 });
   } finally { await Promise.all(contexts.map(user => user.close())); }
 });

@@ -16,3 +16,23 @@ Tách dữ liệu demo sang Server Component giảm 40.709 byte JavaScript trên
 1.784 clip từ vựng MP3 chiếm 17.015.436 byte. Giữ nguyên mã hóa và dùng `Cache-Control: public, max-age=86400` cho URL công khai có phiên bản V1.8, từ `max-age=0` trước đó. Thay đổi chỉ áp dụng cho thư mục này. Phaser đã tải động theo trò, ảnh gallery tải theo vùng nhìn, và font Noto Sans phục vụ PDF phía server. Kiểm tra mã cho thấy bộ làm mới phòng dọn timer, listener và subscription khi huỷ; kiểm tra socket Supabase thật vẫn chờ.
 
 [Dữ liệu trước](../output/playwright/v19-perf-before.json) · [Dữ liệu sau](../output/playwright/v19-perf-after.json)
+
+## Tải tổng hợp cục bộ
+
+`node scripts/release-load.mjs` tạo DB tạm bằng PGlite và phát một đợt thao tác cho mỗi kịch bản. Một kết nối SQL cục bộ xử lý hàng đợi, vì vậy các số dưới đây gồm thời gian chờ và thiếu chi phí HTTP, WebSocket, API và nhiều worker. RSS là mức tiến trình Node/PGlite lấy mẫu, từ 342,9 MiB đầu đợt đến đỉnh quan sát 351,9 MiB. Randomizer đo 30 lần tạo tám đội từ danh sách 200 người.
+
+| Kịch bản | Thao tác | p50 / p95 / p99 (ms) | Thao tác/giây | Lỗi ngoài dự kiến |
+|---|---:|---|---:|---:|
+| Mở bài, bucket riêng | 100 | 139,14 / 179,68 / 184,30 | 539,95 | 0 |
+| Nộp bài | 100 | 36,34 / 63,34 / 66,51 | 1.486,70 | 0 |
+| Retry bài đã nộp | 100 | 17,16 / 29,28 / 30,09 | 3.281,71 | 0 |
+| Kiểm tra mã, một bucket | 100 | 14,19 / 29,22 / 30,36 | 3.183,49 | 0 |
+| Vào Live Classroom | 30 | 15,11 / 24,17 / 24,56 | 1.214,88 | 0 |
+| Trả lời Live Classroom | 30 | 19,85 / 25,67 / 25,97 | 1.145,75 | 0 |
+| Vào Live Poll | 50 | 10,21 / 21,97 / 22,52 | 2.210,48 | 0 |
+| Gửi phiếu | 50 | 26,61 / 52,36 / 53,69 | 929,12 | 0 |
+| Chia đội từ 200 người | 30 | 9,98 / 20,22 / 27,21 | 1.100,66 | 0 |
+
+Retry giữ nguyên điểm và số bản ghi. Người thứ 31 ở Live và thứ 51 ở Poll bị từ chối đúng giới hạn. Trong thử nghiệm một bucket, 60/100 yêu cầu kiểm tra mã được chấp nhận, 40/100 bị giới hạn trong cùng phút. Đây là điều kiện cần kiểm tra ở mạng trường hoặc NAT chung trước khi phát hành; quy mô 100 ở bảng áp dụng cho bucket riêng. Live Poll giữ phiếu sau reload và cập nhật kết quả sau khi offline/online qua HTTP fallback trên Chromium desktop và WebKit iPhone mô phỏng. Cần staging được phê duyệt để đo tải và reconnect qua socket Supabase thật.
+
+[Dữ liệu tải](../output/playwright/v19-load.json) · [Ảnh Playwright](../output/playwright/v19-reconnect/)
