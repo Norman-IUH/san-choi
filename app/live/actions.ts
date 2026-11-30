@@ -8,7 +8,7 @@ import { account, check, privilegedDatabase, serverConfigured } from "@/lib/supa
 import { contentSchema, templateSchema } from "@/lib/game";
 import { lessonActivity } from "@/lib/lesson-plan-server";
 import { lessonPlanSchema } from "@/lib/lesson-plan";
-import { attemptLimit } from "@/lib/attempt-rate";
+import { attemptLimit, classroomEntryLimit } from "@/lib/attempt-rate";
 import { joinCodeSchema } from "@/lib/classroom";
 import { studentCodeHash } from "@/lib/student-code";
 import { liveCode, liveCommands, liveGrade } from "@/lib/live";
@@ -54,14 +54,15 @@ export async function joinLive(code:string, studentCode:string) {
   if (limit) return {error:limit};
   const room = await findRoom("code",parsed.data);
   if (!room) return {error:unavailable};
-  if (room.classroom_id) {
-    const codeLimit = await attemptLimit(db,room.id,"student-code");
+  const personal = joinCodeSchema.safeParse(studentCode);
+  const codeHash = personal.success ? studentCodeHash(personal.data) : null;
+  if (room.classroom_id && codeHash) {
+    const codeLimit = await classroomEntryLimit(db,room.classroom_id,`live:${room.id}`,codeHash);
     if (codeLimit) return {error:codeLimit};
   }
-  const personal = joinCodeSchema.safeParse(studentCode);
   const token = await liveGuestToken(parsed.data) ?? randomBytes(32).toString("base64url");
   const {data,error} = await db.rpc("join_live_room",{p_room:room.id,p_hash:studentCodeHash(token),
-    p_code:personal.success ? studentCodeHash(personal.data) : null});
+    p_code:codeHash});
   if (error || data!=="ok") return {error:data==="full" ? "Phòng đã đủ 30 người." : data==="code" ?
     "Nhập mã cá nhân hợp lệ của học sinh trong lớp." : unavailable};
   (await cookies()).set(liveCookie(parsed.data),token,{httpOnly:true,sameSite:"strict",

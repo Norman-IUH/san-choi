@@ -9,7 +9,7 @@ import { mediaUrls } from "@/lib/media-server";
 import { hangmanPattern } from "@/lib/games/word-puzzles";
 import type { Item } from "@/lib/game";
 import { isProductive } from "@/lib/games/productive";
-import { attemptLimit } from "@/lib/attempt-rate";
+import { attemptLimit, classroomEntryLimit } from "@/lib/attempt-rate";
 import { joinCodeSchema } from "@/lib/classroom";
 import { studentCodeHash } from "@/lib/student-code";
 
@@ -104,8 +104,10 @@ export async function startAttempt(id: string, nickname: string, resumeDraftId?:
   if (!assignment) return { error: "Bài tập đã đóng hoặc hết hạn." } as const;
   const { db, data, template, items } = assignment;
   if (resumeDraftId !== undefined && !items[0]?.practice?.starters?.mock) return { error: resumeError } as const;
-  const limitError = await attemptLimit(db, id, data.classroom_id ? "student-code" : "start");
-  if (limitError) return { error: limitError } as const;
+  if (!data.classroom_id) {
+    const limitError = await attemptLimit(db, id, "start");
+    if (limitError) return { error: limitError } as const;
+  }
   const name = z.string().trim().min(1).max(80).safeParse(data.require_name ? nickname : "Ẩn danh");
   if (!name.success) return { error: "Nhập biệt danh từ 1 đến 80 ký tự." } as const;
   const jar = await cookies();
@@ -116,8 +118,11 @@ export async function startAttempt(id: string, nickname: string, resumeDraftId?:
     const code = joinCodeSchema.safeParse(studentCode);
     const denied = { error: "Mã cá nhân không hợp lệ cho bài này. Hãy liên hệ giáo viên." } as const;
     if (!code.success) return denied;
+    const codeHash = studentCodeHash(code.data);
+    const limitError = await classroomEntryLimit(db, data.classroom_id, `assignment:${id}`, codeHash);
+    if (limitError) return { error: limitError } as const;
     const resume = !!token && resumeDraftId !== undefined && draftIdFor(token) === resumeDraftId;
-    const { data: opened, error } = await db.rpc("open_classroom_attempt", { p_assignment: id, p_code_hash: studentCodeHash(code.data),
+    const { data: opened, error } = await db.rpc("open_classroom_attempt", { p_assignment: id, p_code_hash: codeHash,
       p_token: token ?? null, p_resume: resume }).maybeSingle()
       .overrideTypes<{ attempt_id: string | null; issue: string | null; already_completed: boolean }, { merge: false }>();
     if (error) return { error: "Chưa bắt đầu được bài làm. Hãy thử lại." } as const;
@@ -177,7 +182,7 @@ export async function finishAttempt(id: string, values: string[][], expectedDraf
   if (data.classroom_id && (expectedDraftId !== draftIdFor(token) || !await validateClassroomAttempt(assignment, token))) {
     return { error: "Phiên làm bài không còn hiệu lực. Hãy kiểm tra mã với giáo viên." } as const;
   }
-  const limitError = await attemptLimit(db, id, "finish");
+  const limitError = await attemptLimit(db, id, "finish", data.classroom_id ? `classroom:${token}` : undefined);
   if (limitError) return { error: limitError } as const;
   if (parsed.data.length !== items.length) return { error: "Hãy hoàn thành tất cả các mục trước khi nộp." } as const;
   if (parsed.data.some((row, index) => {

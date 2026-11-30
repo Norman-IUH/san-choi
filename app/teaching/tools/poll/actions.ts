@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { attemptLimit } from "@/lib/attempt-rate";
+import { attemptLimit, classroomEntryLimit } from "@/lib/attempt-rate";
 import { joinCodeSchema } from "@/lib/classroom";
 import { liveCode } from "@/lib/live";
 import { pollChoices, pollDraft, pollPhases } from "@/lib/poll";
@@ -67,14 +67,15 @@ export async function joinPoll(code: string, personalCode: string) {
   if (limited) return { error: limited };
   const room = await findPoll("code", parsed.data);
   if (!room) return { error: unavailable };
-  if (room.classroom_id) {
-    const limitedCode = await attemptLimit(db, room.id, "student-code");
+  const personal = joinCodeSchema.safeParse(personalCode);
+  const codeHash = personal.success ? studentCodeHash(personal.data) : null;
+  if (room.classroom_id && codeHash) {
+    const limitedCode = await classroomEntryLimit(db, room.classroom_id, `poll:${room.id}`, codeHash);
     if (limitedCode) return { error: limitedCode };
   }
-  const personal = joinCodeSchema.safeParse(personalCode);
   const token = await pollToken(parsed.data) ?? randomBytes(32).toString("base64url");
   const { data, error } = await db.rpc("join_classroom_poll", { p_poll: room.id, p_hash: studentCodeHash(token),
-    p_code: personal.success ? studentCodeHash(personal.data) : null });
+    p_code: codeHash });
   if (error || data !== "ok") return { error: data === "code" ? "Nhập mã cá nhân hợp lệ của học sinh trong lớp." :
     data === "full" ? "Bình chọn đã đủ 50 người." : unavailable };
   (await cookies()).set(pollCookie(parsed.data), token, { httpOnly: true, sameSite: "strict",

@@ -8,6 +8,10 @@
 
 Trong 375 lượt bỏ qua của V1.9, 15 do profile thiết bị không áp dụng (12 giới hạn theo profile và 3 giới hạn CDP). 360 lượt còn lại thuộc nhóm spec cần tài khoản/backend; trong nhóm này, chỉ chạy tổ hợp thiết bị mà điều kiện trong spec cho phép. Cổng staging bắt buộc gồm teacher/session security, media và từ vựng, 34 mẫu giao/nộp, Cambridge các cấp, chấm thủ công, Lesson Builder, Classroom, xuất báo cáo và Live Classroom. Bổ sung Live Poll qua socket thật vì ca Poll cũ dùng fixture HTTP. Ca ghi âm chỉ áp dụng cho phiên tổng hợp có phê duyệt riêng và vẫn bỏ qua cho đợt này. [Kế hoạch staging](V2_DEPLOYMENT_PLAN.md)
 
+### Mạng trường
+
+Migration thứ 18 qua cả cài mới và nâng cấp có snapshot cũ trong PGlite. Chỉ `service_role` được gọi RPC mới. Kịch bản tải cùng NAT đạt 100/100, giới hạn mã lặp, phiên giả, bỏ phiếu và điểm trùng có kiểm tra. Poll và Lesson Builder qua 7 ca Playwright cục bộ, 2 ca bỏ theo profile. [Số đo tải](PERFORMANCE_REPORT.md) · [Log Poll và giáo án](../output/playwright/v191-classroom.log)
+
 ## V1.9 Release Candidate · 30/11/2026
 
 | Phạm vi | Kết quả đã xác minh |

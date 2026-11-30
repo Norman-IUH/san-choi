@@ -1,5 +1,17 @@
 # Đo hiệu năng V1.9
 
+## RC2 · Mạng trường dùng chung IP
+
+`node scripts/release-load.mjs` chạy RPC và logic tính scope cục bộ. Cả **100/100** lượt mở bài dùng chung scope mạng, lớp và bài giao đạt ngay cả khi có 20 lượt nhập sai cùng một mã trong đợt. 12 lượt nhập sai bị chặn theo scope mã. Một đợt 181 mã khác nhau bị chặn ở lượt thứ 181. Nộp đồng thời cùng phiên và retry giữ đúng 100 kết quả ban đầu. Phiên giả bị từ chối và một mã khác không nhận được phiên đang làm của bạn học.
+
+| Kịch bản SQL | p50 / p95 / p99 (ms) | Thao tác/giây |
+|---|---|---:|
+| Mở bài cùng mạng | 138,39 / 169,83 / 171,93 | 568,40 |
+| Hai lượt nộp đồng thời mỗi phiên | 55,30 / 97,13 / 99,76 | 993,00 |
+| Retry sau khi nộp | 19,96 / 33,15 / 33,92 | 2.922,61 |
+
+PGlite dùng hàng đợi SQL cục bộ. Tải HTTP, WebSocket và ngưỡng theo IP/NAT của Vercel vẫn chờ staging. [Dữ liệu tải RC2](../output/playwright/v191-load.json)
+
 ## Cách đo
 
 Hai bản Next.js production chạy trên loopback với cấu hình Supabase trống. Chromium dùng khung 390 × 844, CPU 4× chậm hơn, độ trễ 100 ms, tải xuống 1,6 Mbps và tải lên 750 Kbps. Mỗi tuyến chạy ba lần với browser context mới. Bảng dùng trung vị từ `scripts/release-perf.mjs`. Đây là dữ liệu trong phòng thử.

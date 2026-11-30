@@ -14,6 +14,7 @@ registerHooks({ resolve(specifier, context, next) {
 const { splitByTeams } = await import("../lib/randomizer/teams.ts");
 const { defaultRandomSource } = await import("../lib/randomizer/random.ts");
 const { parseParticipants } = await import("../lib/randomizer/participants.ts");
+const { classroomEntryScopes } = await import("../lib/student-code.ts");
 const db = await releaseDatabase();
 const rows = async (sql, params = []) => (await db.query(sql, params)).rows;
 const one = async (sql, params = []) => (await rows(sql, params))[0];
@@ -55,28 +56,42 @@ try {
     values ($1,'ABCDABCDABCD','Load',array['One','Two'],'single','open') returning id`, [owner]);
   await db.exec("set role service_role");
 
-  const attempts = await measure("assignmentStartDistinctScopes", 100, async index => {
-    assert.equal((await one("select consume_attempt_limit('student-code',$1) as ok", [code(index)])).ok, true);
-    const opened = await one("select * from open_classroom_attempt($1,$2,null,false)", [assignment, code(index)]);
-    assert.equal(opened.issue, null);
-    assert.ok(opened.attempt_id);
-    return opened.attempt_id;
-  });
+  const allowEntry = async (hash, network = "same-school", target = `assignment:${assignment}`, group = classroom) => (await one(
+    "select consume_classroom_entry($1::text[]) as ok", [classroomEntryScopes("local-qa-only", network, group, target, hash)])).ok;
+  const beforeReset = 60_000 - Date.now() % 60_000;
+  if (beforeReset < 2_000) await new Promise(resolve => setTimeout(resolve, beforeReset + 20));
+  const [attempts, spam] = await Promise.all([
+    measure("assignmentStartSameNetwork", 100, async index => {
+      assert.equal(await allowEntry(code(index)), true);
+      const opened = await one("select * from open_classroom_attempt($1,$2,null,false)", [assignment, code(index)]);
+      assert.equal(opened.issue, null);
+      assert.ok(opened.attempt_id);
+      return opened.attempt_id;
+    }),
+    measure("repeatInvalidCodeSameNetwork", 20, async () => {
+      const hash = "d".repeat(64);
+      if (!await allowEntry(hash)) return false;
+      assert.equal((await one("select * from open_classroom_attempt($1,$2,null,false)", [assignment, hash])).issue, "code");
+      return true;
+    }),
+  ]);
+  assert.equal(spam.filter(Boolean).length, 8);
+  metrics.repeatInvalidCodeSameNetwork.rateLimited = 12;
   assert.equal(new Set(attempts).size, 100);
+  assert.equal((await one("select attempt_id from open_classroom_attempt($1,$2,$3,true)", [assignment, code(1), attempts[0]])).attempt_id, attempts[1]);
+  assert.equal((await one("select valid_classroom_attempt($1,gen_random_uuid()) as ok", [assignment])).ok, false);
+
   await measure("assignmentFinish", 100, async index => {
-    assert.equal((await one("select score from finish_attempt($1,$2,'[]',$3,1)", [assignment, attempts[index], index % 2])).score, index % 2);
+    const finish = () => one("select score from finish_attempt($1,$2,'[]',$3,1)", [assignment, attempts[index], index % 2]);
+    assert.deepEqual(await Promise.all([finish(), finish()]), [{ score: index % 2 }, { score: index % 2 }]);
   });
   await measure("assignmentRetry", 100, async index => {
     assert.equal((await one("select score from finish_attempt($1,$2,'[]',$3,1)", [assignment, attempts[index], 1 - index % 2])).score, index % 2);
   });
   assert.equal((await one("select count(*)::int as n from attempts where assignment_id=$1 and completed_at is not null", [assignment])).n, 100);
-  const beforeReset = 60_000 - Date.now() % 60_000;
-  if (beforeReset < 1_000) await new Promise(resolve => setTimeout(resolve, beforeReset + 20));
-  const allowed = await measure("sharedStudentCodeBucket", 100, async () => (await one(
-    "select consume_attempt_limit('student-code',$1) as ok", ["f".repeat(64)])).ok);
-  metrics.sharedStudentCodeBucket.accepted = allowed.filter(Boolean).length;
-  metrics.sharedStudentCodeBucket.rateLimited = allowed.filter(value => !value).length;
-  assert.equal(metrics.sharedStudentCodeBucket.accepted, 60);
+  const rotating = await measure("rotatingCodesOneNetwork", 181, index => allowEntry(code(index), "rotating-qa", "qa-target", "qa-class"));
+  assert.equal(rotating.filter(Boolean).length, 180);
+  metrics.rotatingCodesOneNetwork.rateLimited = 1;
 
   await measure("liveJoin", 30, async index => {
     assert.equal((await one("select join_live_room($1,$2,null) as status", [live, code(index)])).status, "ok");
@@ -84,6 +99,7 @@ try {
   assert.equal((await one("select join_live_room($1,$2,null) as status", [live, code(30)])).status, "full");
   await db.query("update live_players set ready=true where room_id=$1", [live]);
   assert.equal((await one("select control_live_room($1,$2,'start',0) as ok", [live, owner])).ok, true);
+  assert.equal((await one("select submit_live_answer($1,$2,0,array[0::smallint],true) as status", [live, "a".repeat(64)])).status, "denied");
   await measure("liveAnswer", 30, async index => {
     await one("select submit_live_answer($1,$2,0,array[0::smallint],true)", [live, code(index)]);
   });
@@ -94,6 +110,7 @@ try {
     assert.equal((await one("select join_classroom_poll($1,$2,null) as status", [poll, code(index)])).status, "ok");
   });
   assert.equal((await one("select join_classroom_poll($1,$2,null) as status", [poll, code(50)])).status, "full");
+  assert.equal((await one("select vote_classroom_poll($1,$2,array[0::smallint]) as status", [poll, "a".repeat(64)])).status, "denied");
   await measure("pollVote", 50, async index => {
     assert.equal((await one("select vote_classroom_poll($1,$2,array[0::smallint]) as status", [poll, code(index)])).status, "ok");
   });
@@ -109,6 +126,6 @@ try {
   await db.close();
   const directory = new URL("../output/playwright/", import.meta.url);
   await mkdir(directory, { recursive: true });
-  await writeFile(new URL("v19-load.json", directory), JSON.stringify(metrics, null, 2) + "\n");
+  await writeFile(new URL("v191-load.json", directory), JSON.stringify(metrics, null, 2) + "\n");
   console.table(metrics);
 }

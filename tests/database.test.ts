@@ -6,7 +6,7 @@ import { activitySearchTerm } from "../lib/activity-search";
 import { releaseDatabase, releaseMigrations } from "../scripts/release-database.mjs";
 
 test("all shipped migrations install in order and protect storage and public tables", async () => {
-  expect(releaseMigrations.length).toBeGreaterThanOrEqual(17);
+  expect(releaseMigrations.length).toBeGreaterThanOrEqual(18);
   const db = await releaseDatabase();
   try {
     expect((await db.query(`select relname from pg_class where relnamespace='public'::regnamespace
@@ -18,6 +18,10 @@ test("all shipped migrations install in order and protect storage and public tab
     ]));
     expect((await db.query("select id,public from storage.buckets order by id")).rows)
       .toEqual([{ id: "practice-voice", public: false }, { id: "teaching-media", public: false }]);
+    expect((await db.query(`select rolname,has_function_privilege(rolname,'public.consume_classroom_entry(text[])','execute') as allowed
+      from pg_roles where rolname in ('anon','authenticated','service_role') order by rolname`)).rows).toEqual([
+      { rolname: "anon", allowed: false }, { rolname: "authenticated", allowed: false }, { rolname: "service_role", allowed: true },
+    ]);
     const owner = "11111111-1111-4111-8111-111111111111";
     const other = "22222222-2222-4222-8222-222222222222";
     const path = owner + "/test.webp";

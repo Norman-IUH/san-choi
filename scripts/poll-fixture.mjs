@@ -18,7 +18,7 @@ export async function createPollFixture(teacher, classroom, student) {
   `);
   const migrationNames = await readdir("supabase/migrations");
   for (const suffix of ["_foundation.sql", "_attempt_rate_limits.sql", "_english_learning_library.sql", "_lesson_builder.sql",
-    "_classroom_roster.sql", "_classroom_assignments.sql", "_classroom_live_poll.sql", "_lesson_classroom_tool_steps.sql"]) {
+    "_classroom_roster.sql", "_classroom_assignments.sql", "_classroom_live_poll.sql", "_lesson_classroom_tool_steps.sql", "_classroom_access_limits.sql"]) {
     const name = migrationNames.find(file => file.endsWith(suffix));
     if (!name) throw Error("Missing fixture migration " + suffix);
     await db.exec(await readFile("supabase/migrations/" + name, "utf8"));
@@ -67,6 +67,7 @@ export async function createPollFixture(teacher, classroom, student) {
           const data = await body();
           const commands = {
             consume_attempt_limit: ["$1,$2", [data.p_operation, data.p_scope]],
+            consume_classroom_entry: ["$1::text[]", [data.p_scopes]],
             join_classroom_poll: ["$1,$2,$3", [data.p_poll, data.p_hash, data.p_code]],
             vote_classroom_poll: ["$1,$2,$3::smallint[]", [data.p_poll, data.p_hash, data.p_choices]],
             poll_voter_valid: ["$1,$2", [data.p_poll, data.p_voter]],
