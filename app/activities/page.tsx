@@ -5,6 +5,7 @@ import { account, check } from "@/lib/supabase";
 import { isTemplate, templates } from "@/lib/game";
 import { changeFolder } from "./actions";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { activitySearchTerm } from "@/lib/activity-search";
 
 const views = [
   ["all", "Tất cả hoạt động", Library], ["folder", "Thư mục", Folder], ["favorite", "Yêu thích", Heart],
@@ -16,7 +17,7 @@ export default async function Activities({ searchParams }: { searchParams: Promi
   const { folder, view = "all", sort = "updated_at", layout = "grid", template } = query;
   const page = Math.max(1, Math.min(10000, parseInt(query.page ?? "") || 1));
   const term = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
-  const safeTerm = term.replace(/[^\p{L}\p{M}\p{N} ]/gu, " ").trim();
+  const safeTerm = activitySearchTerm(term);
   let items = db.from("activities").select("id,title,description,template,subject,grade,draft,favorite,updated_at,folder_id", { count: "exact" });
   items = view === "trash" ? items.not("deleted_at", "is", null) : items.is("deleted_at", null);
   if (view === "favorite") items = items.eq("favorite", true);

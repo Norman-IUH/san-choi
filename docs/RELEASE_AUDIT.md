@@ -1,0 +1,18 @@
+# Đối chiếu Release Candidate V1.9
+
+Baseline cục bộ `a698644`. `master` tại `fb3ebda` là tổ tiên, với 81 commit trên nhánh tính năng ở baseline. Thư mục có 17 migration. Kho từ có 444 mục và 1.784 MP3 từ, ví dụ và hội thoại. Phonics và Cambridge có clip riêng.
+
+| Phạm vi | Mã và kiểm thử đối chiếu |
+|---|---|
+| V1.1–V1.2 · Auth, hoạt động, thư mục, bài giao và kết quả | `lib/supabase.ts`, `app/activities`, `app/play`, `app/results`, `tests/database.test.ts`, `foundation.spec.ts`, `teacher.spec.ts`, `session-security.spec.ts` |
+| V1.3–V1.4D · 34 mẫu và media | Registry, schema, scoring, Player và 34 ảnh gameplay. `game.test.ts`, `demo.spec.ts`, các spec Word, Puzzle, Arcade và Game Shell |
+| V1.5–V1.5C3 · Kho từ, kỹ năng và Cambridge | `app/library`, `app/samples/cambridge*`, các bài test Practice, Assessment và Cambridge |
+| V1.6A–V1.6C · PDF, QR, XLSX, lớp và Realtime | `app/teaching/print`, `app/classrooms`, `app/live`, `teaching-tools.spec.ts`, `classroom-hosted.spec.ts`, `live-hosted.spec.ts`, PGlite |
+| V1.7 · 15 công cụ lớp | `ClassroomToolsCatalog.tsx`, các spec Randomizer/Classroom, fixture loopback và PGlite |
+| V1.8 · Nội dung và quy trình giáo viên | `vocabulary:check`, các test Cambridge Bộ 2, English Learning, Pronunciation, Phonics và Vocabulary Management |
+
+Đối chiếu này xác nhận nơi triển khai và tồn tại ca kiểm thử. Kết quả chạy lại và phạm vi chưa nghiệm thu được cập nhật trong [TEST_RESULTS](TEST_RESULTS.md).
+
+## Lỗi đã sửa
+
+1. Bộ lọc hoạt động và cộng đồng đổi dấu gạch nối và dấu nháy trong tên thành khoảng trắng trước khi truy vấn, nên không tìm được dạng gốc như `T-shirt`. Hai trang dùng chung cách chuẩn hóa NFC và giữ dấu câu cần thiết. PGlite xác minh kết quả `ILIKE` và bộ lọc loại ký hiệu wildcard do người dùng nhập.

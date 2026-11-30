@@ -2,6 +2,7 @@ import { test, expect } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { cambridgeMaterial } from "../lib/cambridge-papers";
+import { activitySearchTerm } from "../lib/activity-search";
 
 test("migration provisions accounts, locks teacher rows and allows one authoritative completion", async () => {
   const db = new PGlite();
@@ -29,6 +30,9 @@ test("migration provisions accounts, locks teacher rows and allows one authorita
     const folder = (await db.query<{id: string}>("insert into folders(name) values ('Một') returning id")).rows[0].id;
     const activity = (await db.query<{id: string}>(
       "insert into activities(title,template,content,folder_id) values ('Câu hỏi','quiz','[]',$1) returning id", [folder])).rows[0].id;
+    expect((await db.query("select 'T-shirt và Hoa’s book' ilike $1 as matched", [`%${activitySearchTerm("T-shirt")}%`])).rows)
+      .toEqual([{ matched: true }]);
+    expect(activitySearchTerm("  Hoa’s   book %_*  ")).toBe("Hoa’s book");
     expect((await db.query("select * from activity_versions")).rows).toHaveLength(1);
     await expect(db.query("update profiles set role='admin'")).rejects.toThrow(/permission denied/);
     await session(other);
