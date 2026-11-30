@@ -74,3 +74,30 @@ test("private responses are frame-restricted and failed auth callbacks are not c
   expect(results.status()).toBe(307);
   expect(results.headers()["content-security-policy"]).toBe("frame-ancestors 'none'");
 });
+
+test("opt-in diagnostics record only numeric web vitals in the tab", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium" || process.env.NEXT_PUBLIC_RELEASE_DIAGNOSTICS !== "1", "Requires opt-in and Chromium Event Timing.");
+  await page.addInitScript(() => {
+    new PerformanceObserver(list => {
+      if (list.getEntries().length) performance.mark("qa:lcp-candidate");
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+  });
+  await page.goto("/samples/learning/pictures");
+  await expect.poll(() => page.evaluate(() => performance.getEntriesByName("qa:lcp-candidate").length)).toBeGreaterThan(0);
+  const pronunciation = page.getByText("Ví dụ và phát âm", { exact: true }).first();
+  await pronunciation.evaluate(element => element.addEventListener("click", () => {
+    const deadline = performance.now() + 55;
+    // Chromium can omit fast input samples. Exercise a real interaction above its sampling threshold.
+    while (performance.now() < deadline) { /* simulated work */ }
+  }, { once: true }));
+  await pronunciation.click();
+  await expect(page.getByRole("button", { name: /Nghe từ/ }).first()).toBeVisible();
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  const metrics = () => page.evaluate(() => Object.fromEntries(performance.getEntriesByType("mark")
+    .filter(entry => entry.name.startsWith("sanchoi:")).map(entry => [entry.name, (entry as PerformanceMark).detail])));
+  await expect.poll(metrics).toEqual({ "sanchoi:LCP": expect.any(Number), "sanchoi:INP": expect.any(Number), "sanchoi:CLS": expect.any(Number) });
+});

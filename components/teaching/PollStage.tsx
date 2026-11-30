@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, useTransition } from "react";
 import { controlPoll, joinPoll, refreshPollGuest, refreshPollHost, submitPoll } from "@/app/teaching/tools/poll/actions";
 import type { PollState } from "@/lib/poll";
 import { useRoomRefresh } from "@/components/useRoomRefresh";
+import { recordReleaseMetric } from "@/lib/release-metrics";
 
 export function PollStage({ host, code, requiresCode, initial }: {
   host?: string; code: string; requiresCode?: boolean; initial: PollState | null;
@@ -30,7 +31,10 @@ export function PollStage({ host, code, requiresCode, initial }: {
         revision.current++;
         if (next.state !== undefined) setState(next.state);
         if (next.error) setError(next.error);
-      } catch { setError("Mất kết nối. Hãy thử lại."); }
+      } catch {
+        recordReleaseMetric("api-error-count", 1);
+        setError("Mất kết nối. Hãy thử lại.");
+      }
     });
   }
 

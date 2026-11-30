@@ -8,7 +8,7 @@ const output = process.argv[2];
 if (!output) throw new Error("Provide an output JSON path.");
 const base = "http://127.0.0.1:3053";
 const media = "/audio/vocabulary/v18/kids/book-word-uk.mp3";
-const paths = ["/", "/demo/quiz", "/demo/maze-chase", "/samples/pronunciation"];
+const paths = ["/", "/demo/quiz", "/demo/maze-chase", "/samples/pronunciation", "/samples/learning/pictures"];
 const env = { ...process.env, NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", SUPABASE_SECRET_KEY: "",
   VOICE_RECORDING_ENABLED: "0", VOICE_RECORDING_RELEASE_APPROVED: "0", APP_URL: base, VERCEL_ENV: "" };
 if (await fetch(base).then(() => true, () => false)) throw new Error("Port 3053 is in use.");
@@ -28,6 +28,14 @@ try {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       try {
         const page = await context.newPage();
+        const api = { apiHttpErrors: 0, apiRateLimited: 0, apiNetworkErrors: 0 };
+        const appApi = request => ["fetch", "xhr"].includes(request.resourceType()) && new URL(request.url()).origin === base;
+        page.on("response", response => {
+          if (!appApi(response.request())) return;
+          if (response.status() >= 400) api.apiHttpErrors++;
+          if (response.status() === 429) api.apiRateLimited++;
+        });
+        page.on("requestfailed", request => { if (appApi(request)) api.apiNetworkErrors++; });
         const cdp = await context.newCDPSession(page);
         await cdp.send("Network.enable");
         await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 100, downloadThroughput: 200_000, uploadThroughput: 93_750 });
@@ -44,7 +52,7 @@ try {
         const response = await page.goto(base + path, { waitUntil: "load" });
         if (!response?.ok()) throw new Error(`Navigation failed: ${path}`);
         await setTimeout(800);
-        samples.push(await page.evaluate(() => {
+        const timing = await page.evaluate(() => {
           const all = performance.getEntriesByType("resource");
           const scripts = all.filter(entry => new URL(entry.name).pathname.endsWith(".js"));
           const navigation = performance.getEntriesByType("navigation")[0];
@@ -63,7 +71,8 @@ try {
             lcpMs: Math.round(lcpMs), cls: Number(cls.toFixed(4)),
             loadMs: Math.round(navigation.loadEventEnd), heapBytes: performance.memory?.usedJSHeapSize ?? null,
           };
-        }));
+        });
+        samples.push({ ...timing, ...api });
       } finally {
         await context.close();
       }

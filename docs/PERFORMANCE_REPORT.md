@@ -1,5 +1,11 @@
 # Đo hiệu năng V1.9
 
+## RC2 · Từ điển tranh và chẩn đoán cục bộ
+
+Cùng cấu hình Chromium 390 × 844, CPU 4× chậm hơn và tải xuống 1,6 Mbps. Chỉ ảnh đầu tiên của mỗi cấp được tải sớm. Ba mẫu trước và sau cho LCP trung vị **940 → 756 ms**, FCP **784 → 756 ms**, tổng thời gian load **1.364 → 1.355 ms**. CLS bằng 0, JavaScript nén giữ 153.518 byte trên trang từ điển và 147.271 byte trên trang chủ khi tắt chẩn đoán. Clip đầu của Flyers Bộ 1 giảm từ 3.319.790 byte xuống 452.023 byte; giữ WAV cho đường dẫn cũ. Các số này là mẫu trong phòng thử. [Trước](../output/playwright/v191-perf-before.json) · [Sau](../output/playwright/v191-perf-final.json)
+
+`NEXT_PUBLIC_RELEASE_DIAGNOSTICS=1` bật chẩn đoán theo đích build. Trong DevTools có thể đọc các mark `sanchoi:LCP`, `sanchoi:INP`, `sanchoi:CLS`, `sanchoi:api-error-count`, `sanchoi:api-recovery-ms`, `sanchoi:socket-disconnect-count` và `sanchoi:socket-reconnect-ms`. Mỗi mark giữ một con số trong tab. Không có endpoint telemetry, ID người dùng, URL, mã, đáp án hay lưu trữ dài hạn. Harness Playwright đếm lỗi HTTP, 429 và lỗi mạng cùng origin cho fetch/XHR. Playwright đã xác nhận ba Web Vitals bằng thao tác tổng hợp và phân biệt khôi phục HTTP cục bộ với socket thật. [Log Web Vitals](../output/playwright/v191-diagnostics-stable.log) · [Log fallback](../output/playwright/v191-diagnostics.log)
+
 ## RC2 · Mạng trường dùng chung IP
 
 `node scripts/release-load.mjs` chạy RPC và logic tính scope cục bộ. Cả **100/100** lượt mở bài dùng chung scope mạng, lớp và bài giao đạt ngay cả khi có 20 lượt nhập sai cùng một mã trong đợt. 12 lượt nhập sai bị chặn theo scope mã. Một đợt 181 mã khác nhau bị chặn ở lượt thứ 181. Nộp đồng thời cùng phiên và retry giữ đúng 100 kết quả ban đầu. Phiên giả bị từ chối và một mã khác không nhận được phiên đang làm của bạn học.

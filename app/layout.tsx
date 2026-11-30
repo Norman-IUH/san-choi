@@ -10,8 +10,10 @@ export const metadata: Metadata = {
   description: "Tạo trò chơi học tập, giao bài và theo dõi kết quả.",
 };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const Vitals = process.env.NEXT_PUBLIC_RELEASE_DIAGNOSTICS === "1" ? (await import("@/components/ReleaseVitals")).ReleaseVitals : null;
   return <html lang="vi" data-scroll-behavior="smooth"><body>
+    {Vitals && <Vitals/>}
     <a className="skip" href="#main">Đến nội dung</a>
     <header className="site-header"><div className="header-inner">
       <Link className="brand" href="/"><span><Blocks size={22}/></span>Sân Chơi</Link>

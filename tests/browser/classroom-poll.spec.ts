@@ -1,10 +1,29 @@
 import { expect, test, type Page } from "@playwright/test";
 
 test.use({ trace: "off" });
-test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Dùng fixture loopback.");
+const fixtureCookie = process.env.RANDOMIZER_FIXTURE_COOKIE;
+
+const stagingPreview = (baseURL?: string) => baseURL && baseURL === process.env.E2E_STAGING_ORIGIN &&
+  /^https:\/\/san-choi-[a-z0-9-]+\.vercel\.app$/.test(baseURL) && process.env.E2E_TEACHER_EMAIL && process.env.E2E_TEACHER_PASSWORD;
 
 test("two guests vote once, totals update for host and stay hidden until publication", async ({ page, context, browser, baseURL }, info) => {
-  await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+  const hosted = !fixtureCookie && Boolean(stagingPreview(baseURL));
+  test.skip(!fixtureCookie && !hosted, "Requires loopback or approved Vercel staging preview and synthetic teacher.");
+  if (fixtureCookie) {
+    await context.addCookies([{ name: "sb-127-auth-token", value: fixtureCookie, url: baseURL!, sameSite: "Lax" }]);
+  } else {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(process.env.E2E_TEACHER_EMAIL!);
+    const password = page.getByLabel("Mật khẩu");
+    await password.fill(process.env.E2E_TEACHER_PASSWORD!);
+    try {
+      await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Hoạt động của tôi" })).toBeVisible();
+    } catch (failure) {
+      if (await password.isVisible()) await password.clear();
+      throw failure;
+    }
+  }
   await page.goto("/teaching/tools/poll");
   await page.getByLabel("Câu hỏi", { exact: true }).fill("Which words do you remember?");
   await page.getByLabel("Kiểu bình chọn", { exact: true }).selectOption("multiple");
@@ -21,6 +40,7 @@ test("two guests vote once, totals update for host and stay hidden until publica
     async function vote(guest: Page, choices: string[]) {
       await guest.goto("/poll/" + code);
       await guest.getByRole("button", { name: "Tham gia", exact: true }).click();
+      if (hosted) await expect(guest.getByText("Đã kết nối trực tiếp", { exact: true })).toBeVisible();
       for (const choice of choices) await guest.getByRole("checkbox", { name: choice, exact: true }).check();
       await guest.getByRole("button", { name: "Gửi phiếu" }).click();
       await expect(guest.getByText("Đã nhận phiếu của bạn.")).toBeVisible();
@@ -34,17 +54,27 @@ test("two guests vote once, totals update for host and stay hidden until publica
     await expect(page.getByText("Book · 2 (100%)", { exact: true })).toBeVisible({ timeout: 10_000 });
     await page.screenshot({ path: info.outputPath("live-poll.png"), scale: "css", caret: "initial" });
     await contexts[0].setOffline(true);
+    const metric = (name: string) => guests[0].evaluate(name =>
+      (performance.getEntriesByName(name, "mark").at(-1) as PerformanceMark | undefined)?.detail ?? 0, "sanchoi:" + name);
+    if (!hosted && process.env.NEXT_PUBLIC_RELEASE_DIAGNOSTICS === "1") {
+      await expect.poll(() => metric("api-error-count"), { timeout: 9_000 }).toBeGreaterThan(0);
+    }
     await page.getByRole("button", { name: "Đóng bình chọn" }).click();
     await page.getByRole("button", { name: "Công bố kết quả" }).click();
+    if (hosted) await expect(guests[1].getByText("Đã nhận cập nhật trực tiếp", { exact: true })).toBeVisible();
     await expect(guests[0].getByRole("heading", { name: "Kết quả bình chọn" })).toHaveCount(0);
     await contexts[0].setOffline(false);
     await expect(guests[0].getByText("Book · 2 (100%)", { exact: true })).toBeVisible({ timeout: 12_000 });
+    if (!hosted && process.env.NEXT_PUBLIC_RELEASE_DIAGNOSTICS === "1") {
+      await expect.poll(() => metric("api-recovery-ms")).toBeGreaterThan(0);
+      expect(await metric("socket-reconnect-ms")).toBe(0);
+    }
   } finally { await Promise.all(contexts.map(user => user.close())); }
 });
 
 test("class polls require a personal code and keep a single ballot across browsers", async ({ page, context, browser, baseURL }, info) => {
-  test.skip(info.project.name !== "desktop");
-  await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+  test.skip(info.project.name !== "desktop" || !fixtureCookie);
+  await context.addCookies([{ name: "sb-127-auth-token", value: fixtureCookie!, url: baseURL!, sameSite: "Lax" }]);
   await page.goto("/teaching/tools/poll");
   await page.getByLabel("Câu hỏi", { exact: true }).fill("Bắt đầu chưa?");
   await page.getByLabel("Kiểu bình chọn", { exact: true }).selectOption("yes_no");

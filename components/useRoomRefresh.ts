@@ -2,6 +2,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
+import { recordReleaseMetric } from "@/lib/release-metrics";
 
 let roomClient: ReturnType<typeof createClient> | undefined;
 
@@ -12,14 +13,29 @@ export function useRoomRefresh(topic: string | undefined, load: (isCurrent: () =
     let disposed = false;
     let running = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let subscribed = false;
+    let disconnectedAt: number | undefined;
+    let failedRefreshAt: number | undefined;
     const refresh = () => {
       if (disposed || running || timer) return;
       timer = setTimeout(async () => {
         timer = undefined;
         if (disposed) return;
         running = true;
-        try { await load(() => !disposed); }
-        catch { if (!disposed) setConnection("Đang thử kết nối lại"); }
+        try {
+          await load(() => !disposed);
+          if (!disposed && failedRefreshAt !== undefined) {
+            recordReleaseMetric("api-recovery-ms", performance.now() - failedRefreshAt);
+            failedRefreshAt = undefined;
+            setConnection(subscribed ? "Đã kết nối trực tiếp" : "Đang đồng bộ định kỳ");
+          }
+        } catch {
+          if (!disposed) {
+            recordReleaseMetric("api-error-count", 1);
+            failedRefreshAt ??= performance.now();
+            setConnection("Đang thử kết nối lại");
+          }
+        }
         finally { running = false; }
       }, 250);
     };
@@ -34,8 +50,20 @@ export function useRoomRefresh(topic: string | undefined, load: (isCurrent: () =
       refresh();
     }).subscribe(status => {
       if (disposed) return;
-      setConnection(status === "SUBSCRIBED" ? "Đã kết nối trực tiếp" : "Đang đồng bộ định kỳ");
-      if (status === "SUBSCRIBED") refresh();
+      if (status === "SUBSCRIBED") {
+        if (disconnectedAt !== undefined) recordReleaseMetric("socket-reconnect-ms", performance.now() - disconnectedAt);
+        disconnectedAt = undefined;
+        subscribed = true;
+        setConnection("Đã kết nối trực tiếp");
+        refresh();
+      } else {
+        if (subscribed) {
+          disconnectedAt = performance.now();
+          recordReleaseMetric("socket-disconnect-count", 1);
+        }
+        subscribed = false;
+        setConnection("Đang đồng bộ định kỳ");
+      }
     });
     const interval = setInterval(refresh, intervalMs);
     window.addEventListener("online", refresh);

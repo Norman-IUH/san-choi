@@ -5,6 +5,7 @@ import {answerLive,controlLive,joinLive,readyLive,refreshGuest,refreshHost} from
 import type {LiveCommand,LiveState} from "@/lib/live";
 import {LiveRanking} from "./LiveRanking";
 import {useRoomRefresh} from "./useRoomRefresh";
+import {recordReleaseMetric} from "@/lib/release-metrics";
 
 export function LiveStage({host,code,initial}:{host?:string;code?:string;initial:LiveState|null}) {
   const [state,setState]=useState(initial);
@@ -23,7 +24,10 @@ export function LiveStage({host,code,initial}:{host?:string;code?:string;initial
         const response=await action();
         if (response.error) setError(response.error);
         if (response.state!==undefined) setState(response.state);
-      } catch { setError("Chưa kết nối được. Hãy thử lại."); }
+      } catch {
+        recordReleaseMetric("api-error-count", 1);
+        setError("Chưa kết nối được. Hãy thử lại.");
+      }
     });
   }
   if (!state) return <form className="panel stack" onSubmit={event=>{
