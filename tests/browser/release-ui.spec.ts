@@ -45,3 +45,13 @@ test("mobile navigation exposes every link and the skip link moves keyboard focu
   });
   expect(contrast).toBeGreaterThanOrEqual(4.5);
 });
+
+test("template gallery filters hydrated cards and keeps demo links", async ({ page }) => {
+  await page.goto("/#mau");
+  await expect(page.locator(".game-gallery .template-card")).toHaveCount(34);
+  await page.getByLabel("Nhóm trò chơi").selectOption("arcade");
+  await expect(page.locator(".game-gallery .template-card")).toHaveCount(7);
+  await page.getByRole("searchbox", { name: "Tìm mẫu" }).fill("lantern");
+  await expect(page.getByRole("link", { name: /Lantern Fair/ })).toHaveAttribute("href", "/demo/balloon-pop");
+  await expect(page.locator(".game-gallery .template-card")).toHaveCount(1);
+});

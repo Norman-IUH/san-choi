@@ -15,6 +15,7 @@ const config: NextConfig = {
         { key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/play/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/live/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/audio/vocabulary/v18/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
     ];
   },
 };
