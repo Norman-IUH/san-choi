@@ -8,6 +8,10 @@
 
 [Next.js trên Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) · [Supabase local development](https://supabase.com/docs/guides/local-development) · [Supabase Auth SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs)
 
+## Kiểm tra cấu hình của nhánh RC
+
+`.env.example` liệt kê biến URL, API, origin, Single Teacher và ghi âm. `supabase/config.toml` cho phép đăng ký trong môi trường CLI phát triển. Với production, thiết lập Auth phải được kiểm tra trên project mục tiêu và tắt đăng ký công khai; cấu hình CLI local không xác nhận cấu hình Dashboard. `next.config.ts` tắt `poweredByHeader`, có tracing cho font/ảnh PDF và dùng `frame-ancestors 'none'` ngoài route embed công khai. Repo dùng preset Next.js của Vercel. Tài liệu này dùng dữ liệu cục bộ, chưa đọc cấu hình project triển khai.
+
 ## Diễn tập migration V1.9
 
 1. So danh sách migration đã áp dụng với 17 file SQL đã sắp theo timestamp. Kiểm tra cả tên và phiên bản. Dừng khi gặp migration thiếu, ngoài danh sách hoặc sai thứ tự. Giữ các file đã áp dụng để dự án cũ có thể nâng cấp.

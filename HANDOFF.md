@@ -9,7 +9,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 - **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
 - **Phiên bản chức năng trong nhánh:** V1.8G gồm 34 mẫu game, 15 công cụ lớp, 444 mục từ, 88 Cambridge Parts và 18 Mock Tests. Chạy production cần cổng phát hành riêng.
 - **Mốc hiện tại:** V1.9 RC trên nhánh `feat/v19-release-candidate`, baseline V1.8 `a698644`. [Đối chiếu](docs/RELEASE_AUDIT.md)
-- **Checkpoint hiện tại:** V1.9H đã tổng hợp kết quả năm profile, xử lý lỗi danh sách tham gia lúc hydration và lưu ảnh giao diện/PDF. Tiếp theo V1.9I hoàn thiện bàn giao triển khai. [Kết quả](docs/TEST_RESULTS.md) · [Số đo](docs/PERFORMANCE_REPORT.md)
+- **Checkpoint hiện tại:** V1.9I đã đối chiếu nhánh, kích thước build và chuẩn bị runbook triển khai/rollback. Tiếp theo V1.9J chốt bằng chứng và quyết định phát hành. [Kết quả](docs/TEST_RESULTS.md) · [Kế hoạch V2.0](docs/V2_DEPLOYMENT_PLAN.md)
 - **Giới hạn phát hành:** 17 migration đã qua fresh/upgrade cục bộ. Socket Supabase thật, thiết bị vật lý, tải qua mạng và phục hồi từ backup vẫn chờ. [Checklist](docs/RELEASE_CHECKLIST.md)
 
 ---
