@@ -38,5 +38,5 @@ export async function POST(request: Request) {
   const { error } = await bucket.upload(path, clean, { contentType: kind === "image" ? "image/webp" : mime, upsert: false });
   if (error) return Response.json({ error: "Chưa tải lên được tệp." }, { status: 502 });
   const { data } = await bucket.createSignedUrl(path, 3600);
-  return Response.json({ path, url: data?.signedUrl });
+  return Response.json({ path, url: data?.signedUrl }, { headers: { "Cache-Control": "private, no-store" } });
 }

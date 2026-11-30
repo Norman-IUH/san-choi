@@ -12,5 +12,5 @@ export async function GET(request: NextRequest) {
     }
     if (data.user) await db.auth.signOut({ scope: "local" });
   }
-  return NextResponse.redirect(urlFor("/login?message=failed"));
+  return NextResponse.redirect(urlFor("/login?message=failed"), { headers: { "Cache-Control": "private, no-store" } });
 }

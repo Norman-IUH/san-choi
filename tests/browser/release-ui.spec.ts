@@ -55,3 +55,13 @@ test("template gallery filters hydrated cards and keeps demo links", async ({ pa
   await expect(page.getByRole("link", { name: /Lantern Fair/ })).toHaveAttribute("href", "/demo/balloon-pop");
   await expect(page.locator(".game-gallery .template-card")).toHaveCount(1);
 });
+
+test("private responses are frame-restricted and failed auth callbacks are not cacheable", async ({ request }) => {
+  const callback = await request.get("/auth/callback", { maxRedirects: 0 });
+  expect(callback.status()).toBe(307);
+  expect(callback.headers()["cache-control"]).toBe("private, no-store");
+  expect(new URL(callback.headers().location).pathname).toBe("/login");
+  const results = await request.get("/results", { maxRedirects: 0 });
+  expect(results.status()).toBe(307);
+  expect(results.headers()["content-security-policy"]).toBe("frame-ancestors 'none'");
+});

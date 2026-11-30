@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { contentSchema, grade, makePlayItems, missedReview, templateSchema } from "@/lib/game";
-import { allowedTeacher, database, privilegedDatabase, serverConfigured } from "@/lib/supabase";
+import { account, allowedTeacher, privilegedDatabase, serverConfigured } from "@/lib/supabase";
 import { mediaUrls } from "@/lib/media-server";
 import { hangmanPattern } from "@/lib/games/word-puzzles";
 import type { Item } from "@/lib/game";
@@ -64,16 +64,14 @@ export async function refreshLessonMedia(source: "assignment" | "activity" | "re
     return stillOpen && stillInProgress.data && (!data.classroom_id || await validateClassroomAttempt(assignment, token!)) ? fresh : null;
   }
   if (source !== "activity" && source !== "resource" && source !== "embed") return null;
-  const db = source === "activity" ? await database() : privilegedDatabase();
+  const teacher = source === "activity" ? await account(true) : null;
+  const db = teacher?.db ?? privilegedDatabase();
   let query = db.from("activities").select("template,content,owner_id").eq("id", id).is("deleted_at", null);
   if (source === "resource") query = query.in("visibility", ["public", "unlisted"]).eq("draft", false);
   if (source === "embed") query = query.eq("visibility","public").eq("draft",false);
   const { data } = await query.maybeSingle();
   if (!data || !allowedTeacher(data.owner_id)) return null;
-  if (source === "activity") {
-    const { data: { user } } = await db.auth.getUser();
-    if (user?.id !== data.owner_id) return null;
-  }
+  if (teacher && teacher.user.id !== data.owner_id) return null;
   const template = templateSchema.safeParse(data.template);
   const items = template.success && contentSchema(template.data, true).safeParse(data.content);
   if (source !== "activity" && items && items.success && items.data.some(item => item.practice)) return null;
