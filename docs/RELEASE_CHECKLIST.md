@@ -16,12 +16,14 @@ RC2 đã qua các cổng cục bộ, bao gồm kiểm tra phục hồi dữ li�
 
 - [x] Chủ dự án phê duyệt staging $0 từ `b63504f`. Đã xác minh `SanChoi-Staging` ở Singapore, đủ 18 migration, RLS, quyền RPC, hai bucket riêng tư và kết quả Advisor sau migration. [Kết quả staging](TEST_RESULTS.md#v20-staging--30112026)
 - [x] Tắt signup ở Supabase Auth staging, xác minh Google tắt và lưu Site URL cùng callback riêng. Đã push nhánh RC2 với guard deploy riêng để Vercel chấp nhận override cho nhánh.
-- [ ] Điền secret key staging và ID giáo viên QA vào Preview của nhánh, xác minh đủ override và lần build chỉ kết nối staging. Đã đặt publishable key staging và hai cờ ghi âm về `0` ở Preview nhánh. Chưa xác minh trên deployment.
+- [x] Xác minh 10 override Preview theo nhánh, secret chỉ dùng phía server, Single Teacher cho phép QA chính và từ chối QA thứ hai. Cookie Auth Preview mang ref staging, hai cờ ghi âm đặt `0`. [Preview](https://san-choi-git-feat-v191-final-release-norman22.vercel.app)
 - [ ] Chủ dự án xử lý hoặc xác nhận tình trạng khóa từng lộ. Dùng cấu hình và khóa riêng cho production. Kiểm tra Security Advisor, tắt signup/Google ở cả app và Auth, xác nhận giáo viên được phép vẫn đăng nhập.
 - [x] Xuất một bộ dữ liệu tổng hợp từ staging, khôi phục vào PGlite cô lập và kiểm snapshot, điểm 0 và quyền đọc theo chủ sở hữu.
-- [ ] Diễn tập backup/restore đầy đủ DB và object Storage. Chạy luồng đăng nhập, giao bài, học sinh tổng hợp nộp và retry, chấm thủ công, tiến độ, media, CSV, XLSX, PDF và QR trên staging.
+- [x] Phục hồi dump PostgreSQL của hai schema ứng dụng vào PGlite cô lập và phục hồi riêng 22 object bằng checksum. Diễn tập chuyển alias Preview về bản trước và trả lại bản Singapore.
+- [ ] Hoàn tất ma trận đăng nhập, giao bài, học sinh tổng hợp nộp và retry, chấm thủ công, tiến độ, media, CSV, XLSX, PDF và QR trên staging.
 - [x] Kiểm tra broadcast thật trên staging với hai nhóm 30 và 50 socket. Nhóm 50 đo resubscribe sau khi mở lại kết nối. Kiểm tra 100 lượt và retry ở tầng SQL staging. [Kết quả staging](TEST_RESULTS.md#v20-staging--30112026)
-- [ ] Chạy tải HTTP 100 học sinh qua IP NAT chung. Kiểm Live Classroom 30 và Live Poll 50 qua app Preview, cùng reconnect khi đổi mạng. [Số đo cục bộ](PERFORMANCE_REPORT.md)
+- [x] Qua Preview, 30/30 người chơi Live và 50/50 người bỏ phiếu nhận broadcast thật, lưu đúng một bản ghi mỗi người. Mỗi phòng kiểm một trình khách bật lại mạng. Randomizer chia đủ 200 người vào 8 đội.
+- [ ] Hai lượt tải HTTP/NAT trên `iad1` và `sin1` đều hoàn tất 100/100, giữ điểm, không trùng. Ở `sin1`, p95 lúc mở và retry dưới 1 giây, lượt nộp đầu 3,879 giây. Tải qua nhiều thiết bị vật lý đổi mạng còn chờ. [Báo cáo staging](TEST_RESULTS.md)
 - [ ] Có biên bản duyệt nội dung và biên bản thiết bị thực cho các chức năng sẽ phát hành.
 - [ ] Xác nhận giới hạn lưu/xóa dữ liệu, quy trình theo dõi, người chịu trách nhiệm phát hành và đích rollback. Ghi âm giữ tắt ở lần phát hành này.
 

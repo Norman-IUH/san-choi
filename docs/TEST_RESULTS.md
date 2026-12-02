@@ -1,5 +1,20 @@
 # Kết quả kiểm thử
 
+## V2.0 Staging tiếp tục · 02/12/2026
+
+| Cổng | Kết quả |
+|---|---|
+| Preview và Auth | Preview `d3e0ef8` Ready ở `iad1`, sau đó `af8e68f` Ready ở `sin1`. Đã tạo hai tài khoản QA riêng và xác minh quyền teacher trong SanChoi-Staging. Single Teacher trên Preview cho phép tài khoản chính, từ chối tài khoản QA thứ hai. Phiên đăng nhập ứng dụng trên Vercel có cookie mang ref staging. Dry run CLI xác nhận 18 migration đã đồng bộ. [Preview nhánh](https://san-choi-git-feat-v191-final-release-norman22.vercel.app) |
+| Phân quyền qua app hai giáo viên | Cả hai QA đăng nhập qua loopback Development với cookie đúng ref staging. Chủ sở hữu mở chi tiết bài giao QA qua HTTP 200. QA thứ hai nhận HTTP 404 và không thấy nội dung bài giao. |
+| Tải HTTP/NAT ở `iad1` | Một máy khách, 12 worker Chromium, 100 danh tính tổng hợp. Sau khi đồng bộ thao tác điền mã với hydration, **100/100 mở, nộp và retry**, 100 bản ghi riêng, 50 điểm 0 và 50 điểm 1, 0 HTTP 429. p50/p95/p99 lần lượt là **1.190/1.773/1.931 ms** lúc mở, **1.564/2.494/3.110 ms** khi nộp và **1.437/2.103/2.397 ms** khi retry. Thời lượng 57 giây, 1,76 lượt hoàn tất/giây, RSS tiến trình đo 238 MiB. p95 chưa đạt ngưỡng 1 giây. |
+| Tải HTTP/NAT ở `sin1` | **100/100 mở, nộp và retry**, đúng 100 bản ghi, giữ 50 điểm 0 và 50 điểm 1, 0 HTTP 429 và 0 lỗi ngoài dự kiến. p50/p95/p99 là **470/865/2.432 ms** lúc mở, **758/3.879/6.412 ms** khi nộp đầu (đo cả request dùng để mô phỏng mất phản hồi) và **322/871/3.731 ms** khi retry. Thời lượng 48 giây, 2,07 lượt hoàn tất/giây, RSS tiến trình đo 250 MiB. **Chưa đạt cổng p95 dưới 1 giây cho lượt nộp đầu.** |
+| Tải Live và Poll qua Preview | Live **30/30** tham gia và lưu câu trả lời, đúng 15 câu. Poll **50/50** tham gia và lưu phiếu, 25 phiếu cho mỗi lựa chọn. Mỗi người có một bản ghi và không có HTTP 429. p95 tham gia/gửi là **993/1.750 ms** cho Live và **1.663/1.651 ms** cho Poll. Một trình khách mỗi phòng nhận lại trạng thái UI trong **785/1.317 ms** sau khi bật mạng. Đã xác minh cả hai nhóm kết nối WebSocket trực tiếp đến SanChoi-Staging. Bộ đếm frame ở lần đo đầu chưa nhận dạng khung Phoenix v2. |
+| Broadcast và công cụ lớp | Sau khi sửa bộ đếm khung Phoenix v2, lần chạy lại xác nhận **30/30 Live** và **50/50 Poll** nhận broadcast thật từ WebSocket staging. Cả hai nhóm lưu đúng 30 câu trả lời và 50 phiếu riêng, 0 HTTP 429. Trình khách thử ngắt mạng ở mỗi nhóm nhận lại trạng thái sau **781/785 ms**. Randomizer trên Preview chia **200 người thành 8 đội × 25**, đủ 200 ID riêng, từ bấm chia đến hiển thị đủ danh sách mất 82 ms trong lần đo. |
+| Khôi phục DB | Dump `pg_dump` của schema ứng dụng `public` và `private` từ staging được phục hồi vào PGlite cô lập. Đối chiếu **23 bảng**, **21 bảng công khai bật RLS**, 4 hồ sơ tổng hợp và 168 lượt nộp đã hoàn tất trong snapshot. Giữ snapshot bài giao, điểm `0/1` và ACL của limiter. Chủ sở hữu đọc được lượt nộp fixture, tài khoản khác không đọc được. Auth và Storage do Supabase quản lý được kiểm qua các cổng riêng. |
+| Storage | Giáo viên sở hữu tải và ký URL được, khách và QA thứ hai bị từ chối; signed URL trả HTTP 400 khi hết hạn. Đã sao lưu và phục hồi tách biệt **22 object, 544.968 byte**, đối chiếu SHA-256 từng object. Bucket ghi âm có 0 object tại lần đo. |
+| Rollback Preview | Chuyển alias nhánh từ `af8e68f` về `d3e0ef8`, rồi trả lại `af8e68f`. Cả hai lần xác minh đúng deployment và trang đăng nhập được bảo vệ trả HTTP 200. |
+| Playwright và cổng nguồn | Ca hai khách bỏ phiếu, nhận broadcast và khôi phục sau offline qua đủ năm profile khi gộp hai lần kiểm trên Singapore. Desktop và tablet qua khi kiểm lại sau chỉnh thời gian chờ QR và xác nhận phiếu. Lint, typecheck, Vitest **189/189** và kiểm học liệu đã qua lượt hồi quy. |
+
 ## V2.0 Staging · 30/11/2026
 
 | Cổng | Bằng chứng |

@@ -8,7 +8,7 @@ test("quiz options and both pronunciations survive assignment snapshot with opt-
   const password = process.env.E2E_TEACHER_PASSWORD;
   test.skip(!email || !password || info.project.name !== "desktop", "Requires the development teacher");
   test.setTimeout(360000);
-  await page.goto("/login", { waitUntil: "networkidle" });
+  await page.goto("/login", { waitUntil: "domcontentloaded" });
   await page.getByLabel("Email").fill(email!);
   await page.getByLabel("Mật khẩu").fill(password!);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();

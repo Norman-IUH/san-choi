@@ -203,7 +203,7 @@ test("vocabulary review stays private and editing an approved word invalidates i
   await page.getByLabel("Chủ đề").fill("Fixture");
   await page.getByLabel("Từ loại").fill("noun");
   await page.getByLabel("IPA", { exact: true }).fill("/bʊk/");
-  await page.getByLabel("Câu ví dụ").fill("Here is a book.");
+  await page.getByLabel("Câu ví dụ", { exact: true }).fill("Here is a book.");
   await page.getByRole("button", { name: "Lưu từ vựng" }).click();
   await expect(page.getByText("Đã lưu từ vựng.")).toBeVisible();
   const filter = `/library/review?level=Kids&q=${encodeURIComponent(word)}`;
@@ -218,7 +218,7 @@ test("vocabulary review stays private and editing an approved word invalidates i
   await page.goto(`${filter}&state=approved`);
   await expect(entry).toBeVisible();
   await entry.getByRole("link", { name: "Chỉnh nội dung" }).click();
-  await page.getByLabel("Câu ví dụ").fill("The book is on the desk.");
+  await page.getByLabel("Câu ví dụ", { exact: true }).fill("The book is on the desk.");
   await page.getByRole("button", { name: "Lưu từ vựng" }).click();
   await page.goto(`${filter}&state=pending`);
   await expect(entry.locator("strong")).toHaveText("Chưa duyệt");
@@ -235,7 +235,7 @@ test("a Speaking and Writing sample presents while draft and assigns only when r
   test.skip(info.project.name !== "desktop" || !process.env.E2E_TEACHER_EMAIL, "QuizStudy desktop teacher required");
   test.setTimeout(120000);
   await teacher(page);
-  await page.goto("/library/new?sample=routine-skills", { waitUntil: "networkidle" });
+  await page.goto("/library/new?sample=routine-skills", { waitUntil: "domcontentloaded" });
   const title = `[B3 QA] Speaking lesson ${Date.now()}`;
   await page.getByLabel("Tên giáo án").fill(title);
   await page.getByRole("button", { name: "Lưu nháp giáo án" }).click();

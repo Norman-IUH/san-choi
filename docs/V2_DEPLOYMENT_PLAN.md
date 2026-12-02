@@ -22,6 +22,14 @@ Vercel trả HTTP 400 khi cấu hình biến riêng cho nhánh Git chưa tồn t
 
 Một bản xuất JSON dữ liệu tổng hợp thật từ staging đã được phục hồi vào PGlite cô lập, kiểm snapshot bài giao, điểm 0 và quyền của hai giáo viên tổng hợp. Hai định danh fixture không thể đăng nhập. Cổng dump toàn bộ DB, backup object Storage, khôi phục và rollback Preview vẫn mở.
 
+## Checkpoint staging · 02/12/2026
+
+Đã tạo hai tài khoản QA dùng riêng cho staging. Đã xác minh đủ 10 biến Preview của nhánh và bật lại Git deploy. Preview hiện hành `af8e68f` chạy Functions ở Singapore. Cấu hình Single Teacher và cookie Auth đã đối chiếu với ref SanChoi-Staging. [Mở Preview](https://san-choi-git-feat-v191-final-release-norman22.vercel.app)
+
+Diễn tập rollback dùng hai Preview đã build. Alias theo nhánh được chuyển từ `af8e68f` về `d3e0ef8`, thử trang đăng nhập rồi trả lại `af8e68f`. Phục hồi ứng dụng dùng dump PostgreSQL của `public` và `private` cùng bộ khung dịch vụ trong PGlite cô lập. Kiểm riêng quyền Storage, hết hạn URL và phục hồi object bằng SHA-256. [Kết quả](TEST_RESULTS.md)
+
+Tải 100 người từ cùng đường ra mạng hoàn tất trên cả hai Preview. Ở Singapore, p95 lúc mở bài và thử nộp lại dưới 1 giây, p95 lượt nộp đầu 3,879 giây. Live và Poll qua ứng dụng nhận đủ broadcast ở 30 và 50 trình khách. Tiếp tục xử lý những ca browser chưa qua và nhận biên bản thiết bị thật trước khi xét Official. [Cổng phát hành](RELEASE_CHECKLIST.md)
+
 ## Thứ tự nghiệm thu staging
 
 1. Tạo project miễn phí nếu còn quota. Dùng riêng credentials của đích mới, đặt `APP_URL`, Auth redirect chính xác và tắt signup cho bài test Single Teacher. Tạo hai giáo viên QA tổng hợp. Chạy thử quyền hai giáo viên trong app cục bộ trỏ chính xác đến staging với `TEACHING_MODE=development`. Chạy lại Single Teacher trên Preview với allowlist chỉ có một giáo viên QA.
