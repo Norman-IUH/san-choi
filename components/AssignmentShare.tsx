@@ -24,7 +24,7 @@ export function AssignmentShare({ path, fallback, title }: { path: string; fallb
   const current = code?.url === url ? code : undefined;
   return <>
     <CopyLink url={url}/>
-    {!requested && <div className="inline-actions"><button type="button" className="button" onClick={() => setRequested(true)}>Mở mã QR</button></div>}
+    {!requested && <div className="inline-actions"><button type="button" className="button" disabled={!origin} onClick={() => setRequested(true)}>Mở mã QR</button></div>}
     {requested && !current && <p role={failed ? "alert" : "status"}>{failed ? "Chưa tạo được mã QR. Hãy tải lại trang." : "Đang tạo mã QR…"}</p>}
     {current && <>
       <figure className="assignment-qr-print">

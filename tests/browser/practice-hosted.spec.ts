@@ -11,7 +11,7 @@ for (const mode of Object.keys(listeningModes) as AudioPracticeMode[]) {
     test.skip(!email || !password || (info.project.name !== "desktop" && !(info.project.name === "safari" && mode === "dictation")),
       "Requires QuizStudy QA teacher. WebKit reruns dictation audio.");
     test.setTimeout(120000);
-    await page.goto("/login", { waitUntil: "networkidle" });
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
     await page.getByLabel("Email").fill(email!);
     await page.getByLabel("Mật khẩu").fill(password!);
     await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();

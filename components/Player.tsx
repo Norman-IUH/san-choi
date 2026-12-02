@@ -376,8 +376,8 @@ export function Player({ title, description, backHref, template, initialItems = 
       {description && <p className="hint">{description}</p>}
       {defaultArcadePractice && <p className="hint">Luyện tập không giới hạn thời gian</p>}
       {classroom ? <label>Mã tham gia cá nhân<input type="password" value={code} onChange={event => setCode(event.target.value)}
-        maxLength={24} autoComplete="off" autoCapitalize="off" spellCheck={false} required /></label> :
-        assignment && requireName && <label>Biệt danh<input value={playerName} onChange={event => setNickname(event.target.value)} maxLength={80} required /></label>}
+        maxLength={24} autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={!ready} required /></label> :
+        assignment && requireName && <label>Biệt danh<input value={playerName} onChange={event => setNickname(event.target.value)} maxLength={80} disabled={!ready} required /></label>}
       {assignment && <p className="hint">Nếu đã bắt đầu, em có thể tiếp tục sau khi tải lại trong cùng thẻ trình duyệt.</p>}
       <button ref={bindFocus} className="button primary game-start" disabled={!ready || busy}><Play size={20} aria-hidden="true"/>{busy ? "Đang mở…" : "Bắt đầu"}</button>
     </form></div> : mock && (mock.seconds === 0 || submissionPending) ? <div className="starter-sheet">

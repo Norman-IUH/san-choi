@@ -14,7 +14,7 @@ for (const template of Object.keys(arcadeTemplates) as ArcadeTemplate[]) {
     test.setTimeout(200000);
     const items = demoContent(template);
     const checksCanvasMedia = template === "maze-chase";
-    await page.goto("/login", { waitUntil: "networkidle" });
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
     await page.getByLabel("Email").fill(email!);
     await page.getByLabel("Mật khẩu").fill(password!);
     await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
@@ -49,7 +49,9 @@ for (const template of Object.keys(arcadeTemplates) as ArcadeTemplate[]) {
     await expect(page.getByText(/^Hạn nộp /)).toBeVisible();
     const student = await browser.newPage({ reducedMotion: "reduce" });
     try {
-      await student.goto(await share.inputValue(), { waitUntil: "networkidle" });
+      await student.goto(await share.inputValue(), { waitUntil: "domcontentloaded" });
+      const start = student.getByRole("button", { name: "Bắt đầu", exact: true });
+      await expect(start).toBeEnabled({ timeout: 30_000 });
       await student.getByLabel("Biệt danh").fill("Kiểm thử V1.4C");
       let expiredImage = "";
       let freshImageLoaded = false;
@@ -63,7 +65,7 @@ for (const template of Object.keys(arcadeTemplates) as ArcadeTemplate[]) {
         freshImageLoaded = response.ok();
         await route.fulfill({ response });
       });
-      await student.getByRole("button", { name: "Bắt đầu" }).click();
+      await start.click();
       await expect(student.getByRole("timer")).toBeVisible({ timeout: 45000 });
       if (checksCanvasMedia) await expect.poll(() => freshImageLoaded, { timeout: 25000 }).toBe(true);
       const isRisk = template === "win-or-lose-quiz";

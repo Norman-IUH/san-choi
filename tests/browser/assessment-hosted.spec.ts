@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 test.use({ trace: "off" });
 
 async function teacher(page: Page, other = false) {
-  await page.goto("/login", { waitUntil: "networkidle" });
+  await page.goto("/login", { waitUntil: "domcontentloaded" });
   await page.getByLabel("Email").fill((other ? process.env.E2E_OTHER_EMAIL : process.env.E2E_TEACHER_EMAIL)!);
   await page.getByLabel("Mật khẩu").fill((other ? process.env.E2E_OTHER_PASSWORD : process.env.E2E_TEACHER_PASSWORD)!);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
