@@ -99,7 +99,7 @@ test("objective Writing scores the accepted variant, a wrong answer and a blank"
   await page.getByRole("button", { name: "Xuất bản", exact: true }).click();
   await page.getByRole("button", { name: "Tạo link giao bài", exact: true }).click();
   const share = page.getByLabel("Link chia sẻ");
-  await expect(share).toBeVisible();
+  await expect(share).toBeVisible({ timeout: 30_000 });
   const url = await share.inputValue();
   try {
     for (const [answer, score] of [["It is red.", "1/1"], ["green", "0/1"], ["", "0/1"]]) {
@@ -242,8 +242,15 @@ test("a Speaking and Writing sample presents while draft and assigns only when r
   await expect(page.getByText("Đã lưu giáo án.")).toBeVisible();
   const plan = page.url();
   const step = page.getByRole("link").filter({ hasText: "Two classroom pictures" });
-  await step.click();
-  await expect(step).toHaveAttribute("aria-current", "step");
+  async function openSpeakingStep() {
+    const href = await step.getAttribute("href");
+    expect(href).toBeTruthy();
+    const target = new URL(href!, page.url()).href;
+    await step.click();
+    await expect(page).toHaveURL(target, { timeout: 20_000 });
+    await expect(step).toHaveAttribute("aria-current", "step");
+  }
+  await openSpeakingStep();
   await expect(page.getByText(/trạng thái sẵn sàng để giao/)).toBeVisible();
   await expect(page.getByText(/Giao hoạt động này/)).toHaveCount(0);
   await page.getByRole("link", { name: "Trình chiếu", exact: true }).click();
@@ -258,8 +265,7 @@ test("a Speaking and Writing sample presents while draft and assigns only when r
   await page.getByRole("link", { name: "Sửa giáo án", exact: true }).click();
   await page.getByRole("button", { name: "Lưu giáo án", exact: true }).click();
   await expect(page.getByText("Đã lưu giáo án.")).toBeVisible();
-  await step.click();
-  await expect(step).toHaveAttribute("aria-current", "step");
+  await openSpeakingStep();
   await page.getByText("Giao hoạt động này · Two classroom pictures", { exact: true }).click();
   await page.getByRole("button", { name: "Tạo link giao bài", exact: true }).click();
   await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]{36}$/, { timeout: 25000 });

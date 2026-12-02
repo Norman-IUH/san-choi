@@ -9,6 +9,7 @@ const stagingPreview = (baseURL?: string) => baseURL && baseURL === process.env.
 test("two guests vote once, totals update for host and stay hidden until publication", async ({ page, context, browser, baseURL }, info) => {
   const hosted = !fixtureCookie && Boolean(stagingPreview(baseURL));
   test.skip(!fixtureCookie && !hosted, "Requires loopback or approved Vercel staging preview and synthetic teacher.");
+  if (hosted) test.setTimeout(90_000);
   if (fixtureCookie) {
     await context.addCookies([{ name: "sb-127-auth-token", value: fixtureCookie, url: baseURL!, sameSite: "Lax" }]);
   } else {
@@ -18,7 +19,7 @@ test("two guests vote once, totals update for host and stay hidden until publica
     await password.fill(process.env.E2E_TEACHER_PASSWORD!);
     try {
       await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-      await expect(page.getByRole("heading", { name: "Hoạt động của tôi" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Hoạt động của tôi" })).toBeVisible({ timeout: 30_000 });
     } catch (failure) {
       if (await password.isVisible()) await password.clear();
       throw failure;
@@ -29,18 +30,19 @@ test("two guests vote once, totals update for host and stay hidden until publica
   await page.getByLabel("Kiểu bình chọn", { exact: true }).selectOption("multiple");
   await page.getByRole("textbox", { name: /Các phương án/ }).fill("Apple\nBook\nTrain");
   await page.getByRole("button", { name: "Tạo bình chọn" }).click();
-  await expect(page.getByRole("heading", { name: "Điều khiển bình chọn" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Điều khiển bình chọn" })).toBeVisible({ timeout: 20_000 });
   const code = (await page.locator("p").filter({ hasText: "Mã tham gia" }).locator("strong").textContent())!;
   await page.getByRole("button", { name: "Mở mã QR" }).click();
   await expect(page.getByRole("img", { name: "Mã QR bài giao" })).toBeVisible();
   await page.getByRole("button", { name: "Mở bình chọn" }).click();
+  await expect(page.getByRole("button", { name: "Đóng bình chọn" })).toBeEnabled({ timeout: 15_000 });
   const contexts = await Promise.all([browser.newContext({ baseURL }), browser.newContext({ baseURL })]);
   try {
     const guests = await Promise.all(contexts.map(user => user.newPage()));
     async function vote(guest: Page, choices: string[]) {
       await guest.goto("/poll/" + code);
       await guest.getByRole("button", { name: "Tham gia", exact: true }).click();
-      if (hosted) await expect(guest.getByText("Đã kết nối trực tiếp", { exact: true })).toBeVisible();
+      if (hosted) await expect(guest.getByRole("status").filter({ hasText: "Đã kết nối trực tiếp" })).toBeVisible({ timeout: 15_000 });
       for (const choice of choices) await guest.getByRole("checkbox", { name: choice, exact: true }).check();
       await guest.getByRole("button", { name: "Gửi phiếu" }).click();
       await expect(guest.getByText("Đã nhận phiếu của bạn.")).toBeVisible();
@@ -60,8 +62,9 @@ test("two guests vote once, totals update for host and stay hidden until publica
       await expect.poll(() => metric("api-error-count"), { timeout: 9_000 }).toBeGreaterThan(0);
     }
     await page.getByRole("button", { name: "Đóng bình chọn" }).click();
+    await expect(page.getByRole("button", { name: "Công bố kết quả" })).toBeEnabled({ timeout: 15_000 });
     await page.getByRole("button", { name: "Công bố kết quả" }).click();
-    if (hosted) await expect(guests[1].getByText("Đã nhận cập nhật trực tiếp", { exact: true })).toBeVisible();
+    if (hosted) await expect(guests[1].getByRole("status").filter({ hasText: "Đã nhận cập nhật trực tiếp" })).toBeVisible({ timeout: 15_000 });
     await expect(guests[0].getByRole("heading", { name: "Kết quả bình chọn" })).toHaveCount(0);
     await contexts[0].setOffline(false);
     await expect(guests[0].getByText("Book · 2 (100%)", { exact: true })).toBeVisible({ timeout: 12_000 });
