@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -39,7 +40,8 @@ export function privilegedDatabase() {
   });
 }
 
-export async function account(teacher = false) {
+// Layout and page guards share their verified account during the same render.
+export const account = cache(async (teacher = false) => {
   if (!configured) redirect("/login?setup=1");
   const db = await database();
   const { data: { user } } = await db.auth.getUser();
@@ -49,7 +51,7 @@ export async function account(teacher = false) {
   if (error || !profile) throw new Error("Không đọc được hồ sơ");
   if (teacher && profile.role !== "teacher") redirect("/profile");
   return { db, user, profile };
-}
+});
 
 export function check(error: { code?: string } | null, operation: string) {
   if (!error) return;

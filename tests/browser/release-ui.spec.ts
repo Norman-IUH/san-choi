@@ -127,3 +127,22 @@ test("opt-in diagnostics record only numeric web vitals in the tab", async ({ pa
     .filter(entry => entry.name.startsWith("sanchoi:")).map(entry => [entry.name, (entry as PerformanceMark).detail])));
   await expect.poll(metrics).toEqual({ "sanchoi:LCP": expect.any(Number), "sanchoi:INP": expect.any(Number), "sanchoi:CLS": expect.any(Number) });
 });
+
+test("teacher tool routes keep authorization when opened after a signed-in visit", async ({ page, context, browser, baseURL }) => {
+  test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Requires the isolated release UI fixture.");
+  await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+  await page.goto("/teaching/randomizer");
+  await expect(page.getByRole("heading", { name: "Công cụ lớp học", exact: true })).toBeVisible();
+  await expect(page.locator("#randomizer-session").getByRole("heading", { name: "Chuẩn bị phiên", exact: true })).toBeVisible();
+  const anonymous = await browser.newContext();
+  try {
+    const guest = await anonymous.newPage();
+    for (const [path, title] of [["/teaching/randomizer", "Công cụ lớp học"], ["/teaching/tools/screen", "Màn hình lớp học"]]) {
+      await guest.goto(new URL(path, baseURL!).href);
+      await expect(guest).toHaveURL(/\/login(?:[?#]|$)/);
+      await expect(guest.getByRole("heading", { name: title, exact: true })).toHaveCount(0);
+    }
+  } finally {
+    await anonymous.close();
+  }
+});

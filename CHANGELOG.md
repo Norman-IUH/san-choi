@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## V2.1 A · Hiệu năng điều hướng
+
+- Gộp xác thực trùng trong lần render, tải danh sách lớp qua streaming và tách tiện ích ít dùng khỏi JavaScript đầu tiên. [Số đo](docs/V21_ROADMAP.md#a--điều-hướng)
+
 ## V2.0 Personal Edition · Preview
 
 - Thêm trình chiếu trực tiếp từ hoạt động và từ bản xem trước khi đổi mẫu.

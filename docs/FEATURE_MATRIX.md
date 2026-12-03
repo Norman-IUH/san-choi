@@ -1,5 +1,9 @@
 # Ma trận tính năng
 
+## V2.1 A · Hiệu năng
+
+Điều hướng giáo viên đã đo trước/sau bằng fixture cục bộ. Bốn tuyến đều dưới p95 1.000 ms. Audio neural, Document Import, AI Studio và Teacher UX thuộc các checkpoint tiếp theo. [Lộ trình V2.1](V21_ROADMAP.md)
+
 ## V2.0 Personal Edition
 
 | Phạm vi | Trạng thái |

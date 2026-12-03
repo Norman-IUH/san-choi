@@ -88,7 +88,7 @@ export function ClassroomToolsCatalog() {
                     aria-pressed={favorites.has(tool.id)} onClick={() => favorite(tool.id)}><Star size={18} aria-hidden="true"/></button>
                 </div>
                 <p>{tool.detail}</p>
-                <Link className={`button${tool.group === "random" ? " primary" : ""}`} href={tool.href}>{"action" in tool ? tool.action : `Mở ${tool.name.toLocaleLowerCase("vi")}`}</Link>
+                <Link className={`button${tool.group === "random" ? " primary" : ""}`} href={tool.href} prefetch={false}>{"action" in tool ? tool.action : `Mở ${tool.name.toLocaleLowerCase("vi")}`}</Link>
               </div>
             </li>;
           })}

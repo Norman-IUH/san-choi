@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+import { performance } from "node:perf_hooks";
 import { createPollFixture, pollFixtureSecret } from "./poll-fixture.mjs";
 
 const teacher = "11111111-1111-4111-8111-111111111111";
@@ -17,7 +18,9 @@ const specs = args.filter(arg => !modes.includes(arg));
 const filters = specs.filter(arg => !arg.startsWith("--"));
 const pollFixture = allSpecs || !filters.length || filters.some(spec => /classroom-(poll|lesson)/.test(spec)) ? await createPollFixture(teacher, own, first) : null;
 const vocabularyFixture = allSpecs || filters.some(spec => spec.includes("vocabulary-management.spec.ts"));
-const releaseUi = allSpecs || filters.some(spec => spec.includes("release-ui.spec.ts"));
+const navigationOutput = process.env.SANCHOI_NAVIGATION_REPORT;
+const navigationRequests = [];
+const releaseUi = navigationOutput || allSpecs || filters.some(spec => spec.includes("release-ui.spec.ts"));
 const presentationActivity = "11111111-2222-4333-8444-555555555555";
 const bank = [];
 const wordReviews = new Map();
@@ -32,6 +35,17 @@ let foreignRosterRead = false;
 const fixture = createServer((request, response) => {
   const url = new URL(request.url, "http://127.0.0.1");
   const json = (value, status = 200) => {
+    if (navigationOutput) {
+      const timing = { path: url.pathname, start: performance.now() };
+      navigationRequests.push(timing);
+      const delay = url.pathname === "/auth/v1/user" ? 180 : url.pathname === "/rest/v1/profiles" ? 120 : 150;
+      setTimeout(() => {
+        timing.end = performance.now();
+        response.writeHead(status, { "Content-Type": "application/json" });
+        response.end(JSON.stringify(value));
+      }, delay);
+      return;
+    }
     response.writeHead(status, { "Content-Type": "application/json" });
     response.end(JSON.stringify(value));
   };
@@ -101,7 +115,7 @@ const fixture = createServer((request, response) => {
   return json({ message: "Fixture route unavailable" }, 404);
 });
 
-await new Promise((resolve, reject) => fixture.once("error", reject).listen(0, "127.0.0.1", resolve));
+await new Promise((resolve, reject) => fixture.once("error", reject).listen(navigationOutput ? 3054 : 0, "127.0.0.1", resolve));
 const base = "http://localhost:3052";
 const env = {
   ...process.env, NEXT_PUBLIC_SUPABASE_URL: unconfigured ? "" : "http://127.0.0.1:" + fixture.address().port,
@@ -116,23 +130,32 @@ const run = args => spawn(process.execPath, args, { env, stdio: "inherit" });
 let app;
 try {
   if (await fetch(base).then(() => true, () => false)) throw Error("Port 3052 already in use");
-  app = run(["node_modules/next/dist/bin/next", "dev", "--hostname", "localhost", "--port", "3052"]);
+  if (navigationOutput && process.env.SANCHOI_NAVIGATION_REUSE_BUILD !== "1") {
+    const build = run(["node_modules/next/dist/bin/next", "build"]);
+    if (await new Promise(resolve => build.on("exit", resolve)) !== 0) throw Error("Local benchmark build failed");
+  }
+  app = run(["node_modules/next/dist/bin/next", navigationOutput ? "start" : "dev", "--hostname", "localhost", "--port", "3052"]);
   let ready = false;
   for (let i = 0; i < 70; i++) {
     if (await fetch(base + "/login").then(result => result.ok, () => false)) { ready = true; break; }
     await new Promise(resolve => setTimeout(resolve, 300));
   }
   if (!ready) throw Error("Local Next.js did not start");
-  const test = run(["node_modules/@playwright/test/cli.js", "test",
-    ...(allSpecs || filters.length ? specs : ["randomizer.spec.ts", "randomizer-wheel.spec.ts", "randomizer-picker.spec.ts", "randomizer-race.spec.ts",
-      "randomizer-teams.spec.ts", "classroom-timer.spec.ts", "classroom-scoreboard.spec.ts",
-      "classroom-dice.spec.ts", "classroom-seating.spec.ts", "classroom-signals.spec.ts", "classroom-screen.spec.ts",
-      "classroom-poll.spec.ts", "classroom-whiteboard.spec.ts", "classroom-lesson.spec.ts", "classroom-rewards.spec.ts", "classroom-catalog.spec.ts", ...specs]),
-    ...(specs.some(spec => spec.startsWith("--workers=")) ? [] : ["--workers=1"]),
-    ...(specs.some(spec => spec.startsWith("--reporter=")) ? [] : ["--reporter=line"]),
-    ...(specs.some(spec => spec.startsWith("--output=")) ? [] : ["--output=output/playwright/" +
-      (filters.find(spec => /^classroom-[\w-]+\.spec\.ts$/.test(spec))?.replace(".spec.ts", "") ?? (filters.length ? "v17-focused" : "v17"))])]);
-  process.exitCode = await new Promise(resolve => test.on("exit", resolve));
+  if (navigationOutput) {
+    const { measureNavigation } = await import("./navigation-perf.mjs");
+    await measureNavigation({ base, cookie, requests: navigationRequests, output: navigationOutput });
+  } else {
+    const test = run(["node_modules/@playwright/test/cli.js", "test",
+      ...(allSpecs || filters.length ? specs : ["randomizer.spec.ts", "randomizer-wheel.spec.ts", "randomizer-picker.spec.ts", "randomizer-race.spec.ts",
+        "randomizer-teams.spec.ts", "classroom-timer.spec.ts", "classroom-scoreboard.spec.ts",
+        "classroom-dice.spec.ts", "classroom-seating.spec.ts", "classroom-signals.spec.ts", "classroom-screen.spec.ts",
+        "classroom-poll.spec.ts", "classroom-whiteboard.spec.ts", "classroom-lesson.spec.ts", "classroom-rewards.spec.ts", "classroom-catalog.spec.ts", ...specs]),
+      ...(specs.some(spec => spec.startsWith("--workers=")) ? [] : ["--workers=1"]),
+      ...(specs.some(spec => spec.startsWith("--reporter=")) ? [] : ["--reporter=line"]),
+      ...(specs.some(spec => spec.startsWith("--output=")) ? [] : ["--output=output/playwright/" +
+        (filters.find(spec => /^classroom-[\w-]+\.spec\.ts$/.test(spec))?.replace(".spec.ts", "") ?? (filters.length ? "v17-focused" : "v17"))])]);
+    process.exitCode = await new Promise(resolve => test.on("exit", resolve));
+  }
   if (foreignRosterRead) throw Error("The server queried a roster before confirming ownership");
 } finally {
   app?.kill();

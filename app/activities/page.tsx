@@ -13,12 +13,12 @@ const views = [
 ] as const;
 type Query = Record<string, string | undefined>;
 export default async function Activities({ searchParams }: { searchParams: Promise<Query> }) {
-  const [{ db, profile }, query] = await Promise.all([account(true), searchParams]);
+  const [{ db, profile, user }, query] = await Promise.all([account(true), searchParams]);
   const { folder, view = "all", sort = "updated_at", layout = "grid", template } = query;
   const page = Math.max(1, Math.min(10000, parseInt(query.page ?? "") || 1));
   const term = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
   const safeTerm = activitySearchTerm(term);
-  let items = db.from("activities").select("id,title,description,template,subject,grade,draft,favorite,updated_at,folder_id", { count: "exact" });
+  let items = db.from("activities").select("id,title,description,template,subject,grade,draft,favorite,updated_at,folder_id", { count: "exact" }).eq("owner_id", user.id);
   items = view === "trash" ? items.not("deleted_at", "is", null) : items.is("deleted_at", null);
   if (view === "favorite") items = items.eq("favorite", true);
   if (view === "shared") items = items.neq("visibility", "private").eq("draft", false);
@@ -29,7 +29,7 @@ export default async function Activities({ searchParams }: { searchParams: Promi
   const sorter = ["title", "created_at", "updated_at"].includes(sort) ? sort : "updated_at";
   const [{ data, count, error }, foldersResult] = await Promise.all([
     items.order(sorter, { ascending: sorter === "title" }).order("id").range((page - 1) * 12, page * 12 - 1),
-    db.from("folders").select("*").order("name"),
+    db.from("folders").select("id,name,parent_id,color").eq("owner_id", user.id).order("name"),
   ]);
   check(error, "activities_list");
   check(foldersResult.error, "folders_list");

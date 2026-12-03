@@ -1,5 +1,11 @@
 # Kết quả kiểm thử
 
+## V2.1 A · Hiệu năng điều hướng · 03/12/2026
+
+- Hai production build chạy với fixture loopback. P95 Công cụ lớp học giảm 700 → 546 ms và p95 cao nhất sau tối ưu là 698 ms. [Bảng trước/sau và phương pháp](V21_ROADMAP.md#a--điều-hướng)
+- Playwright desktop và tablet có 21 ca đạt sau khi sửa locator trùng trong ca mới và chỉ chạy lại hai ca bị ảnh hưởng. Một ca roster vốn chỉ chạy trên desktop. Kiểm lại định tuyến khách, phạm vi roster, fullscreen, xúc xắc, sơ đồ chỗ ngồi, trình chiếu và PDF.
+- Lint, typecheck, Vitest 191/191 trên 38 file, kiểm 444 mục từ và production build đạt cục bộ.
+
 ## V2.0 Personal Edition · 03/12/2026
 
 | Phạm vi | Kết quả |

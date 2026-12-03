@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { StudentPicker } from "@/components/randomizer/StudentPicker";
+import dynamic from "next/dynamic";
 import { readScreen, screenConfig, widgets, type ScreenConfig } from "@/lib/classroom-screen";
-import { ClassroomTimer } from "./ClassroomTimer";
 import { ClassroomSignals, ClassroomTimeOfDay } from "./ClassroomSignals";
-import { TeamScoreboard } from "./TeamScoreboard";
-import { VirtualDice } from "./VirtualDice";
 import { PresentationStage } from "./PresentationStage";
+
+const ClassroomTimer = dynamic(() => import("./ClassroomTimer").then(module => module.ClassroomTimer));
+const TeamScoreboard = dynamic(() => import("./TeamScoreboard").then(module => module.TeamScoreboard));
+const VirtualDice = dynamic(() => import("./VirtualDice").then(module => module.VirtualDice));
+const StudentPicker = dynamic(() => import("@/components/randomizer/StudentPicker").then(module => module.StudentPicker));
 
 type Widget = ScreenConfig["widgets"][number] & { id: string };
 const storageKey = "sanch-classroom-screen-v1";
