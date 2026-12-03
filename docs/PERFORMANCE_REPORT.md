@@ -1,4 +1,54 @@
-# Đo hiệu năng V1.9
+# Đo hiệu năng Sân Chơi
+
+## V2.0 Staging · Singapore
+
+| Kịch bản | Kết quả | p50 / p95 / p99 (ms) |
+|---|---|---:|
+| 100 học sinh nộp đồng thời, `0feaee8` | 100 yêu cầu đang chờ HTTP thực sự. 100 HTTP 200, 100 lượt riêng, 50 điểm 0 và 50 điểm 1. Một đợt nộp mất 1.722 ms. Server ở `sin1` có p95 thời gian invocation 1.315 ms, p95 byte đầu phía Vercel 974 ms, 0 cold start trong 100 lượt. | 1.373 / **1.485** / 1.509 |
+| 100 học sinh nộp đồng thời, `6cf7858` | 100 yêu cầu đã gửi chồng lấp, 100 HTTP 200, 100 lượt hoàn tất riêng và đúng từng học sinh. Một đợt nộp mất 1.386 ms. p95 lúc mở phiên 288 ms, invocation `sin1` 1.017 ms và byte đầu tại Vercel 1.014 ms. Không có cold start. | 1.070 / **1.165** / 1.177 |
+| Live 30 học sinh, `c265103` | 30 nhận broadcast, 30 câu trả lời khác nhau, 15 câu đúng, 0 HTTP 429. Một khách hồi phục trạng thái sau 829 ms. | Tham gia 532 / **859** / 872. Nộp 412 / **576** / 895. |
+| Poll 50 học sinh, `c265103` lượt đầu | 50 nhận broadcast, 50 phiếu riêng, 25 phiếu cho mỗi lựa chọn, 0 HTTP 429. Một khách hồi phục sau 831 ms. Năm trình khách chờ quá 20 giây ở bước hiển thị kết quả sau công bố. | Tham gia 379 / **574** / 597. Bỏ phiếu 286 / **470** / 533. |
+| Live 30 học sinh, `6cf7858` | 30/30 nhận broadcast và lưu câu trả lời, 15 đúng, 0 HTTP 429. Một khách hồi phục sau 814 ms. | Tham gia 458 / **794** / 844. Nộp 395 / **804** / 810. |
+| Poll 50 học sinh, `6cf7858` | 50/50 nhận broadcast, lưu phiếu riêng và thấy kết quả, 25 phiếu mỗi lựa chọn, 0 HTTP 429. Một khách hồi phục sau 810 ms. Bước công bố của giáo viên mất 9.917 ms từ yêu cầu bấm đến phản hồi. Log của cả phiên giáo viên có invocation dài nhất 370 ms. | Tham gia 369 / **491** / 565. Bỏ phiếu 309 / **404** / 448. |
+
+Lần đo lại Poll trên cùng SHA tách trình duyệt giáo viên sang tiến trình Chromium riêng trên cùng máy. Cả 50 khách nhận broadcast, lưu đúng phiếu và thấy kết quả. p95 tham gia **662 ms**, bỏ phiếu **446 ms**. Công bố mất **297 ms**, gồm 9 ms trước khi nhận sự kiện bấm và 286 ms TTFB tại trình duyệt. Invocation ghép theo request ID mất **124 ms**. Một khách hồi phục trong **812 ms**. Lượt 9.917 ms chưa tái hiện trong phép đo tách tiến trình. Thiết bị và mạng lớp học vẫn cần xác minh.
+
+Mỗi học sinh nộp với một phiên riêng được mở từ giao diện và một mã hợp lệ. Bài nộp thực dùng đúng request của trình duyệt và xuất phát cùng một đợt trên một đường ra mạng. Bộ đếm tại thời điểm ghi header đo đỉnh **100 request đã gửi chưa nhận phản hồi**. 12 worker chỉ dùng để chuẩn bị phiên. Cổng 1 giây vẫn mở ở tải nộp đồng thời. Ngưỡng 30/50 dành cho một phòng Live/Poll được giữ nguyên.
+
+### Tách lượt giả lập mất phản hồi
+
+p95 **3.879 ms** lịch sử được đo từ khi Playwright gọi `route.fetch()` đến khi lấy phản hồi upstream đầy đủ. Browser bị ngắt sau đó. Logs invocation của mẫu lịch sử nằm ngoài cửa sổ Hobby nên tỷ trọng server, truyền tải và harness của riêng mẫu đó chưa xác định được. Lượt so sánh dùng 24 học sinh, chia đều bình thường và ngắt sau khi máy chủ đã lưu, với 12 worker và cùng Preview `0feaee8`.
+
+| Đo trên cùng request khi ghép được ID | p95 (ms) |
+|---|---:|
+| Playwright `route.fetch()` đến phản hồi đầy đủ | 1.465 |
+| Invocation Vercel ghép đúng 12 request ngắt | 1.259 |
+| Phần còn lại từng cặp sau khi trừ invocation, gồm edge, mạng và APIRequestContext | 245 |
+| Playwright phát lỗi mạng qua `route.abort()` | 1 |
+| Từ báo lỗi mạng đến thấy giao diện cho nộp lại | 506 |
+| Lượt retry từ gửi HTTP đến byte đầu | 695 |
+| Từ nhận phản hồi retry đến thấy điểm | 13 |
+| Nộp bình thường từ gửi HTTP đến byte đầu, 12 lượt so sánh | 2.307 |
+| Invocation ghép đúng 12 lượt bình thường | 2.213 |
+
+24/24 kết quả hoàn tất, không trùng và điểm của từng học sinh khớp. Trên `6cf7858`, đo thêm các mốc Node HTTP bên trong Playwright với cùng quy mô 24. Ghép đủ 12 request bị ngắt với invocation tại `sin1`.
+
+| Đo tách pha trên `6cf7858` | p95 (ms) |
+|---|---:|
+| Toàn bộ `route.fetch()` | 1.431 |
+| Từ tạo request Node đến ghi hết request ra transport, gồm chờ socket và kết nối | 1.116 |
+| Từ ghi hết request đến nhận header trên Node | 312 |
+| Invocation Vercel ghép từng ID | 218 |
+| Phần còn lại sau khi gửi request trừ TTFB Vercel của cùng request, gồm edge và truyền tải | 165 |
+| Đọc hết response sau header | 1 |
+| Overhead Playwright trước và sau Node HTTP | 6 |
+| `route.abort()` và giao diện báo thử lại | 4 và 494 |
+| Retry HTTP đến byte đầu và từ byte đầu đến thấy điểm | 660 và 19 |
+| Nộp bình thường với kết nối browser đã mở | 444 |
+
+Lượt cuối giữ đúng 24/24 điểm. Trong mẫu có chặn, thời gian lớn nhất nằm trước khi Node ghi xong request. Lượt so sánh trước đó cũng có invocation chậm, kể cả khi nộp bình thường. Hai lần đo cho thấy các nguồn chậm thay đổi theo thử nghiệm. Các percentile trong bảng không cộng trực tiếp.
+
+Live làm mới phòng và quyền phiên khách song song sau khi ghi, giữ xác minh chủ sở hữu và kết quả RPC. Poll xác nhận phiếu trực tiếp từ kết quả transaction, tiếp tục dùng Realtime và refresh cho trạng thái/kết quả công bố. Có hàng đợi một lượt làm mới nếu broadcast đến trong khi đang đọc. Các thay đổi dùng cấu trúc DB và chỉ mục hiện có.
 
 ## RC2 · Từ điển tranh và chẩn đoán cục bộ
 

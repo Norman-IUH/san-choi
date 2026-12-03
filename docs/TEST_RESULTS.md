@@ -1,5 +1,67 @@
 # Kết quả kiểm thử
 
+## V2.0 Staging Final Acceptance · 03/12/2026
+
+Ứng viên `6cf7858` trên nhánh `feat/v191-final-release` được triển khai ở `sin1`. Alias nhánh trỏ đến `dpl_HmCyNuBpgcjsgDM5gtZaUQxcBkWQ`. Cookie phiên của giáo viên QA mang ref SanChoi-Staging. Production vẫn trỏ vào deployment đã ghi nhận trước đợt này. [Preview nhánh](https://san-choi-git-feat-v191-final-release-norman22.vercel.app) · [Immutable Preview](https://san-choi-k73zkjzru-norman22.vercel.app)
+
+| Cổng | Bằng chứng |
+|---|---|
+| Quality gates | Lint, typecheck, Vitest **189/189** trên 38 file, kiểm từ vựng **444** mục và production build sạch trên workspace cô lập. |
+| E2E | Đối chiếu từng cặp test ID, browser profile và chế độ ứng dụng. Giữ 8 ca đã có bằng chứng đạt trước checkpoint và chỉ chạy lại 26 ca còn mở cùng hồi quy trực tiếp của Live/Poll. Các bài hai giáo viên chạy app production loopback từ cùng nguồn ứng viên với SanChoi-Staging thật. Preview giữ Single Teacher. |
+| Lỗi ứng dụng và fixture | Live giữ yêu cầu làm mới khi có broadcast trong lúc đọc lần trước. Duyệt từ vựng xác minh nhãn IPA UK, đợi form sửa và xác nhận đã lưu trước khi lọc lại. Media tạo lỗi ảnh thật, đối chiếu cùng phiên ở hai tab, chờ server xác nhận hết hạn rồi thử yêu cầu cấp lại. Các lỗi trước hydration của mã cá nhân, biệt danh và QR đã có bằng chứng riêng từ checkpoint cũ. Những timeout chỉ hết sau khi chạy lại được ghi đạt theo test ID, nguyên nhân riêng vẫn chưa xác định. |
+| Trình duyệt | Dictation trên WebKit Windows dừng ở kiểm tra phát audio thật. Probe độc lập cũng trả media error 4 với WAV và MP3 HTTP 200 ở hai tốc độ. Chromium phát cả hai nguồn, gồm tốc độ 0,75. Kiểm tra trên Safari/iPhone thật vẫn mở. [Playwright browsers](https://playwright.dev/docs/browsers#webkit) |
+| Bảo mật | Bằng chứng Advisor, RLS và 18 migration của các đợt trước được giữ. Không áp migration mới. Phiên sạch trên cả hai URL staging nhận HTTP 302 sang Vercel. Đăng nhập QA đi qua đúng backend staging khi được Vercel cho truy cập. |
+| Phục hồi DB | Restore archive ứng dụng vào PostgreSQL 17 cô lập, tái kiểm **23 bảng**, **21 bảng public bật RLS**, 4 profile QA, 168 lượt nộp lịch sử và mẫu điểm **0/1**. Chủ sở hữu đọc 1 hàng, người khác đọc 0. ACL RPC limiter chặn anon. Các schema Auth/Storage/Realtime trong PostgreSQL cô lập là bộ khung để khôi phục phụ thuộc. |
+| Phục hồi Storage | Đã tải lại **22/22 object** từ bản sao checksum lên prefix phục hồi riêng trên bucket private staging. QA chủ sở hữu ký được, QA thứ hai và anon bị từ chối. Tất cả lượt tải lại khớp SHA-256. Đã dọn riêng các object vừa phục hồi. Auth người dùng và các phiên do Supabase quản lý chưa được phục hồi trên đích độc lập. |
+| Tải và Realtime | Kết quả HTTP đồng thời, đối chiếu invocation và kết quả 30 Live / 50 Poll được ghi theo từng deployment. [Báo cáo hiệu năng](PERFORMANCE_REPORT.md) |
+
+### Đối chiếu 34 lỗi theo ID
+
+Hai nhóm gồm 25 ID của Preview và 9 ID hai QA. Cùng một spec có thể xuất hiện ở hai chế độ hoặc hai browser vì mỗi tổ hợp có bằng chứng riêng. Lượt chạy lại thay thế trạng thái trước của đúng tổ hợp.
+
+**33/34 ca đã đóng.** Trong 8 ca hai QA chạy trên nguồn ứng viên cuối, cả 8 đạt. Trên Preview cùng SHA, 7 ca đạt và Dictation WebKit còn mở. Các profile ngoài phạm vi của từng spec giữ nguyên điều kiện chạy. Không cộng lại lượt retry. Đọc `safari` là profile WebKit trên Windows.
+
+| Nhóm / profile | Test ID ban đầu | Ca kiểm thử | Kết quả mới nhất | Git của lượt có bằng chứng |
+|---|---|---|---|---|
+| Preview / desktop | `b1a96bc253cc4ddbd5a5-0ab3b87e67166cc35d15` | airplane creates a timed option and stores the server graded result on QuizStudy | Đạt | `0188952` |
+| Preview / desktop | `6ca94379301bc9b3c96c-022e2245e6e732ecc174` | a Speaking and Writing sample presents while draft and assigns only when ready | Đạt | `156b1a6` |
+| Preview / safari | `0b3a634363bdecc5556b-c1806fbf0dac7ecc03d1` | Grammar saves a valid alternative and only reveals a wrong answer with opted-in review | Đạt | `156b1a6` |
+| Preview / desktop | `960d9535a262b961d291-386ff5cbe20f204d6ea6` | quiz options and both pronunciations survive assignment snapshot with opt-in review | Đạt | `6cf7858` |
+| Preview / desktop | `2bb27085c6cf44f3ef86-487696f808a0ed97302d` | dictation audio practice saves a server result on QuizStudy | Đạt | `6cf7858` |
+| Preview / safari | `2bb27085c6cf44f3ef86-487696f808a0ed97302d` | dictation audio practice saves a server result on QuizStudy | Mở | `6cf7858` |
+| Preview / desktop | `2bb27085c6cf44f3ef86-6ac97d9afb95506c4e51` | blending audio practice saves a server result on QuizStudy | Đạt | `156b1a6` |
+| Preview / desktop | `2bb27085c6cf44f3ef86-22ea5d4c00f7a69929a7` | segmenting audio practice saves a server result on QuizStudy | Đạt | `156b1a6` |
+| Preview / desktop | `2bb27085c6cf44f3ef86-cb5adcf147f02319b778` | rhymes audio practice saves a server result on QuizStudy | Đạt | `156b1a6` |
+| Preview / desktop | `2bb27085c6cf44f3ef86-da71e9d754e5b3fb86dd` | word-families audio practice saves a server result on QuizStudy | Đạt | `156b1a6` |
+| Preview / desktop | `f155a0a11cd0543ddcc7-3c4869448c5b5f863ced` | rank-order uses real teacher editor and persists the student's result | Đạt | `6cf7858` |
+| Preview / desktop | `f155a0a11cd0543ddcc7-85a07195dd81b1d7ccd1` | image-quiz uses real teacher editor and persists the student's result | Đạt | `6cf7858` |
+| Preview / desktop | `f155a0a11cd0543ddcc7-6f87009ece14171d8ea9` | maths-generator uses real teacher editor and persists the student's result | Đạt | `6cf7858` |
+| Preview / desktop | `d1d2cfb5ccf975b0cb91-be1a810e4fe31545af40` | assignment retries a lost submission without duplicating or changing the wrong score | Đạt | `0188952` |
+| Preview / desktop | `750c966d87dab3adc23e-6983d8ecebd135854f99` | teacher imports and uploads vocabulary, then the student receives the saved snapshot | Đạt | `156b1a6` |
+| Preview / desktop | `a7fcff73de36ecc9174a-e12bd5627f8d692ff4a4` | Kids reuses a lesson in two templates and saves a real assignment score | Đạt | `156b1a6` |
+| Preview / desktop | `a7fcff73de36ecc9174a-f309a49c5c3944381945` | Pre A1 Starters reuses a lesson in two templates and saves a real assignment score | Đạt | `156b1a6` |
+| Preview / desktop | `a7fcff73de36ecc9174a-ccf76fbfb2c5f5157ada` | A2 Flyers reuses a lesson in two templates and saves a real assignment score | Đạt | `156b1a6` |
+| Preview / desktop | `a7fcff73de36ecc9174a-3e762b81888c33234e5c` | teacher imports CSV/XLSX, edits media, updates a selection and exports the real vocabulary bank | Đạt | `156b1a6` |
+| Preview / desktop | `0a409e3475620fb9f133-a62d2a551f5dbd21e87f` | matching-pairs publishes, previews, assigns and persists its score | Đạt | `0188952` |
+| Preview / desktop | `0a409e3475620fb9f133-39b1ba59fb1408852a0c` | spell-word publishes, previews, assigns and persists its score | Đạt | `0188952` |
+| Preview / desktop | `0a409e3475620fb9f133-5046886c080af9e1bb40` | wordsearch publishes, previews, assigns and persists its score | Đạt | `0188952` |
+| Preview / desktop | `0a409e3475620fb9f133-cfb7fa0083494b3ceacf` | hangman publishes, previews, assigns and persists its score | Đạt | `0188952` |
+| Preview / desktop | `0a409e3475620fb9f133-c4ea79ccc34bcf4d60f7` | crossword publishes, previews, assigns and persists its score | Đạt | `0188952` |
+| Preview / desktop | `0a409e3475620fb9f133-2594fa6b4550697d1d09` | word-magnets publishes, previews, assigns and persists its score | Đạt | `0188952` |
+| 2 QA / desktop | `6ca94379301bc9b3c96c-1bd1a15a11d60d52eb27` | Writing on QuizStudy preserves the rubric, responses and session access | Đạt | `6cf7858` |
+| 2 QA / safari | `6ca94379301bc9b3c96c-1bd1a15a11d60d52eb27` | Writing on QuizStudy preserves the rubric, responses and session access | Đạt | `6cf7858` |
+| 2 QA / desktop | `6ca94379301bc9b3c96c-8d6475b4a1b967ea2ae3` | objective Writing scores the accepted variant, a wrong answer and a blank | Đạt | `156b1a6` |
+| 2 QA / desktop | `6ca94379301bc9b3c96c-54d4318bff192a62dcdb` | vocabulary review stays private and editing an approved word invalidates it | Đạt | `6cf7858` |
+| 2 QA / desktop | `6ca94379301bc9b3c96c-022e2245e6e732ecc174` | a Speaking and Writing sample presents while draft and assigns only when ready | Đạt | `156b1a6` |
+| 2 QA / desktop | `978e08c1a004c27d7e2e-acb7cd443b9e6a39cede` | QuizStudy classroom roster, personal attempts, rubric and private reports | Đạt | `6cf7858` |
+| 2 QA / safari | `0b3a634363bdecc5556b-9aabbcb8487bcc144880` | lesson plan saves, reorders, presents and grades a Reading snapshot | Đạt | `6cf7858` |
+| 2 QA / desktop | `8adcb44f6d71825c9f37-7615e9ae3aadeb3681b9` | QuizStudy class-only student pace keeps team play separate from academic results | Đạt | `6cf7858` |
+| 2 QA / desktop | `1c42086bd650f90bc7b5-b86864304342b36216e5` | teacher saves Quiz, assigns an immutable copy and reads an anonymous submission | Đạt | `156b1a6` |
+
+Grammar WebKit giữ cùng file và tiêu đề. Báo cáo lượt chạy lại phát sinh ID `0b3a634363bdecc5556b-d1ae0821b38410e41d1a`, được đối chiếu với ID ban đầu trong bảng.
+
+**No-Go V2.0 Official.** Còn tải đồng thời trên ngưỡng, phát audio trên Safari thật, phục hồi Auth độc lập và biên bản thiết bị, học liệu của chủ dự án. Công bố Poll đã được đo lại trong 297 ms khi tách trình duyệt giáo viên sang tiến trình riêng. [Checklist](RELEASE_CHECKLIST.md)
+
 ## V2.0 Staging tiếp tục · 02/12/2026
 
 | Cổng | Kết quả |
