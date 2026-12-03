@@ -4,6 +4,8 @@ Chủ dự án đã duyệt V2.0 Staging từ V1.9.1 RC2 `b63504f`, với trần
 
 Personal Edition ưu tiên trình chiếu từ máy giáo viên cho lớp tối đa 20 học sinh. Bài đo 100 lượt nộp giữ trong báo cáo tham chiếu. Giao bài và Realtime được kiểm hồi quy trong phạm vi lớp. [Đối chiếu Personal Edition](WORDWALL_PERSONAL_EDITION.md)
 
+Hồ sơ này ghi lịch sử staging. Phương án Official hiện tại là đề xuất giữ project SanChoi-Staging cho production và tách Preview khi chủ dự án phê duyệt. [Báo cáo quyết định phát hành](PRODUCTION_RELEASE_DECISION.md)
+
 ## Đích, chi phí và phạm vi staging
 
 - Đích Supabase `SanChoi-Staging` đã tạo trong tổ chức `QuizStudy` tại Singapore, ref `wyxdlrozijpftsfhcifo`, trạng thái `ACTIVE_HEALTHY`. QuizStudy hiện hữu nằm ngoài phạm vi ghi. Vercel đã xác minh `norman22/san-choi`, gói Hobby và nhánh production `master`. Preview dành cho `feat/v191-final-release`.

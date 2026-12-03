@@ -6,6 +6,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 ## 1. Tóm tắt trạng thái hiện tại
 
+- **Chuẩn bị Official:** Phạm vi chức năng chốt ở `a05427a`. PR tích hợp nháp #12 và quyết định chuyển SanChoi-Staging sang production được theo dõi chung trong [báo cáo quyết định phát hành](docs/PRODUCTION_RELEASE_DECISION.md).
+
 - **Mục tiêu sản phẩm:** Personal Edition cho một giáo viên dạy tiếng Anh trực tiếp, ưu tiên máy tính kết nối máy chiếu/TV với tối đa 20 học sinh. Giao bài, Live, Poll và quản lý lớp là công cụ bổ trợ. [Đối chiếu Wordwall](docs/WORDWALL_PERSONAL_EDITION.md)
 - **Phiên bản chức năng trong nhánh:** V1.8G gồm 34 mẫu game, 15 công cụ lớp, 444 mục từ, 88 Cambridge Parts và 18 Mock Tests. Chạy production cần cổng phát hành riêng.
 - **Mốc hiện tại:** V1.9.1 RC2 trên nhánh `feat/v191-final-release`, baseline RC `b04d18e`. Ba ca Playwright từng timeout đã qua 45 lượt kiểm lại. [Kết quả](docs/TEST_RESULTS.md)
