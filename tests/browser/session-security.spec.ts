@@ -7,7 +7,7 @@ test("assignment retries a lost submission without duplicating or changing the w
   const password = process.env.E2E_TEACHER_PASSWORD;
   test.skip(info.project.name !== "desktop" || !email || !password, "Requires QuizStudy test teacher");
   test.setTimeout(170000);
-  await page.goto("/login", { waitUntil: "networkidle" });
+  await page.goto("/login", { waitUntil: "domcontentloaded" });
   await page.getByLabel("Email").fill(email!);
   await page.getByLabel("Mật khẩu").fill(password!);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
@@ -24,9 +24,11 @@ test("assignment retries a lost submission without duplicating or changing the w
   await expect(share).toBeVisible({ timeout: 45000 });
   const student = await browser.newPage();
   try {
-    await student.goto(await share.inputValue(), { waitUntil: "networkidle" });
+    await student.goto(await share.inputValue(), { waitUntil: "domcontentloaded" });
+    const start = student.getByRole("button", { name: "Bắt đầu", exact: true });
+    await expect(start).toBeEnabled({ timeout: 30_000 });
     await student.getByLabel("Biệt danh").fill("Kiểm thử mất mạng");
-    await student.getByRole("button", { name: "Bắt đầu" }).click();
+    await start.click();
     await student.getByRole("button", { name: "Wrong", exact: true }).click({ timeout: 35000 });
     let lost = false;
     await student.route("**/play/**", async route => {
@@ -41,12 +43,13 @@ test("assignment retries a lost submission without duplicating or changing the w
     await student.getByRole("button", { name: "Right", exact: true }).click();
     await student.getByRole("button", { name: "Hoàn thành" }).click();
     await expect(student.getByText("0/1 điểm", { exact: true })).toBeVisible({ timeout: 35000 });
-    await page.reload();
+    await page.reload({ waitUntil: "domcontentloaded" });
     const rows = page.getByRole("row").filter({ hasText: "Kiểm thử mất mạng" });
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText("0/1");
   } finally {
     await student.close();
+    await expect(page.getByRole("button", { name: "Mở mã QR", exact: true })).toBeEnabled({ timeout: 30_000 });
     await page.getByRole("button", { name: "Đóng bài tập" }).click();
     await expect(page.getByText("Đã đóng", { exact: true })).toBeVisible({ timeout: 35000 });
   }

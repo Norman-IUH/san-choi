@@ -13,7 +13,7 @@ for (const template of Object.keys(wordTemplates) as WordTemplate[]) {
     test.setTimeout(300000);
     const meta = wordTemplates[template];
     const items = demoContent(template);
-    await page.goto("/login", { waitUntil: "networkidle" });
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
     await page.getByLabel("Email").fill(email!);
     await page.getByLabel("Mật khẩu").fill(password!);
     await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
@@ -38,13 +38,15 @@ for (const template of Object.keys(wordTemplates) as WordTemplate[]) {
     await expect(share).toBeVisible({ timeout: 45000 });
     const student = await browser.newPage();
     try {
-      await student.goto(await share.inputValue(), { waitUntil: "networkidle" });
+      await student.goto(await share.inputValue(), { waitUntil: "domcontentloaded" });
+      const start = student.getByRole("button", { name: "Bắt đầu", exact: true });
+      await expect(start).toBeEnabled({ timeout: 30_000 });
       await student.getByLabel("Biệt danh").fill("Kiểm thử V1.4A");
-      await student.getByRole("button", { name: "Bắt đầu" }).click();
+      await start.click();
       await expect(student.locator(".game-stage > .play-stack")).toBeVisible({ timeout: 45000 });
       await solveWordGame(student, template, items);
       await expect(student.getByText(items.length + "/" + items.length + " điểm", { exact: true })).toBeVisible({ timeout: 45000 });
-      await page.reload({ waitUntil: "networkidle" });
+      await page.reload({ waitUntil: "domcontentloaded" });
       await expect(page.getByRole("row").filter({ hasText: "Kiểm thử V1.4A" })).toContainText(items.length + "/" + items.length, { timeout: 30000 });
     } finally {
       await student.close();

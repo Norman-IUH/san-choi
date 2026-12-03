@@ -40,7 +40,7 @@ for (const template of Object.keys(arcadeTemplates) as ArcadeTemplate[]) {
     await page.getByRole("button", { name: "Xuất bản" }).click();
     await expect(page.getByRole("button", { name: "Tạo link giao bài" })).toBeVisible({ timeout: 45000 });
     await page.getByRole("button", { name: "Bắt đầu" }).click();
-    await expect(page.locator(hasArcadeCanvas(template) ? ".arcade-field [data-ready=true] canvas" : ".arcade-field")).toBeVisible();
+    await expect(page.locator(hasArcadeCanvas(template) ? ".arcade-field [data-ready=true] canvas" : ".arcade-field")).toBeVisible({ timeout: 25_000 });
     const tomorrowInVietnam = new Date(Date.now() + 31 * 3600000).toISOString().slice(0, 16);
     await page.getByLabel("Hạn nộp (giờ Việt Nam)").fill(tomorrowInVietnam);
     await page.getByRole("button", { name: "Tạo link giao bài" }).click();

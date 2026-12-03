@@ -30,6 +30,10 @@ Diễn tập rollback dùng hai Preview đã build. Alias theo nhánh được c
 
 Tải 100 người từ cùng đường ra mạng hoàn tất trên cả hai Preview. Ở Singapore, p95 lúc mở bài và thử nộp lại dưới 1 giây, p95 lượt nộp đầu 3,879 giây. Live và Poll qua ứng dụng nhận đủ broadcast ở 30 và 50 trình khách. Tiếp tục xử lý những ca browser chưa qua và nhận biên bản thiết bị thật trước khi xét Official. [Cổng phát hành](RELEASE_CHECKLIST.md)
 
+Ứng viên `0188952` sửa QR và trường nhập bài trước hydration, đã qua kiểm thử tải JavaScript chậm. Alias nhánh được gán thủ công trong lần diễn tập rollback, nên cần đối chiếu deployment đích sau mỗi lần build và chỉ chuyển alias Preview sau khi nghiệm thu ứng viên. [Preview của ứng viên](https://san-choi-871ldu2ik-norman22.vercel.app)
+
+Ngày 03/12, alias nhánh đã trỏ vào `0188952`. Lượt đo nộp bình thường đủ 100/100 với p95 mở bài 448 ms và p95 nộp 372 ms. Kết quả đo có chặn mất phản hồi vẫn xem riêng. Ma trận E2E và biên bản thiết bị thật chưa đạt cổng Official. [Kết quả staging](TEST_RESULTS.md)
+
 ## Thứ tự nghiệm thu staging
 
 1. Tạo project miễn phí nếu còn quota. Dùng riêng credentials của đích mới, đặt `APP_URL`, Auth redirect chính xác và tắt signup cho bài test Single Teacher. Tạo hai giáo viên QA tổng hợp. Chạy thử quyền hai giáo viên trong app cục bộ trỏ chính xác đến staging với `TEACHING_MODE=development`. Chạy lại Single Teacher trên Preview với allowlist chỉ có một giáo viên QA.

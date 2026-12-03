@@ -26,7 +26,7 @@ test("two guests vote once, totals update for host and stay hidden until publica
       throw failure;
     }
   }
-  await page.goto("/teaching/tools/poll");
+  await page.goto("/teaching/tools/poll", { waitUntil: "domcontentloaded" });
   await page.getByLabel("Câu hỏi", { exact: true }).fill("Which words do you remember?");
   await page.getByLabel("Kiểu bình chọn", { exact: true }).selectOption("multiple");
   await page.getByRole("textbox", { name: /Các phương án/ }).fill("Apple\nBook\nTrain");
