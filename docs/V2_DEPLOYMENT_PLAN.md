@@ -2,6 +2,8 @@
 
 Chủ dự án đã duyệt V2.0 Staging từ V1.9.1 RC2 `b63504f`, với trần **$0**. **No-Go cho V2.0 Official.** [Checklist](RELEASE_CHECKLIST.md)
 
+Personal Edition ưu tiên trình chiếu từ máy giáo viên cho lớp tối đa 20 học sinh. Bài đo 100 lượt nộp giữ trong báo cáo tham chiếu. Giao bài và Realtime được kiểm hồi quy trong phạm vi lớp. [Đối chiếu Personal Edition](WORDWALL_PERSONAL_EDITION.md)
+
 ## Đích, chi phí và phạm vi staging
 
 - Đích Supabase `SanChoi-Staging` đã tạo trong tổ chức `QuizStudy` tại Singapore, ref `wyxdlrozijpftsfhcifo`, trạng thái `ACTIVE_HEALTHY`. QuizStudy hiện hữu nằm ngoài phạm vi ghi. Vercel đã xác minh `norman22/san-choi`, gói Hobby và nhánh production `master`. Preview dành cho `feat/v191-final-release`.
@@ -39,7 +41,7 @@ Ngày 03/12, alias nhánh đã trỏ vào `0188952`. Lượt đo nộp bình th�
 1. Tạo project miễn phí nếu còn quota. Dùng riêng credentials của đích mới, đặt `APP_URL`, Auth redirect chính xác và tắt signup cho bài test Single Teacher. Tạo hai giáo viên QA tổng hợp. Chạy thử quyền hai giáo viên trong app cục bộ trỏ chính xác đến staging với `TEACHING_MODE=development`. Chạy lại Single Teacher trên Preview với allowlist chỉ có một giáo viên QA.
 2. Áp 18 migration đúng thứ tự trên staging mới. Kiểm tra lịch sử, role, index, RLS, Storage và hai Advisor. Thử nâng cấp từ bản sao Foundation tổng hợp trên một DB cô lập khác. Push nhánh lần đầu với guard dành riêng cho nhánh để tạo các override Preview. Xác minh đủ biến Supabase, Auth và ghi âm theo nhánh trước khi bỏ guard và cho Vercel build. [Biến môi trường theo nhánh](https://vercel.com/docs/environment-variables/manage-across-environments) · [Guard theo nhánh](https://vercel.com/docs/project-configuration/git-configuration)
 3. Chạy các spec hosted đã phân loại trong [TEST_RESULTS](TEST_RESULTS.md) với hai phiên QA. Chạy `classroom-poll.spec.ts` ở Preview đã duyệt, đặt `E2E_STAGING_ORIGIN` bằng đúng origin Preview và `PLAYWRIGHT_BASE_URL` cùng giá trị. Ca này yêu cầu có đăng ký kênh và nhận broadcast thật. Thử Single Teacher, ký URL và hết hạn, replica giáo án/Cambridge, kết quả riêng, export và reload. Tách cache/credentials từng lần chạy.
-4. Chạy lần lượt 100 học sinh nộp và retry, 100 mã từ một NAT, 30 Live Classroom, 50 Poll, 200 Randomizer. Ghi p50/p95/p99, throughput, HTTP 429, lỗi ngoài dự kiến, RSS tiến trình đo và thời gian reconnect. Cổng đề xuất là lỗi ngoài dự kiến dưới 1%, p95 API dưới 1 giây, ít nhất 95% client reconnect trong 5 giây, không mất hoặc nhân đôi dữ liệu và không chặn hàng loạt mã hợp lệ. `release-load.mjs` đã kiểm lớp SQL. Traffic HTTP và socket thật cần diễn tập riêng trên staging.
+4. Nghiệm thu cho lớp tối đa 20 học sinh, ưu tiên chơi và trình chiếu trên một máy. Với luồng dùng thiết bị riêng, lấy mẫu tải và reconnect ở quy mô 20, kiểm toàn vẹn điểm và phiếu, ghi p50/p95/p99, HTTP 429 và lỗi ngoài dự kiến. Giữ các đợt 100 lượt nộp, 30 Live, 50 Poll và 200 Randomizer làm bằng chứng lịch sử. [Báo cáo hiệu năng](PERFORMANCE_REPORT.md)
 5. Backup DB và object Storage thành hai bộ. Khôi phục vào đích cô lập cục bộ với PostgreSQL/Supabase CLI nếu vẫn còn trong ngân sách $0. Kiểm các ID tổng hợp, số hàng, schema, quyền, hash object, signed URL mới và dữ liệu sau thử lỗi. Lưu hai Preview RC và RC2 để kiểm tương thích schema cùng rollback app, giữ nguyên production alias. [Supabase backup và restore](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) · [Rollback Vercel](https://vercel.com/docs/instant-rollback)
 6. Kiểm Preview trên Chromium và WebKit desktop, tablet và mobile. Giáo viên ghi bằng chứng trên thiết bị thật và duyệt IPA, audio UK/US, Phonics, Cambridge. [Checklist thiết bị](RELEASE_CHECKLIST.md) · [Duyệt học liệu](TEACHER_CONTENT_REVIEW.md)
 
@@ -77,3 +79,9 @@ Ngày 03/12/2026 đã phục hồi archive ứng dụng trên PostgreSQL 17 cô 
 2. Chốt đích Supabase production riêng và ngân sách trước khi tạo. Hai project Free hiện dùng toàn bộ quota đã xác minh. Việc tạo project mới cần quota khả dụng trong phạm vi $0. Thiết lập key mới chỉ cho production, allowlist giáo viên, chặn signup và Google nếu chưa duyệt, cấu hình Auth redirect và bucket riêng, giữ hai cờ ghi âm bằng `0`.
 3. Trên đích được duyệt, sao lưu rồi đối chiếu lịch sử hiện có với 18 migration. Chạy dry run và thử trên dữ liệu tổng hợp trước, áp theo timestamp. Xác minh RLS, quyền RPC, private Storage, Realtime và Advisor. Chỉ chuyển lưu lượng sau khi smoke test qua với đúng cấu hình production riêng.
 4. Cố định deployment và ảnh chụp dữ liệu ngay trước khi chuyển. Chỉ đổi alias/domain production sau phê duyệt riêng. Với lỗi ứng dụng, rollback sang build tương thích đã kiểm và thử một lượt giao/nộp. Với lỗi dữ liệu, giữ nguyên bản nguồn, phục hồi ở đích cô lập và yêu cầu duyệt trước khi đổi nơi phục vụ.
+
+### Những quyết định cần chủ dự án
+
+1. Nghiệm thu giáo án, máy chiếu/TV, Race 20 tên, loa và giấy in theo checklist của giáo viên.
+2. Chọn đích Supabase production riêng có quota $0, bố trí quyền vận hành và thời hạn giữ dữ liệu. Cấu hình tài khoản giáo viên, khóa riêng, Auth/SMTP, thử recovery và restore độc lập trước khi cấp dữ liệu lớp. Xác nhận cách xử lý khóa từng lộ ở QuizStudy theo phạm vi riêng.
+3. Duyệt SHA tích hợp vào `master` và lần lượt phê duyệt migration, triển khai production, chuyển traffic cho `san-choi.vercel.app` và đích rollback. Khi chờ quyết định, tiếp tục dùng Preview branch.

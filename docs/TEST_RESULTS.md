@@ -1,5 +1,19 @@
 # Kết quả kiểm thử
 
+## V2.0 Personal Edition · 03/12/2026
+
+| Phạm vi | Kết quả |
+|---|---|
+| Preview Singapore `a05427a` | **45 đạt** trên Chromium desktop, cộng **4 đạt** trên mobile/tablet cho chạm kéo Rank Order và đổi theme. 34/34 mẫu đi qua tương tác và kết quả theo luật demo. Các ca bổ sung kiểm đổi theme qua hoạt động, quay thưởng, fullscreen, tạm dừng và hồi quy HUD. Branch alias đã trỏ đúng deployment. |
+| Race và máy chiếu | **12/12** Playwright trên Chromium desktop, mobile và tablet cục bộ. Hai game cùng đạt kiểm 20 ID/làn qua countdown, đua, kết thúc và replay. Ảnh fullscreen 1366×768, 1920×1080 cho thấy đủ làn. Browser dùng dữ liệu tổng hợp và mô phỏng kích thước. |
+| Công cụ lớp học | **23/23** ca trên Chromium desktop qua bộ fixture cô lập của 15 công cụ và trình chiếu giáo án. Một số ca Race nằm trong cả bộ này và lượt kiểm đa thiết bị, giữ riêng hai kết quả. |
+| Hoạt động riêng và PDF | Fixture giáo viên mở Trình chiếu từ hoạt động Airplane, chơi bằng Enter và thoát trở lại. Playwright dùng nút xem trước PDF và tải đáp án, xác minh cả hai phản hồi là PDF với `private, no-store`. Vitest tạo phiếu và đáp án cho 34 mẫu. Đã render và xem trang A4 Airplane. |
+| Auth Recovery | Admin API staging tạo link recovery thử cho một tài khoản QA tổng hợp. `verifyOtp` tạo phiên đúng UID và hồ sơ `teacher`, sau đó phiên thử được thu hồi. Mật khẩu và quyền sở hữu giữ nguyên. Còn kiểm giao thư SMTP, quy trình qua UI cho tài khoản cá nhân và restore Auth vào một đích Supabase độc lập. |
+| Security Advisor | Staging báo **8 INFO** cho các bảng nội bộ bật RLS và chủ đích đóng truy cập trực tiếp, **1 WARN** cho Leaked Password Protection đang tắt và **0 ERROR**. Tính năng kiểm mật khẩu từng lộ của Supabase yêu cầu từ gói Pro. Cần chốt cách xử lý dưới ngân sách $0 trước Official. [Supabase Password security](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) |
+| Cổng mã nguồn | Typecheck, lint, **191/191 Vitest**, kiểm 444 mục từ, production build. Build và các luồng có tài khoản fixture chạy từ bản sao cô lập. |
+
+Các luồng hosted cần phiên giáo viên cá nhân giữ bằng chứng từ các checkpoint trước khi đổi account. Lượt này mới có bằng chứng live Preview cho demo công khai và hồi quy màn game. Số liệu tải 100 học sinh bên dưới là kết quả lịch sử, mục tiêu Personal Edition là 20 học sinh và chủ yếu trình chiếu từ máy giáo viên. [Phạm vi nghiệm thu](RELEASE_CHECKLIST.md)
+
 ## V2.0 Staging Final Acceptance · 03/12/2026
 
 Ứng viên `6cf7858` trên nhánh `feat/v191-final-release` được triển khai ở `sin1`. Alias nhánh trỏ đến `dpl_HmCyNuBpgcjsgDM5gtZaUQxcBkWQ`. Cookie phiên của giáo viên QA mang ref SanChoi-Staging. Production vẫn trỏ vào deployment đã ghi nhận trước đợt này. [Preview nhánh](https://san-choi-git-feat-v191-final-release-norman22.vercel.app) · [Immutable Preview](https://san-choi-k73zkjzru-norman22.vercel.app)

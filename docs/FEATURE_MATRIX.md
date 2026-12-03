@@ -1,5 +1,15 @@
 # Ma trận tính năng
 
+## V2.0 Personal Edition
+
+| Phạm vi | Trạng thái |
+|---|---|
+| Trình chiếu | Nút Trình chiếu mở sân khấu của hoạt động hoặc bản đổi mẫu đang xem trước. Bắt đầu trên máy giáo viên, dùng fullscreen và nút thoát. Giáo án tiếp tục hỗ trợ các bước liên tiếp. |
+| Race | Duck Race và Horse Race dùng đủ 20 làn, giữ ID và thứ tự làn. Bảng xếp hạng tách riêng. |
+| Theme và âm thanh | Tám bảng màu dùng chung, lưu trên trình duyệt. Âm lượng hiệu ứng trong lượt chơi, có nút tắt âm. |
+| Phiếu in | 34 mẫu có bố cục chuyển đổi, arcade dùng câu hỏi trắc nghiệm. PDF đáp án riêng giữ điều kiện truy cập giáo viên. |
+| Gate | Quy mô 20 học sinh, ưu tiên máy chiếu. Những hạng mục cơ sở có bằng chứng giữ trong báo cáo. [Đối chiếu Wordwall](WORDWALL_PERSONAL_EDITION.md) |
+
 ## Tổng quan trạng thái tại V1.9 RC
 
 | Nhóm tính năng | Phiên bản | Trạng thái | Bằng chứng & Phạm vi |

@@ -2,6 +2,14 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## V2.0 Personal Edition · Preview
+
+- Thêm trình chiếu trực tiếp từ hoạt động và từ bản xem trước khi đổi mẫu.
+- Cố định đủ 20 làn Duck Race và Horse Race, giữ kết quả engine và replay.
+- Thêm tám bảng màu trình chiếu và âm lượng phản hồi. Theme lưu trên trình duyệt.
+- Mở phiếu in cho đủ 34 mẫu với đáp án riêng và bản giấy tương ứng cho arcade.
+- Đặt mục tiêu lớp học tối đa 20 người, giữ kết quả tải cũ làm tham chiếu. [Đối chiếu Personal Edition](docs/WORDWALL_PERSONAL_EDITION.md)
+
 ## [V1.9.1 RC2] — Kiểm tra phát hành và chuẩn bị staging
 
 - Ổn định ba ca Cambridge từng timeout và giảm clip mở đầu Flyers từ WAV xuống MP3, giữ tham chiếu dữ liệu cũ.

@@ -4,7 +4,7 @@
 2. Import repo vào Vercel với preset Next.js, dùng Node.js 24. Cấu hình `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` và `APP_URL` cho từng môi trường. Giá trị secret chỉ được dùng phía server; tuyệt đối không lộ vào client hoặc tài liệu.
 3. Trong Supabase Auth, đặt Site URL thành origin tương ứng. Allowlist `/auth/callback` và `/auth/callback?next=profile` trên origin đó. Với Google OAuth (tùy chọn cho dev/multi-teacher), cấu hình client, secret và URL callback Supabase rồi đặt `GOOGLE_OAUTH_ENABLED=true`. Cấu hình SMTP để gửi email xác minh và khôi phục.
 4. Chạy các kiểm thử từ [README.md](../README.md). Theo dõi log có cấu trúc (`operation`, `code`) trong Vercel Logs và Supabase Logs. Không ghi log bài làm, email, mật khẩu hoặc mã cá nhân.
-5. Trước khi dùng với học sinh thật, hoàn tất cổng nghiệm thu V1.9/V2.0: kiểm thử tải 100 học sinh và 30 kết nối Realtime, quy định lưu/xóa bài làm và diễn tập phục hồi dữ liệu từ backup staging.
+5. Trước khi dùng với học sinh thật, hoàn tất cổng Personal Edition cho lớp tối đa 20 học sinh, ưu tiên trình chiếu từ máy giáo viên. Duyệt chính sách lưu/xóa và diễn tập phục hồi Auth, DB và Storage. Số liệu tải 100 học sinh là bằng chứng lịch sử. [Cổng phát hành](RELEASE_CHECKLIST.md)
 
 [Next.js trên Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) · [Supabase local development](https://supabase.com/docs/guides/local-development) · [Supabase Auth SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs)
 

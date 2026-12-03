@@ -23,6 +23,7 @@
 | V1.9 Release Candidate | RC cục bộ, No-Go production | [Đối chiếu tính năng](RELEASE_AUDIT.md) · [Kết quả](TEST_RESULTS.md) · [Cổng phát hành](RELEASE_CHECKLIST.md) |
 | V1.9.1 RC2 | Đạt cổng cục bộ, staging chờ phê duyệt | 18 migration, 100 lượt hợp lệ cùng NAT tại lớp SQL, PDF A4 và chẩn đoán tùy chọn. [Kết quả](TEST_RESULTS.md) |
 | V2.0 Production Release | Chưa triển khai | Project production riêng, Single Teacher, kiểm thử thật và diễn tập backup/restore. [Kế hoạch](V2_DEPLOYMENT_PLAN.md) |
+| V2.0 Personal Edition | Ứng viên Preview | Một giáo viên, máy chiếu/TV và lớp tối đa 20 người. Trình chiếu từ hoạt động, Race cố định làn, theme dùng chung và in đủ 34 mẫu. [Đối chiếu](WORDWALL_PERSONAL_EDITION.md) |
 
 ---
 

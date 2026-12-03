@@ -6,12 +6,12 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 ## 1. Tóm tắt trạng thái hiện tại
 
-- **Mục tiêu sản phẩm:** Workspace dạy tiếng Anh tương tác (tương tự Wordwall kèm quản lý lớp học, luyện thi Cambridge YLE, công cụ giảng dạy và phòng chơi trực tiếp). Thiết kế ưu tiên mô hình một giáo viên ở production (`TEACHING_MODE=single`), học sinh không cần tài khoản Auth.
+- **Mục tiêu sản phẩm:** Personal Edition cho một giáo viên dạy tiếng Anh trực tiếp, ưu tiên máy tính kết nối máy chiếu/TV với tối đa 20 học sinh. Giao bài, Live, Poll và quản lý lớp là công cụ bổ trợ. [Đối chiếu Wordwall](docs/WORDWALL_PERSONAL_EDITION.md)
 - **Phiên bản chức năng trong nhánh:** V1.8G gồm 34 mẫu game, 15 công cụ lớp, 444 mục từ, 88 Cambridge Parts và 18 Mock Tests. Chạy production cần cổng phát hành riêng.
 - **Mốc hiện tại:** V1.9.1 RC2 trên nhánh `feat/v191-final-release`, baseline RC `b04d18e`. Ba ca Playwright từng timeout đã qua 45 lượt kiểm lại. [Kết quả](docs/TEST_RESULTS.md)
 - **Checkpoint hiện tại:** RC2 A–E nghiệm thu cục bộ. Lint, typecheck, 189 Vitest, kiểm học liệu, production build và hai audit đều đạt. Đã lưu bản PDF và dữ liệu hiệu năng. [Kết quả](docs/TEST_RESULTS.md)
 - **Staging V2.0:** Chủ dự án đã duyệt phạm vi $0 từ RC2 `b63504f`. `SanChoi-Staging` (`wyxdlrozijpftsfhcifo`, Singapore) đang hoạt động trên Supabase Free. Đã áp và xác minh đủ 18 migration, kiểm tra RLS, hai bucket riêng tư, Advisor và broadcast Realtime. Vercel Hobby `norman22/san-choi` xác nhận `master` là nhánh production. [Kết quả staging](docs/TEST_RESULTS.md)
-- **Preview staging:** Alias nhánh đã xác minh trỏ vào `dpl_HmCyNuBpgcjsgDM5gtZaUQxcBkWQ`, Git `6cf7858`, Functions `sin1`. Smoke test giáo viên QA xác nhận phiên Auth ở SanChoi-Staging. Preview dùng Single Teacher với hai cờ ghi âm `0`. Mở từ phiên trình duyệt mới chuyển sang Vercel Authentication. [Mở Staging Preview](https://san-choi-git-feat-v191-final-release-norman22.vercel.app)
+- **Preview staging:** Alias nhánh đã xác minh trỏ vào `dpl_CVeZeyVxTHj6AzBzH8d3rZiXpVJo`, Git `a05427a`, Functions `sin1`. Preview dùng Single Teacher với tài khoản giáo viên cá nhân đã cấu hình và hai cờ ghi âm `0`. Mở từ phiên trình duyệt mới chuyển sang Vercel Authentication. [Mở Staging Preview](https://san-choi-git-feat-v191-final-release-norman22.vercel.app)
 - **Bàn giao nghiệm thu:** Đã diễn tập chuyển alias Preview về `d3e0ef8` rồi trả về bản Singapore. Phục hồi thật 23 bảng ứng dụng trên PostgreSQL 17 cô lập và kiểm lại 22 object bằng Storage API staging. Phục hồi Auth độc lập, các ngưỡng tải còn mở và biên bản thiết bị thật được theo dõi trong checklist. **No-Go V2.0 Official.** [Kết quả staging](docs/TEST_RESULTS.md) · [Checklist](docs/RELEASE_CHECKLIST.md)
 
 ---
