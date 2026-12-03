@@ -218,8 +218,10 @@ test("vocabulary review stays private and editing an approved word invalidates i
   await page.goto(`${filter}&state=approved`);
   await expect(entry).toBeVisible();
   await entry.getByRole("link", { name: "Chỉnh nội dung" }).click();
-  await page.getByLabel("Câu ví dụ", { exact: true }).fill("The book is on the desk.");
+  await expect(page.getByRole("heading", { name: "Sửa từ vựng" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Câu ví dụ", exact: true }).fill("The book is on the desk.");
   await page.getByRole("button", { name: "Lưu từ vựng" }).click();
+  await expect(page.getByText("Đã lưu từ vựng.")).toBeVisible();
   await page.goto(`${filter}&state=pending`);
   await expect(entry.locator("strong")).toHaveText("Chưa duyệt");
   await expect(entry.getByLabel("Nhận xét duyệt")).toHaveValue("QA note for correction.");

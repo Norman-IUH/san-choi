@@ -12,12 +12,17 @@ export function useRoomRefresh(topic: string | undefined, load: (isCurrent: () =
     if (!topic) return;
     let disposed = false;
     let running = false;
+    let queued = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let subscribed = false;
     let disconnectedAt: number | undefined;
     let failedRefreshAt: number | undefined;
     const refresh = () => {
-      if (disposed || running || timer) return;
+      if (disposed || timer) return;
+      if (running) {
+        queued = true;
+        return;
+      }
       timer = setTimeout(async () => {
         timer = undefined;
         if (disposed) return;
@@ -36,7 +41,13 @@ export function useRoomRefresh(topic: string | undefined, load: (isCurrent: () =
             setConnection("Đang thử kết nối lại");
           }
         }
-        finally { running = false; }
+        finally {
+          running = false;
+          if (queued) {
+            queued = false;
+            refresh();
+          }
+        }
       }, 250);
     };
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

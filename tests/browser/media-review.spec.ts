@@ -122,8 +122,12 @@ test("quiz options and both pronunciations survive assignment snapshot with opt-
       const picture = student.getByRole("button", { name: "Eraser", exact: true }).locator("img");
       await expect(picture).toBeVisible({ timeout: 30000 });
       if (state === "completed") {
+        const attempt = async () => (await context.cookies(url)).find(cookie => cookie.name.startsWith("attempt-"))?.value;
+        const initialAttempt = await attempt();
         const otherTab = await context.newPage();
         await openStudent(otherTab);
+        await expect(otherTab.getByRole("button", { name: "Pencil", exact: true })).toBeVisible();
+        expect(Boolean(initialAttempt) && await attempt() === initialAttempt, "Both tabs use the same attempt").toBe(true);
         await otherTab.getByRole("button", { name: "Pencil", exact: true }).click();
         await otherTab.getByRole("button", { name: "Tiếp theo" }).click();
         await otherTab.getByRole("button", { name: "Ruler", exact: true }).click();
@@ -133,7 +137,15 @@ test("quiz options and both pronunciations survive assignment snapshot with opt-
       } else if (state === "closed") {
         await page.getByRole("button", { name: "Đóng bài tập" }).click();
         await expect(page.getByText("Đã đóng", { exact: true })).toBeVisible({ timeout: 30000 });
-      } else await expect.poll(() => Date.now(), { timeout: 125000, intervals: [1000] }).toBeGreaterThan(deadline);
+      } else {
+        const verification = await context.newPage();
+        try {
+          await expect.poll(async () => {
+            await verification.goto(url, { waitUntil: "domcontentloaded" });
+            return verification.getByText("Bài tập đã đóng hoặc hết hạn.", { exact: true }).count();
+          }, { timeout: 125000, intervals: [1000] }).toBe(1);
+        } finally { await verification.close(); }
+      }
       const expired = new URL((await picture.getAttribute("src"))!);
       expired.searchParams.set("test-expired", "1");
       await student.route(request => request.searchParams.has("test-expired"), route => route.fulfill({ status: 400, body: "Expired URL" }));
@@ -142,7 +154,7 @@ test("quiz options and both pronunciations survive assignment snapshot with opt-
         picture.evaluate((image: HTMLImageElement, source) => { image.src = source; }, expired.toString()),
       ]);
       expect(renewal.ok()).toBe(true);
-      expect(await renewal.text()).not.toContain("/object/sign/");
+      expect((await renewal.text()).includes("/object/sign/"), `No signed URL returned when ${state}`).toBe(false);
       await expect(student.getByText("Tệp học liệu chưa tải được. Em vẫn có thể tiếp tục làm bài.", { exact: true })).toBeVisible({ timeout: 25000 });
     } finally {
       await context.close();
