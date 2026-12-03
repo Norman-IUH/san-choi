@@ -33,6 +33,21 @@ body:has(.immersive-page) > :is(.site-header, .site-footer) { display: none; }
 .game-identity { display: flex; align-items: center; gap: .6rem; min-width: 0; }
 .game-stage .game-tools { margin-inline-start: auto; }
 .game-stage .icon-button { min-height: 44px; min-width: 44px; }
+.game-presentation-settings { width: 100%; max-width: 24rem; padding: .45rem .75rem; border: 1px solid var(--game-edge); border-radius: .7rem; }
+.game-presentation-settings summary { display: list-item; align-content: center; min-height: 36px; cursor: pointer; font-weight: 700; }
+.game-presentation-settings label { display: grid; gap: .25rem; margin: .45rem 0; }
+.game-presentation-settings input[type="range"] { width: 100%; accent-color: var(--game-accent); }
+.game-stage[data-stage-theme="classroom"] { --game-accent: #155482; --game-edge: #8dbbce; --presentation-paper: #def1f8; }
+.game-stage[data-stage-theme="blackboard"] { --game-accent: #244b3e; --game-edge: #7d9b88; --presentation-paper: #e5eee8; }
+.game-stage[data-stage-theme="jungle"] { --game-accent: #216132; --game-edge: #8aaf72; --presentation-paper: #edf5dd; }
+.game-stage[data-stage-theme="ocean"] { --game-accent: #096274; --game-edge: #6dacb3; --presentation-paper: #dbf5f0; }
+.game-stage[data-stage-theme="space"] { --game-accent: #453282; --game-edge: #8d90c7; --presentation-paper: #ebe9ff; }
+.game-stage[data-stage-theme="candy"] { --game-accent: #922e63; --game-edge: #d598b8; --presentation-paper: #ffecf4; }
+.game-stage[data-stage-theme="festival"] { --game-accent: #97371f; --game-edge: #d49c5b; --presentation-paper: #fff0c8; }
+.game-stage[data-stage-theme]:not([data-stage-theme="classic"], .arcade-stage, .game-gameshow) {
+  --game-paper: var(--presentation-paper);
+  --game-panel: color-mix(in srgb, var(--presentation-paper) 35%, white);
+}
 .game-back { display: grid; place-items: center; }
 .game-stage .player-top .progress-label { flex: 1 1 10rem; max-width: 38rem; }
 .game-stage .player-top progress {

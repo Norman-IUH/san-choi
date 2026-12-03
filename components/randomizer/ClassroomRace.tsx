@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { available, defaultRandomSource, exclude } from "@/lib/randomizer";
-import { cancelRace, MAX_RACE_SECONDS, MIN_RACE_SECONDS, pauseRace, planRace, raceRepresentatives, raceStandings, RACE_COUNTDOWN,
+import { cancelRace, MAX_RACE_SECONDS, MIN_RACE_SECONDS, pauseRace, planRace, raceLanes, raceRepresentatives, raceStandings, RACE_COUNTDOWN,
   resumeRace, startRace, updateRace, type RaceState } from "@/lib/randomizer/race";
 import { RandomizerLayout, type StageControls } from "./RandomizerLayout";
 
@@ -80,13 +80,13 @@ export function ClassroomRace({ classrooms, kind = "duck" }: {
 
   function renderStage({ session, setSession, sound, reducedMotion, rosterLoading }: StageControls) {
     const roster = available(session);
-    const ranked = state ? raceStandings(state) : [];
+    const lanes = state ? raceLanes(state) : [];
+    const ranked = raceStandings(lanes);
     const finished = state?.phase === "finished";
     const elapsed = state?.elapsed ?? 0;
     const validDuration = Number.isInteger(duration) && duration >= MIN_RACE_SECONDS && duration <= MAX_RACE_SECONDS;
     const validTeams = teamCount === 0 || (Number.isInteger(teamCount) && teamCount >= 2 && teamCount <= roster.length);
     const winner = ranked[0];
-    const shown = ranked.slice(0, 8).sort((a, b) => a.lane - b.lane);
     const remaining = Math.ceil(Math.max(0, (state?.plan.duration ?? 0) - Math.max(0, elapsed - RACE_COUNTDOWN)) / 1000);
     function begin(replay = false) {
       const current = active.current;
@@ -132,16 +132,19 @@ export function ClassroomRace({ classrooms, kind = "duck" }: {
           state?.phase === "paused" ? "Đã tạm dừng" : state?.phase === "canceled" ? "Đã hủy cuộc đua" :
             finished ? "Đã về đích" : progressing ? `Còn ${remaining} giây` : `${roster.length} người sẵn sàng`}
       </p>
-      <div className="classroom-track" aria-label={kind === "duck" ? "Đường đua mặt nước" : "Đường đua nhiều làn"}>
-        {shown.length ? shown.map(row => <div className="classroom-lane" key={row.participant.id}>
-          <div className="classroom-lane-racer" style={{ left: `${reducedMotion && !finished ? 0 : row.progress * 100}%` }}>
-            <Racer color={colors[row.lane % colors.length]}/>
-            <span title={row.participant.name}>{row.lane + 1}. {row.participant.name}</span>
+      <div className="classroom-track" data-compact={lanes.length > 8}
+        role={lanes.length > 20 ? "region" : undefined} tabIndex={lanes.length > 20 ? 0 : undefined}
+        aria-label={kind === "duck" ? "Đường đua mặt nước" : "Đường đua nhiều làn"}>
+        {lanes.length ? lanes.map(row => <div className="classroom-lane" key={row.participant.id} data-lane-racer={row.participant.id}>
+          <span className="classroom-lane-name" title={row.participant.name}>{row.lane + 1}. {row.participant.name}</span>
+          <div className="classroom-course">
+            <div className="classroom-lane-racer" style={{ transform: `translateX(${reducedMotion && !finished ? 0 : row.progress * 100}%)` }}>
+              <Racer color={colors[row.lane % colors.length]}/>
+            </div>
           </div>
         </div>) : <div className="classroom-lane classroom-lane-preview"><Racer color={colors[0]}/></div>}
       </div>
-      {ranked.length > 8 && <p>Đường đua theo dõi 8 vị trí đầu. Bảng dưới có đủ {ranked.length} người.</p>}
-      {ranked.length > 0 && state?.phase !== "canceled" && <details className="classroom-standings" open>
+      {ranked.length > 0 && state?.phase !== "canceled" && <details className="classroom-standings" open={lanes.length <= 8}>
         <summary>Bảng xếp hạng</summary>
         <ol aria-label="Thứ hạng cuộc đua">{ranked.map(row => <li key={row.participant.id}>
           {row.participant.name} · Làn {row.lane + 1}

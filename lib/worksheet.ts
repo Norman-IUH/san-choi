@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { buildCrossword, makeWordsearch, type Cell, type CrosswordGrid } from "./games/word-puzzles";
 import { isArcadeTemplate } from "./games/arcade-templates";
+import { mathProblem } from "./games/puzzle-templates";
 import { cambridgePartNames, starterPapers } from "./games/starters";
 import { isAudioPractice } from "./games/practice";
-import type { Item, Template } from "./game";
+import { isTemplate, type Item, type Template } from "./game";
 
 export const paperOptions = z.object({
   title: z.string().trim().max(140).default(""),
@@ -21,11 +22,8 @@ type Figure = { path: string; label?: string; pins?: { x: number; y: number; id:
 type Grid = { width: number; height: number; cells: (Cell & { value?: string; number?: string; marked?: boolean })[] };
 export type PaperBlock = { heading?: string; text?: string; figures?: Figure[]; grid?: Grid; lines?: number; card?: boolean };
 export type PaperDocument = { title: string; heading: string; blocks: PaperBlock[]; cards?: boolean; showStudentFields?: boolean };
-export const printableTemplates = ["quiz", "match-up", "flash-cards", "wordsearch", "crossword", "hangman", "anagram", "group-sort",
-  "unjumble", "sentence", "type-answer", "spell-word", "image-quiz", "true-false", "speaking", "word-magnets"] satisfies Template[];
-
 export function canPrint(template: Template, items: Item[]) {
-  return !isArcadeTemplate(template) && (printableTemplates.some(id => id === template) || items.some(item => !!item.practice));
+  return isTemplate(template) && items.length > 0;
 }
 
 function mix(words: string[], salt: number) {
@@ -65,12 +63,22 @@ export function worksheet(title: string, template: Template, items: Item[], vers
     return { title, heading, blocks };
   }
   const cards = template === "flash-cards" && !first;
+  const matching = ["match-up", "matching-pairs", "find-match", "flip-tiles", "group-sort"].includes(template);
+  const hasBank = matching && !first && !items.some(item => item.practice?.regions);
+  const sequence = ["unjumble", "word-magnets", "rank-order", "watch-memorize"].includes(template);
+  const discussion = ["speaking", "wheel", "open-box"].includes(template);
   const puzzle = template === "crossword" ? buildCrossword(items.map(item => item.answers[0] ?? "")) : null;
   if (puzzle) blocks.push(crossword(items, puzzle, key));
   if (key && items[0]?.practice?.production?.rubric) {
     blocks.push({ heading: "Rubric nội bộ", text: items[0].practice.production.rubric.map(row => `${row.title} · ${row.max} điểm · ${row.description}`).join("\n") });
   }
-  if (!key && (template === "match-up" || template === "group-sort") && !first && !items.some(item => item.practice?.regions)) {
+  if (!key && isArcadeTemplate(template)) {
+    blocks.push({ text: "Khoanh đáp án đúng. Nếu có nhiều đáp án đúng, khoanh tất cả đáp án phù hợp." });
+  }
+  if (!key && template === "watch-memorize") {
+    blocks.push({ text: "Nghe giáo viên đọc chuỗi. Viết các thẻ theo thứ tự vừa nghe." });
+  }
+  if (!key && hasBank) {
     const bank = mix([...new Set(items.map(item => item.answers[0]).filter(Boolean))], 15);
     if (bank.length) blocks.push({ heading: template === "group-sort" ? "Các nhóm để chọn" : "Cột B · Ghép vào câu ở cột A",
       text: bank.map((value, i) => `${i + 1}. ${value}`).join("     ") });
@@ -109,6 +117,7 @@ export function worksheet(title: string, template: Template, items: Item[], vers
     }
     const text: string[] = [];
     const figures: Figure[] = [];
+    const calculation = item.math && mathProblem(item.math, index);
     let grid: Grid | undefined;
     if (template === "wordsearch" && item.answers[0]) {
       const search = makeWordsearch(item.answers[0], index);
@@ -117,17 +126,22 @@ export function worksheet(title: string, template: Template, items: Item[], vers
       })) };
     }
     if (item.media?.image && (key || item.media.image !== (config?.scene ?? practice?.stimulusImage))) {
-      figures.push({ path: item.media.image, pins: practice?.regions?.map(({ x, y }, index) => ({ x, y, id: String(index + 1) })) });
+      const pins = template === "labelled-diagram" && item.pin ? [{ ...item.pin, id: String(index + 1) }] :
+        practice?.regions?.map(({ x, y }, index) => ({ x, y, id: String(index + 1) }));
+      figures.push({ path: item.media.image, pins });
     }
     if (key) {
       const alternatives = [...item.answers, ...(item.alternatives ?? [])];
-      if (alternatives.length) text.push(alternatives.join(template === "unjumble" || template === "word-magnets" ? " " : " / "));
+      if (calculation) text.push(calculation.answer);
+      if (alternatives.length) text.push(alternatives.join(sequence ? " → " : " / "));
       if (practice?.correctRegion) text.push(`Vùng ${practice.correctRegion}`);
       if (config?.teacher) text.push(config.teacher);
       if (item.explanation) text.push(item.explanation);
       if (!text.length) text.push("Giáo viên nhận xét.");
     } else {
-      if (item.options.length && template !== "match-up" && template !== "group-sort") {
+      if (item.secondary && template === "pair-or-no-pair") text.push(item.secondary);
+      if (calculation) text.push(`${calculation.left} ${calculation.symbol} ${calculation.right} = ____`);
+      if (item.options.length && !hasBank) {
         mix(item.options, index + 1).forEach((option, i) => {
           const label = String.fromCharCode(65 + i);
           const image = item.optionMedia?.find(asset => asset.option === option)?.image;
@@ -135,7 +149,7 @@ export function worksheet(title: string, template: Template, items: Item[], vers
           else text.push(`${label}. ${option}`);
         });
       }
-      if (template === "unjumble" || template === "word-magnets") text.push(mix(item.answers, index + 1).join("   /   "));
+      if (sequence) text.push(mix(item.answers, index + 1).join("   /   "));
       if (template === "anagram" || template === "spell-word")
         text.push(mix(Array.from(item.answers[0] ?? ""), index + 9).join("   "));
       if (template === "hangman") text.push(Array.from(item.answers[0] ?? "", () => "_").join("   "));
@@ -164,7 +178,7 @@ export function worksheet(title: string, template: Template, items: Item[], vers
     }
     blocks.push({ heading: `${index + 1}. ${item.prompt}`, text: text.join("\n") || undefined, figures, grid, card: cards,
       lines: key || cards || puzzle || grid ? 0 : config?.open ? (config.level === "flyers" ? 8 : 3) :
-        config?.paper === "speaking" || template === "speaking" ? 2 : 1 });
+        config?.paper === "speaking" || discussion ? 2 : 1 });
   });
   return { title, heading, blocks, cards };
 }

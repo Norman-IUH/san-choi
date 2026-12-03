@@ -68,11 +68,19 @@ export function cancelRace(state: RaceState, now: number): RaceState {
   return current.phase === "finished" ? current : { ...current, startedAt: null, phase: "canceled" };
 }
 
-export function raceStandings(state: RaceState) {
+type RacePosition = RaceRacer & { progress: number };
+
+export function raceLanes(state: RaceState) {
   const elapsed = Math.max(0, state.elapsed - RACE_COUNTDOWN);
-  return state.plan.racers.map(racer => {
+  const lanes: RacePosition[] = [];
+  for (const racer of state.plan.racers) {
     const time = Math.min(1, elapsed / racer.finishAt);
     const surge = Math.sin(time * Math.PI * (2 + racer.lane % 4) + racer.lane) * time * (1 - time) * 0.32;
-    return { ...racer, progress: time + surge };
-  }).sort((a, b) => b.progress - a.progress || (a.progress === 1 ? a.finishAt - b.finishAt : a.lane - b.lane));
+    lanes[racer.lane] = { ...racer, progress: time + surge };
+  }
+  return lanes;
+}
+
+export function raceStandings(lanes: readonly RacePosition[]) {
+  return [...lanes].sort((a, b) => b.progress - a.progress || (a.progress === 1 ? a.finishAt - b.finishAt : a.lane - b.lane));
 }

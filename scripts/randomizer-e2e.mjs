@@ -18,6 +18,7 @@ const filters = specs.filter(arg => !arg.startsWith("--"));
 const pollFixture = allSpecs || !filters.length || filters.some(spec => /classroom-(poll|lesson)/.test(spec)) ? await createPollFixture(teacher, own, first) : null;
 const vocabularyFixture = allSpecs || filters.some(spec => spec.includes("vocabulary-management.spec.ts"));
 const releaseUi = allSpecs || filters.some(spec => spec.includes("release-ui.spec.ts"));
+const presentationActivity = "11111111-2222-4333-8444-555555555555";
 const bank = [];
 const wordReviews = new Map();
 const user = { id: teacher, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" };
@@ -68,6 +69,13 @@ const fixture = createServer((request, response) => {
     void pollFixture.lesson(request, url, json);
     return;
   }
+  if (releaseUi && url.pathname === "/rest/v1/activities" && url.searchParams.get("id") === "eq." + presentationActivity) {
+    if (url.searchParams.get("owner_id") !== "eq." + teacher) return json({ message: "Missing activity scope" }, 400);
+    return json([{ id: presentationActivity, owner_id: teacher, title: "Từ vựng lớp học", template: "airplane",
+      content: [{ prompt: "Which one is a fruit?", options: ["Apple", "Desk"], answers: ["Apple"] }],
+      deleted_at: null, draft: false, visibility: "private", favorite: false }]);
+  }
+  if (releaseUi && url.pathname === "/rest/v1/activity_versions") return json([]);
   if ((pollFixture || releaseUi) && url.pathname === "/rest/v1/activities") return json([]);
   if (releaseUi && url.pathname === "/rest/v1/folders" && request.method === "GET") return json([]);
   if (url.pathname === "/rest/v1/classrooms") {
@@ -76,6 +84,8 @@ const fixture = createServer((request, response) => {
     return json(!id || id === "eq." + own ? [{ id: own, name: "Lớp mẫu · Starters" }] : []);
   }
   if (url.pathname === "/rest/v1/classroom_members") {
+    if (releaseUi && url.searchParams.get("owner_id") === "eq." + teacher &&
+        url.searchParams.get("select") === "classroom_id,students!inner(id,name)") return json([]);
     if (url.searchParams.get("classroom_id") === "eq." + foreign) foreignRosterRead = true;
     if (url.searchParams.get("classroom_id") !== "eq." + own || url.searchParams.get("owner_id") !== "eq." + teacher ||
         url.searchParams.get("students.owner_id") !== "eq." + teacher || url.searchParams.get("removed_at") !== "is.null" ||

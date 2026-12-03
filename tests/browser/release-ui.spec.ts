@@ -2,6 +2,32 @@ import { expect, test } from "@playwright/test";
 
 test.use({ trace: "off", reducedMotion: "reduce" });
 
+test("teacher can present and print a private arcade activity without a class or student session", async ({ page, context, baseURL }) => {
+  test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Requires the isolated release UI fixture.");
+  const id = "11111111-2222-4333-8444-555555555555";
+  await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+  await page.goto("/activities/" + id);
+  await page.getByRole("link", { name: "Trình chiếu", exact: true }).click();
+  await expect(page).toHaveURL(/mode=present/);
+  await expect(page.getByRole("navigation", { name: "Điều hướng chính" })).toBeHidden();
+  await expect(page.getByLabel(/Biệt danh|Mã tham gia cá nhân/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Bắt đầu", exact: true }).press("Enter");
+  await expect(page.getByText("Which one is a fruit?", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Quay lại học liệu" }).click();
+  await page.getByRole("link", { name: "In bài tập", exact: true }).click();
+  const pdfResponse = () => page.waitForResponse(response => new URL(response.url()).pathname.endsWith(`/${id}/pdf`));
+  const [worksheet] = await Promise.all([pdfResponse(), page.getByRole("button", { name: "Xem trước PDF" }).click()]);
+  await expect(page.getByTitle("Xem trước phiếu PDF")).toBeVisible();
+  const [key, download] = await Promise.all([pdfResponse(), page.waitForEvent("download", download => download.suggestedFilename() === "dap-an.pdf"),
+    page.getByRole("button", { name: "Tải đáp án PDF" }).click()]);
+  expect(download.suggestedFilename()).toBe("dap-an.pdf");
+  for (const response of [worksheet, key]) {
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["cache-control"]).toBe("private, no-store");
+    expect((await response.body()).subarray(0, 4).toString()).toBe("%PDF");
+  }
+});
+
 test("release screens render without horizontal page overflow", async ({ page, context, baseURL }, info) => {
   test.setTimeout(60_000);
   test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Requires the isolated release UI fixture.");

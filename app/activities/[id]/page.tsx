@@ -19,28 +19,39 @@ import { EmbedCode } from "@/components/EmbedCode";
 export default async function Activity({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const [{ id }, query, { db }] = await Promise.all([params, searchParams, account(true)]);
+  const [{ id }, query, { db, user }] = await Promise.all([params, searchParams, account(true)]);
   if (!z.uuid().safeParse(id).success) notFound();
+  const presenting = query.mode === "present" && !query.edit;
   const [{ data: activity, error }, folders, versions] = await Promise.all([
-    db.from("activities").select("*").eq("id", id).maybeSingle(), db.from("folders").select("id,name").order("name"),
-    db.from("activity_versions").select("id,created_at,snapshot->>title").eq("activity_id", id).order("id", { ascending: false }).limit(20),
+    db.from("activities").select("*").eq("owner_id", user.id).eq("id", id).maybeSingle(),
+    presenting ? null : db.from("folders").select("id,name").order("name"),
+    presenting ? null : db.from("activity_versions").select("id,created_at,snapshot->>title").eq("activity_id", id).order("id", { ascending: false }).limit(20),
   ]);
   check(error, "activity_detail");
-  check(folders.error, "activity_folders");
-  check(versions.error, "activity_versions");
+  check(folders?.error ?? null, "activity_folders");
+  check(versions?.error ?? null, "activity_versions");
   if (!activity || !isTemplate(activity.template)) notFound();
   const template: Template = activity.template;
   const parsed = contentSchema(template, activity.draft).safeParse(activity.content);
   if (!parsed.success) throw new Error("Nội dung lưu không hợp lệ");
   const content = parsed.data;
+  const playable = contentSchema(template).safeParse(content).success;
+  if (presenting && (activity.deleted_at || !playable)) notFound();
   const assets = activity.deleted_at ? {} : await mediaUrls(content, activity.owner_id);
   const preview = query.preview && isTemplate(query.preview) && compatible(template, query.preview, content) ? query.preview : null;
+  const detail = `/activities/${id}`;
+  const previewQuery = preview ? `preview=${preview}` : "";
+  if (presenting) return <div className="immersive-page">
+    <Player title={activity.title} backHref={preview ? `${detail}?${previewQuery}#activity-play` : `${detail}#activity-play`}
+      mediaScope={{ source: "activity", id }} {...localPlay(preview ?? template, content, assets)}/>
+  </div>;
   return <div className="narrow wide"><Link className="back" href={activity.deleted_at ? "/activities?view=trash" : "/activities"}>← Hoạt động của tôi</Link>
     <div className="section-head"><div><p className="welcome">{templates[template].title} {activity.draft ? "· Bản nháp" : ""}</p><h1>{activity.title}</h1></div>
       {!activity.deleted_at && <div className="inline-actions">
         {!query.edit && <Link className="button" href={`/activities/${id}?edit=1`}>Chỉnh sửa</Link>}
         {query.edit ? <Link className="button" href={`/activities/${id}#activity-play`}>Chơi trực tuyến</Link> :
           !activity.draft && <Link className="button primary" href="#giao-bai">Giao bài</Link>}
+        {playable && <Link className="button" href={`${detail}?mode=present${preview ? "&" + previewQuery : ""}`}>Trình chiếu</Link>}
         {content.length > 0 && canPrint(template, content) && <Link className="button" href={`/teaching/print/activity/${id}`}>
           {template === "flash-cards" ? "In flashcards" : "In bài tập"}
         </Link>}
@@ -54,7 +65,7 @@ export default async function Activity({ params, searchParams }: {
     : query.edit ? <Editor key={activity.updated_at} id={id} template={template} initial={{ title: activity.title, description: activity.description,
       subject: activity.subject, grade: activity.grade, tags: activity.tags, visibility: activity.visibility }} content={content} assets={assets}/>
     : <div className="stack">
-      {contentSchema(template).safeParse(content).success && <div id="activity-play">
+      {playable && <div id="activity-play">
         <Player key={preview ?? template} title={activity.title} mediaScope={{ source: "activity", id }} {...localPlay(preview ?? template, content, assets)}/>
       </div>}
       {content.some(item => item.practice?.starters?.teacher) && <details className="panel">
@@ -72,12 +83,12 @@ export default async function Activity({ params, searchParams }: {
           <form action={changeActivity.bind(null, id, "trash")}><ConfirmButton message="Chuyển hoạt động vào thùng rác?">Chuyển vào thùng rác</ConfirmButton></form>
         </div>
         <form className="inline-actions" action={changeActivity.bind(null, id, "move")}><label>Thư mục<select name="folder" defaultValue={activity.folder_id ?? ""}>
-          <option value="">Thư viện</option>{folders.data?.map(folder => <option key={folder.id} value={folder.id}>{folder.name}</option>)}</select></label><button className="button">Di chuyển</button></form>
+          <option value="">Thư viện</option>{folders?.data?.map(folder => <option key={folder.id} value={folder.id}>{folder.name}</option>)}</select></label><button className="button">Di chuyển</button></form>
         <form className="inline-actions" action={changeActivity.bind(null, id, "rename")}><label>Tên mới<input name="name" defaultValue={activity.title} maxLength={120} required/></label><button className="button">Đổi tên</button></form>
       </section>
       <section className="panel stack"><h2>Lịch sử phiên bản</h2>
         <form className="inline-actions" action={changeActivity.bind(null, id, "restore-version")}>
-          <label>Phiên bản<select name="version">{versions.data?.map(version => <option key={version.id} value={version.id}>
+          <label>Phiên bản<select name="version">{versions?.data?.map(version => <option key={version.id} value={version.id}>
             {version.title} · {new Date(version.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
           </option>)}</select></label>
           <ConfirmButton message="Khôi phục nội dung phiên bản này dưới dạng bản nháp?">Khôi phục bản nháp</ConfirmButton>

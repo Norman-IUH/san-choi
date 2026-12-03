@@ -79,3 +79,46 @@ test("horse race changes between individual and team modes and awards one place 
   await expect(podium).toHaveCount(3);
   await expect(podium.filter({ hasText: "Đội" })).toHaveCount(0);
 });
+
+for (const kind of ["duck", "horse"]) {
+  test(`${kind} renders 20 fixed lanes through countdown, race and replay`, async ({ page, context, baseURL }, info) => {
+    await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+    await page.goto("/teaching/randomizer/" + kind);
+    await expect(page.locator(".classroom-race")).toBeVisible();
+    const names = page.getByRole("textbox", { name: "Tên người tham gia, mỗi dòng một tên" });
+    if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).click();
+    await names.fill(Array.from({ length: 20 }, (_, i) => `Học sinh mẫu ${i + 1}`).join("\n"));
+    await page.getByRole("button", { name: "Thêm tên", exact: true }).click();
+    if (page.viewportSize()!.width <= 760) await page.getByText("Danh sách tham gia", { exact: true }).click();
+    await page.getByLabel("Thời lượng (giây)").fill("5");
+    await page.clock.install();
+    await page.getByRole("button", { name: "Bắt đầu cuộc đua" }).press("Enter");
+    const lanes = page.locator("[data-lane-racer]");
+    await expect(lanes).toHaveCount(20);
+    const laneIds = () => lanes.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-lane-racer")));
+    const roster = await laneIds();
+    expect(new Set(roster).size).toBe(20);
+    if (info.project.name === "desktop") {
+      for (const width of [1366, 1920]) {
+        await page.setViewportSize({ width, height: width === 1366 ? 768 : 1080 });
+        await page.getByRole("button", { name: "Toàn màn hình", exact: true }).click();
+        await expect(lanes.first()).toBeInViewport({ ratio: 1 });
+        await expect(lanes.last()).toBeInViewport({ ratio: 1 });
+        await page.screenshot({ path: info.outputPath(`${kind}-${width}.png`), scale: "css" });
+        await page.getByRole("button", { name: "Thoát toàn màn hình", exact: true }).click();
+      }
+    }
+    for (const jump of [3400, 1300, 1000, 2600]) {
+      await page.clock.fastForward(jump);
+      expect(await laneIds()).toEqual(roster);
+    }
+    const podium = page.locator("[data-racer-id]");
+    await expect(podium).toHaveCount(3);
+    const winners = await podium.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-racer-id")));
+    await page.getByRole("button", { name: "Chơi lại cuộc đua" }).click();
+    await page.clock.fastForward(9000);
+    await expect(podium).toHaveCount(3);
+    expect(await laneIds()).toEqual(roster);
+    expect(await podium.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-racer-id")))).toEqual(winners);
+  });
+}

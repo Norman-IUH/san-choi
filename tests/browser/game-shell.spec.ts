@@ -1,5 +1,22 @@
 import { expect, test } from "@playwright/test";
 
+test("stage theme follows the teacher to another activity and keeps keyboard play", async ({ page }) => {
+  await page.goto("/demo/quiz");
+  await page.getByText("Giao diện và âm thanh", { exact: true }).click();
+  const selector = page.getByRole("combobox", { name: "Giao diện", exact: true });
+  await expect(selector.locator("option")).toHaveCount(8);
+  await selector.selectOption("blackboard");
+  await expect(page.locator(".game-stage")).toHaveAttribute("data-stage-theme", "blackboard");
+  await expect(page.getByRole("slider", { name: "Âm lượng phản hồi" })).toBeVisible();
+  await page.getByRole("link", { name: "Tất cả mẫu" }).click();
+  await expect(page.locator(".game-gallery .template-card")).toHaveCount(34);
+  await page.locator(".game-gallery a[href='/demo/flash-cards']").first().click();
+  await expect(page.locator(".game-stage")).toHaveAttribute("data-stage-theme", "blackboard");
+  await page.getByRole("button", { name: "Bắt đầu", exact: true }).press("Enter");
+  await expect(page.locator(".game-stage").getByRole("progressbar")).toBeVisible();
+  await expect(page.getByLabel("Biệt danh")).toHaveCount(0);
+});
+
 for (const template of ["quiz", "flip-tiles", "maze-chase"] as const) {
   test(`${template} immersive layout keeps navigation and main controls usable`, async ({ page, browserName }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

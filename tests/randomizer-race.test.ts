@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { cancelRace, pauseRace, planRace, raceRepresentatives, raceStandings, resumeRace, startRace, updateRace } from "@/lib/randomizer/race";
+import { cancelRace, pauseRace, planRace, raceLanes, raceRepresentatives, raceStandings, resumeRace, startRace, updateRace } from "@/lib/randomizer/race";
 
 const roster = Array.from({ length: 200 }, (_, index) => ({ id: String(index), name: "Minh", active: true }));
 
@@ -20,8 +20,21 @@ it("fixes all 200 finish positions with one permutation before any animation", (
   const state = startRace(plan, 0);
   const animated = [2000, 3000, 4200, 100000, 123000].reduce(updateRace, state);
   expect(animated).toEqual(updateRace(state, 123000));
-  expect(raceStandings(animated).map(row => row.participant.id)).toEqual(plan.racers.map(row => row.participant.id));
+  expect(raceStandings(raceLanes(animated)).map(row => row.participant.id)).toEqual(plan.racers.map(row => row.participant.id));
   expect(source).toHaveBeenCalledTimes(199);
+});
+
+it("keeps all 20 lane IDs in roster order while standings change", () => {
+  const participants = roster.slice(0, 20);
+  const plan = planRace(() => 0, participants, 10);
+  const state = startRace(plan, 0);
+  for (const now of [0, 4200, 9000, 13_000]) {
+    const lanes = raceLanes(updateRace(state, now));
+    const ranked = raceStandings(lanes);
+    expect(lanes.map(row => row.participant.id)).toEqual(participants.map(row => row.id));
+    expect(ranked).toHaveLength(20);
+    if (now === 13_000) expect(ranked.map(row => row.participant.id)).toEqual(plan.racers.map(row => row.participant.id));
+  }
 });
 
 it("pauses and resumes both countdown and running without advancing while paused", () => {

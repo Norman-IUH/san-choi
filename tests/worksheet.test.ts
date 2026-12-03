@@ -9,6 +9,7 @@ import { flyerPaper } from "../lib/flyers-paper";
 import { moverPaper } from "../lib/movers-paper";
 import { starterPaper } from "../lib/starters-paper";
 import { demoContent } from "../lib/demo";
+import { templateIds } from "../lib/game";
 import { cambridgeAudioJobs, cambridgeMaterial } from "../lib/cambridge-papers";
 import transcripts from "../lib/cambridge-transcripts.json";
 
@@ -17,7 +18,7 @@ test("worksheet and teacher key use separate projections", () => {
     english: { ipa: "/ˈtʃɪldrən/" } };
   expect(JSON.stringify(worksheet("Bài tập", "sentence", [item], "worksheet"))).not.toMatch(/hidden-answer|private-explanation/);
   expect(JSON.stringify(worksheet("Bài tập", "sentence", [item], "key"))).toMatch(/hidden-answer.*private-explanation/);
-  expect(canPrint("maze-chase", [item])).toBe(false);
+  expect(canPrint("maze-chase", [])).toBe(false);
   const crossword = demoContent("crossword");
   expect(worksheet("Ô chữ", "crossword", crossword, "worksheet").blocks[0].grid?.cells.every(cell => !cell.value)).toBe(true);
   expect(worksheet("Ô chữ", "crossword", crossword, "key").blocks[0].grid?.cells.every(cell => !!cell.value)).toBe(true);
@@ -25,9 +26,8 @@ test("worksheet and teacher key use separate projections", () => {
   expect(worksheet("Tìm từ", "wordsearch", wordsearch, "key").blocks[0].grid?.cells.some(cell => cell.marked)).toBe(true);
 });
 
-test("the ten requested game types produce a student worksheet and key from their existing demos", () => {
-  for (const template of ["quiz", "match-up", "flash-cards", "wordsearch", "crossword", "hangman", "anagram",
-    "group-sort", "unjumble", "sentence"] as const) {
+test("all 34 templates produce a paper exercise and a separate key from their existing demos", () => {
+  for (const template of templateIds) {
     const items = demoContent(template);
     expect(canPrint(template, items)).toBe(true);
     const student = worksheet(template, template, items, "worksheet");
@@ -35,6 +35,24 @@ test("the ten requested game types produce a student worksheet and key from thei
     expect(student.blocks.length).toBeGreaterThanOrEqual(items.length);
     expect(student.blocks).not.toEqual(key.blocks);
     expect(student.cards).toBe(template === "flash-cards");
+  }
+});
+
+test("new diagram and arcade formats print the task without revealing the correct option", async () => {
+  const diagram = worksheet("Sơ đồ", "labelled-diagram", demoContent("labelled-diagram"), "worksheet");
+  expect(diagram.blocks[0].figures?.[0].pins).toEqual([{ id: "1", x: 22, y: 42 }]);
+  const items = demoContent("airplane");
+  const student = worksheet("Bài tập máy bay", "airplane", items, "worksheet");
+  const key = worksheet("Bài tập máy bay", "airplane", items, "key");
+  expect(student.blocks[0].text).toContain("Khoanh đáp án");
+  expect(key.blocks[0].text).toBe(items[0].answers[0]);
+  expect(student.blocks[1].text).toContain("A.");
+  const pdf = await renderWorksheet(student, paperOptions.parse({ colour: false }));
+  expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
+  const folder = process.env.WORKSHEET_PDF_EVIDENCE;
+  if (folder) {
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "airplane-worksheet.pdf"), pdf);
   }
 });
 

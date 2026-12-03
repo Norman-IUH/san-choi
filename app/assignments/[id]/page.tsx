@@ -5,7 +5,7 @@ import { setAssignmentClosed } from "@/app/activities/actions";
 import { addClassroomSubmission } from "@/app/results/review-actions";
 import { AssignmentShare } from "@/components/AssignmentShare";
 import { account, check, urlFor } from "@/lib/supabase";
-import { printableTemplates } from "@/lib/worksheet";
+import { isTemplate } from "@/lib/game";
 import { classroomData } from "@/lib/classroom-server";
 import { ProgressHistory } from "@/app/classrooms/progress";
 
@@ -30,7 +30,7 @@ export default async function Assignment({ params, searchParams }: { params: Pro
       <AssignmentShare path={`/play/${id}`} fallback={urlFor(`/play/${id}`)} title={row.title}/>
       <Link className="button" href={`/assignments/${id}/ranking`}>Bảng vinh danh</Link>
       {classData && <p><Link href={`/classrooms/${row.classroom_id}`}>{classData.classroom?.name}</Link> · {row.attempt_cap} lượt làm tối đa. Học sinh dùng mã cá nhân.</p>}
-      {printableTemplates.some(template => template === row.template) &&
+      {isTemplate(row.template) &&
         <div className="inline-actions"><Link className="button" href={`/teaching/print/assignment/${id}`}>In đề đã giao</Link></div>}
       <p>{row.closed ? "Đã đóng" : row.deadline ? `Hạn nộp ${new Date(row.deadline).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}` : "Đang mở · Không giới hạn thời gian"}</p>
       <form action={setAssignmentClosed.bind(null, id, !row.closed)}><button className="button">{row.closed ? "Mở lại bài tập" : "Đóng bài tập"}</button></form>

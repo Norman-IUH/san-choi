@@ -44,6 +44,20 @@ function writeDraft(key: string | null, draft: Draft | null) {
   } catch { /* The browser may disable session storage. */ }
 }
 
+const stageThemes = {
+  classic: "Cổ điển", classroom: "Lớp học", blackboard: "Bảng phấn", jungle: "Rừng xanh", ocean: "Đại dương",
+  space: "Không gian", candy: "Kẹo ngọt", festival: "Lễ hội",
+};
+type StageTheme = keyof typeof stageThemes;
+
+function savedStageTheme(): StageTheme {
+  try {
+    const saved = localStorage.getItem("san-choi-stage-theme");
+    if (saved && Object.hasOwn(stageThemes, saved)) return saved as StageTheme;
+  } catch { /* Keep the current stage usable without storage. */ }
+  return "classic";
+}
+
 export function Player({ title, description, backHref, template, initialItems = [], reveals: initialReveals = [], localContent, assignment, requireName, assets: initialAssets = {}, mediaScope, voiceEnabled, cambridgeDraft, classroom, allowReplay = true }: Props) {
   const ready = useSyncExternalStore(subscribeToNothing, () => true, () => false);
   const [items, setItems] = useState(initialItems);
@@ -63,6 +77,10 @@ export function Player({ title, description, backHref, template, initialItems = 
   const [result, setResult] = useState<{ score: number | null; total: number; review?: ReviewEntry[]; pendingReview?: boolean } | null>(null);
   const [feedback, setFeedback] = useState("");
   const [sound, setSound] = useState(false);
+  const [soundLevel, setSoundLevel] = useState(70);
+  const savedTheme = useSyncExternalStore(subscribeToNothing, savedStageTheme, () => "classic" as StageTheme);
+  const [selectedTheme, setSelectedTheme] = useState<StageTheme>();
+  const stageTheme = assignment ? "classic" : selectedTheme ?? savedTheme;
   const [fullscreen, setFullscreen] = useState(false);
   const [classroomFallback, setClassroomFallback] = useState(false);
   const [practiceSession, setPracticeSession] = useState<string>();
@@ -176,14 +194,14 @@ export function Player({ title, description, backHref, template, initialItems = 
 
   function chime(correct: boolean | null) {
     const audio = audioContext.current;
-    if (!sound || !audio || audio.state !== "running") return;
+    if (!sound || !soundLevel || !audio || audio.state !== "running") return;
     const now = audio.currentTime;
     const tone = audio.createOscillator();
     const volume = audio.createGain();
     tone.frequency.setValueAtTime(correct === null ? 420 : correct ? 520 : 290, now);
     tone.frequency.exponentialRampToValueAtTime(correct === null ? 170 : correct ? 740 : 210, now + 0.16);
     volume.gain.setValueAtTime(0.0001, now);
-    volume.gain.exponentialRampToValueAtTime(0.12, now + 0.025);
+    volume.gain.exponentialRampToValueAtTime(0.12 * soundLevel / 70, now + 0.025);
     volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.21);
     tone.connect(volume).connect(audio.destination);
     tone.onended = () => { tone.disconnect(); volume.disconnect(); };
@@ -313,7 +331,7 @@ export function Player({ title, description, backHref, template, initialItems = 
     guess={template === "hangman" ? async (letter, guesses) => assignment ? guessAssignmentLetter(assignment, index, letter, draftId.current ?? undefined)
       : localContent?.[index] ? { ...hangmanPattern(localContent[index].answers[0], guesses), guesses } : null : undefined}/>;
 
-  return <RefreshLessonMedia.Provider value={renewMedia}><section ref={panelRef} className={`player game-stage game-${template} ${arcade ? "arcade-stage" : ""} ${template === "gameshow" ? "gameshow" : ""} ${classroomFallback ? "classroom-fallback" : ""}`}>
+  return <RefreshLessonMedia.Provider value={renewMedia}><section ref={panelRef} data-stage-theme={stageTheme} className={`player game-stage game-${template} ${arcade ? "arcade-stage" : ""} ${template === "gameshow" ? "gameshow" : ""} ${classroomFallback ? "classroom-fallback" : ""}`}>
     <div className="player-top"><div className="game-identity">
       {backHref && <Link className="icon-button game-back" aria-label={backHref === "/#mau" ? "Tất cả mẫu" : "Quay lại học liệu"} href={backHref}><ArrowLeft size={20}/></Link>}
       <span className={`template-tag ${meta.color}`}>{starters ? cambridgeLevels[starters.level ?? "starters"] : meta.title}</span>
@@ -375,6 +393,15 @@ export function Player({ title, description, backHref, template, initialItems = 
       <p>{starters ? (starters.mock ? "Thi thử theo phần thi. Em có thể quay lại câu trước trong thời gian quy định." : "Luyện từng Part theo nhịp của em.") : theme.instruction}</p>
       {description && <p className="hint">{description}</p>}
       {defaultArcadePractice && <p className="hint">Luyện tập không giới hạn thời gian</p>}
+      {!assignment && <details className="game-presentation-settings"><summary>Giao diện và âm thanh</summary>
+        <label>Giao diện<select value={stageTheme} disabled={!ready} onChange={event => {
+          const value = event.target.value as StageTheme;
+          setSelectedTheme(value);
+          try { localStorage.setItem("san-choi-stage-theme", value); } catch { /* The selected theme still applies here. */ }
+        }}>{Object.entries(stageThemes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <label>Âm lượng phản hồi<input type="range" min="0" max="100" step="5" value={soundLevel} disabled={!soundSupported}
+          onChange={event => setSoundLevel(Number(event.target.value))}/></label>
+      </details>}
       {classroom ? <label>Mã tham gia cá nhân<input type="password" value={code} onChange={event => setCode(event.target.value)}
         maxLength={24} autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={!ready} required /></label> :
         assignment && requireName && <label>Biệt danh<input value={playerName} onChange={event => setNickname(event.target.value)} maxLength={80} disabled={!ready} required /></label>}
