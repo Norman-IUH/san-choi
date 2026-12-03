@@ -5,14 +5,15 @@ test("Quiz maintains focus, labels progress and announces practice feedback", as
   await page.goto("/demo/quiz");
   await expect(page).toHaveTitle("Khám phá hệ Mặt Trời | Sân Chơi");
   const start = page.getByRole("button", { name: "Bắt đầu" });
-  if (info.project.name === "desktop") await start.press("Enter");
+  await expect(start).toBeEnabled();
+  if (!info.project.use.hasTouch) await start.press("Enter");
   else await start.tap();
   await expect(page.getByRole("heading", { name: /hành tinh đỏ/i })).toBeFocused();
   await expect(page.getByRole("progressbar", { name: "Mục 1 / 3" })).toBeVisible();
   const single = page.getByRole("group", { name: "Chọn một đáp án." });
   await single.getByRole("button", { name: "Sao Hỏa" }).click();
   await single.getByRole("button", { name: "Sao Kim" }).click();
-  await expect(single.getByRole("button", { pressed: true })).toHaveText("Sao Kim");
+  await expect(single.getByRole("button", { pressed: true })).toHaveAccessibleName("Sao Kim");
   await page.getByRole("button", { name: "Tiếp theo" }).press("Enter");
   await expect(page.getByRole("heading", { name: /phát ra ánh sáng/i })).toBeFocused();
   await expect(page.getByRole("status")).toHaveText("Mục 1: Chưa chính xác.");

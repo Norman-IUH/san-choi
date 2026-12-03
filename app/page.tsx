@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BookOpen, Check, Play, Sparkles } from "lucide-react";
+import { templateIds } from "@/lib/game";
 import { Templates } from "@/components/Templates";
 
 export default function Home() {
@@ -15,12 +16,12 @@ export default function Home() {
       <Sparkles className="art-spark" size={46} strokeWidth={1.6}/>
       <div className="art-card art-back"><span>Aa</span></div>
       <Link href="/demo/quiz" className="art-card art-front" aria-label="Chơi thử Khám phá hệ Mặt Trời">
-        <div><span className="art-label"><Play size={14} fill="currentColor"/> Chơi thử</span><span>01 / 03</span></div>
+        <div><span className="art-label"><Play size={14} fill="currentColor"/> Chơi thử</span></div>
         <strong>Hành tinh nào<br/>có màu đỏ?</strong>
         <span className="art-answer"><Check size={17}/> Sao Hỏa</span>
       </Link>
       <div className="art-star" aria-hidden="true">✦</div>
     </div>
   </section>
-  <section id="mau" className="template-section"><div className="section-head"><div><h2>Khám phá mẫu hoạt động</h2><p>Chọn một trò để chơi thử ngay trên trình duyệt.</p></div><span>{12} mẫu chơi thử</span></div><Templates/></section></div>;
+  <section id="mau" className="template-section"><div className="section-head"><div><h2>Khám phá mẫu hoạt động</h2><p>Chọn một trò để chơi thử ngay trên trình duyệt.</p></div><span>{templateIds.length} mẫu chơi thử</span></div><Templates/></section></div>;
 }

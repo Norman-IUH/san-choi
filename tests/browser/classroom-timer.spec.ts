@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ trace: "off" });
+test.skip(!process.env.RANDOMIZER_FIXTURE_COOKIE, "Dùng fixture loopback.");
+
+test("clock handles countdown, pauses, adjusts, and switches stopwatch and Pomodoro", async ({ page, context, baseURL }, info) => {
+  await page.goto("/teaching/tools/timer");
+  await expect(page).toHaveURL(/\/login/);
+  await context.addCookies([{ name: "sb-127-auth-token", value: process.env.RANDOMIZER_FIXTURE_COOKIE!, url: baseURL!, sameSite: "Lax" }]);
+  await page.goto("/teaching/tools/timer");
+  await page.getByText("Cài đặt đồng hồ").click();
+  await page.getByRole("button", { name: "1 phút", exact: true }).click();
+  const timer = page.getByRole("timer");
+  await expect(timer).toHaveText("01:00");
+  await page.clock.install();
+  await page.getByRole("button", { name: "Bắt đầu", exact: true }).click();
+  await page.clock.fastForward(20_000);
+  await page.getByRole("button", { name: "Tạm dừng" }).click();
+  const value = await timer.textContent();
+  await page.clock.fastForward(30_000);
+  await expect(timer).toHaveText(value!);
+  await page.getByRole("button", { name: "+1 phút", exact: true }).click();
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await page.clock.fastForward(120_000);
+  await expect(timer).toHaveText("00:00");
+  await expect(page.getByText("Hết giờ.", { exact: true })).toBeVisible();
+  await page.getByLabel("Chế độ", { exact: true }).selectOption("stopwatch");
+  await page.getByRole("button", { name: "Bắt đầu", exact: true }).click();
+  await page.clock.fastForward(22_000);
+  await expect(timer).toHaveText(/00:2[12]/);
+  await page.getByLabel("Chế độ", { exact: true }).selectOption("pomodoro");
+  await page.getByRole("button", { name: "1 phút", exact: true }).click();
+  await page.getByRole("button", { name: "Bắt đầu", exact: true }).click();
+  await page.clock.fastForward(61_000);
+  await expect(page.getByText("Giờ nghỉ", { exact: true })).toBeVisible();
+  await expect(timer).toHaveText("05:00");
+  await page.getByRole("button", { name: "Toàn màn hình", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Thoát toàn màn hình" })).toBeFocused();
+  await page.screenshot({ path: info.outputPath("classroom-timer.png"), scale: "css", caret: "initial" });
+});

@@ -1,0 +1,5 @@
+.classroom-poll fieldset{min-width:0;padding:.8rem;border:1px solid var(--line);border-radius:.7rem}
+.classroom-poll .check{min-height:44px;overflow-wrap:anywhere}
+.poll-bars{padding:0;list-style:none;display:grid;gap:.7rem}
+.poll-bars li{display:grid;gap:.2rem;overflow-wrap:anywhere}
+.poll-bars progress{width:100%;height:1.2rem;accent-color:#5c42ac}

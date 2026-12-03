@@ -1,9 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Folder, Heart, LayoutGrid, List, Plus, Search, Trash2, FileText, Share2, Library } from "lucide-react";
 import { account, check } from "@/lib/supabase";
 import { isTemplate, templates } from "@/lib/game";
 import { changeFolder } from "./actions";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { activitySearchTerm } from "@/lib/activity-search";
 
 const views = [
   ["all", "Tất cả hoạt động", Library], ["folder", "Thư mục", Folder], ["favorite", "Yêu thích", Heart],
@@ -15,7 +17,7 @@ export default async function Activities({ searchParams }: { searchParams: Promi
   const { folder, view = "all", sort = "updated_at", layout = "grid", template } = query;
   const page = Math.max(1, Math.min(10000, parseInt(query.page ?? "") || 1));
   const term = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
-  const safeTerm = term.replace(/[^\p{L}\p{M}\p{N} ]/gu, " ").trim();
+  const safeTerm = activitySearchTerm(term);
   let items = db.from("activities").select("id,title,description,template,subject,grade,draft,favorite,updated_at,folder_id", { count: "exact" });
   items = view === "trash" ? items.not("deleted_at", "is", null) : items.is("deleted_at", null);
   if (view === "favorite") items = items.eq("favorite", true);
@@ -46,6 +48,7 @@ export default async function Activities({ searchParams }: { searchParams: Promi
   };
   return <div className="dashboard">
     <aside className="sidebar"><strong>Thư viện của tôi</strong>
+      <Link href="/library"><Library size={18}/> Thư viện tiếng Anh</Link>
       <nav aria-label="Thư viện">{views.map(([key, label, Icon]) => <Link aria-current={key === view && !folder ? "page" : undefined} href={href({ view: key, folder: undefined })} key={key}><Icon size={18}/>{label}</Link>)}</nav>
       {folders.length > 0 && <nav aria-label="Thư mục">{folders.map(entry => <Link href={href({ view: "folder", folder: entry.id })} key={entry.id}
         aria-current={folder === entry.id ? "page" : undefined}><Folder size={17} color={entry.color}/>{folderLabel(entry.id)}</Link>)}</nav>}
@@ -74,11 +77,17 @@ export default async function Activities({ searchParams }: { searchParams: Promi
         <Link aria-label="Dạng danh sách" aria-current={layout === "list" ? "true" : undefined} href={href({ layout: "list", page: String(page) })}><List size={18}/></Link></div></div>
     <p className="muted">{count ?? 0} hoạt động</p>
     {data?.length ? <div className={layout === "list" ? "activity-list" : "activity-grid"}>{data.map(activity => {
-      const meta = isTemplate(activity.template) ? templates[activity.template] : null;
+      const templateId = isTemplate(activity.template) ? activity.template : null;
+      const meta = templateId ? templates[templateId] : null;
       return <Link className="template-card" key={activity.id} href={`/activities/${activity.id}`}>
-        <span className={`template-picture ${meta?.color ?? "violet"}`}><span>{meta?.icon ?? "?"}</span>{activity.favorite && <Heart size={17}/>}</span>
+        <span className={`template-picture activity-picture ${meta?.color ?? "violet"}`} aria-hidden="true">
+          {templateId && <Image src={`/illustrations/gameplay/${templateId}.webp`} alt="" fill unoptimized loading="lazy"/>}
+          {activity.favorite && <Heart size={17}/>}</span>
         <div><strong>{activity.title}</strong><small>{meta?.title} {activity.draft ? "· Bản nháp" : ""}</small></div></Link>;
-    })}</div> : <div className="empty"><Library size={35}/><h2>Chưa có hoạt động</h2><p>{term || template ? "Thử từ khóa hoặc bộ lọc khác." : "Hoạt động trong mục này sẽ xuất hiện tại đây."}</p></div>}
+    })}</div> : <div className="empty"><Library size={35}/><h2>Chưa có hoạt động</h2>
+      {term || template ? <><p>Thử từ khóa hoặc bộ lọc khác.</p><Link href={href({ q: undefined, template: undefined })}>Xóa bộ lọc</Link></>
+        : view === "all" ? <Link href="/activities/new">Chọn mẫu để tạo hoạt động</Link> : <p>Hoạt động trong mục này sẽ xuất hiện tại đây.</p>}
+    </div>}
     {(page > 1 || (count ?? 0) > page * 12) && <nav className="inline-actions" aria-label="Phân trang">
       {page > 1 && <Link className="button" href={href({ page: String(page - 1) })}>Trang trước</Link>}<span>Trang {page}</span>
       {(count ?? 0) > page * 12 && <Link className="button" href={href({ page: String(page + 1) })}>Trang sau</Link>}</nav>}

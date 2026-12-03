@@ -1,11 +1,14 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { demos } from "@/lib/demo";
+import { isWordTemplate } from "@/lib/games/word-templates";
+import { isPuzzleTemplate } from "@/lib/games/puzzle-templates";
+import { isArcadeTemplate } from "@/lib/games/arcade-templates";
+import { TemplateGallery } from "./TemplateGallery";
+
+const cards = demos.map(({ id, title, demoTitle, color }) => ({
+  id, title, demoTitle, color,
+  group: isArcadeTemplate(id) ? "arcade" : isWordTemplate(id) ? "word" : isPuzzleTemplate(id) ? "puzzle" : "classroom",
+}));
 
 export function Templates({ creator = false }: { creator?: boolean }) {
-  return <div className="template-grid">{demos.map(({ id, demoTitle, icon, color, title }) =>
-    <Link className="template-card" key={id} href={creator ? `/activities/new?template=${id}` : `/demo/${id}`}>
-      <span className={`template-picture ${color}`}><span>{icon}</span><ArrowUpRight size={18}/></span>
-      <div><strong>{creator ? title : demoTitle}</strong>{!creator && <small>{title}</small>}</div>
-    </Link>)}</div>;
+  return <TemplateGallery creator={creator} cards={cards}/>;
 }

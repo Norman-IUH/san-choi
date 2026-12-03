@@ -1,13 +1,32 @@
 "use server";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
-import { account, check, privilegedDatabase } from "@/lib/supabase";
+import { account, check } from "@/lib/supabase";
+import { insertAssignment } from "@/lib/assignment-server";
 import { compatible, contentSchema, templateSchema, type Item } from "@/lib/game";
 import { demoContent, demos } from "@/lib/demo";
 import { itemMediaPaths } from "@/lib/media";
 import { englishDeckContent, englishDecks, isDeckId } from "@/lib/english-samples";
+import { cambridgeEditionSchema, cambridgeLevelSchema, starterPaperSchema, type CambridgeEdition, type CambridgeLevel } from "@/lib/games/starters";
+import { cambridgeMaterial } from "@/lib/cambridge-papers";
 
 const uuid = z.uuid();
+
+export async function importCambridge(level: CambridgeLevel, paper: string, part: number | undefined, edition: CambridgeEdition = "1") {
+  const { db } = await account(true);
+  const parsed = starterPaperSchema.safeParse(paper);
+  const collection = cambridgeLevelSchema.safeParse(level);
+  const set = cambridgeEditionSchema.safeParse(edition);
+  const material = parsed.success && collection.success && set.success && cambridgeMaterial(collection.data, parsed.data, part, set.data);
+  if (!material) notFound();
+  const { data, error } = await db.from("activities").insert({
+    title: material.title, description: material.label, subject: "English", grade: material.items[0].english?.level,
+    tags: level[0].toUpperCase() + level.slice(1),
+    visibility: "private", draft: false, template: material.template, content: contentSchema(material.template).parse(material.items),
+  }).select("id").single();
+  check(error, "import_cambridge");
+  redirect(`/activities/${data!.id}?saved=1`);
+}
 
 export async function importEnglishDeck(form: FormData) {
   const { db } = await account(true);
@@ -52,6 +71,7 @@ export async function saveActivity(id: string | null, value: unknown) {
   const fields = parsed.data;
   const content = contentSchema(fields.template, fields.draft).safeParse(fields.content);
   if (!content.success) return { error: content.error.issues[0].message };
+  if (fields.visibility !== "private" && content.data.some(item => item.practice)) return { error: "Bài luyện chấm điểm cần giữ riêng tư. Dùng link giao bài để gửi cho học sinh." };
   if (itemMediaPaths(content.data).some(path => !path.startsWith(user.id + "/"))) return { error: "Tệp phải thuộc thư viện của giáo viên." };
   const row = { ...fields, content: content.data, updated_at: new Date().toISOString() };
   const operation = id ? db.from("activities").update(row).eq("id", id).is("deleted_at", null) : db.from("activities").insert(row);
@@ -76,6 +96,7 @@ export async function changeActivity(id: string, command: string, form: FormData
     const { data, error: insertError } = await db.from("activities").insert({
       title: (row.title.slice(0, 109) + " (bản sao)"), template: target, content: row.content,
       description: row.description, tags: row.tags, grade: row.grade, subject: row.subject, folder_id: row.folder_id,
+      ...(row.vocabulary_lesson_id ? { vocabulary_lesson_id: row.vocabulary_lesson_id } : {}),
     }).select("id").single();
     check(insertError, "copy_activity");
     redirect(`/activities/${data!.id}?saved=1`);
@@ -101,11 +122,12 @@ export async function changeActivity(id: string, command: string, form: FormData
     check(result.error, "purge_activity");
   } else {
     const folder = form.get("folder");
+    const parsedFolder = !folder ? { success: true as const, data: null } : uuid.safeParse(folder);
     const name = z.string().trim().min(1).max(120).safeParse(form.get("name"));
     const changes = command === "trash" ? { deleted_at: updated_at }
       : command === "restore" ? { deleted_at: null }
       : command === "favorite" ? { favorite: !row.favorite }
-      : command === "move" ? { folder_id: folder ? uuid.parse(folder) : null }
+      : command === "move" && parsedFolder.success ? { folder_id: parsedFolder.data }
       : command === "rename" && name.success ? { title: name.data }
       : null;
     if (!changes) redirect(`/activities/${id}?invalid=1`);
@@ -139,20 +161,15 @@ export async function changeFolder(id: string | null, command: string, form: For
 export async function createAssignment(id: string, form: FormData) {
   if (!uuid.safeParse(id).success) notFound();
   const { db, user } = await account(true);
-  const { data: activity, error } = await db.from("activities").select("id,title,template,content,draft,deleted_at").eq("id", id).maybeSingle();
+  const { data: activity, error } = await db.from("activities").select("id,title,template,content,draft,deleted_at,grade").eq("id", id).maybeSingle();
   check(error, "assignment_source");
   if (!activity || activity.draft || activity.deleted_at) notFound();
   const template = templateSchema.parse(activity.template);
   const content = contentSchema(template).parse(activity.content);
-  const deadline = form.get("deadline");
-  const due = typeof deadline === "string" && deadline ? Date.parse(deadline + ":00+07:00") : null;
-  if (due !== null && (!Number.isFinite(due) || due <= Date.now())) redirect(`/activities/${id}?invalid=1`);
-  const { data, error: insertError } = await privilegedDatabase().from("assignments").insert({
-    owner_id: user.id, activity_id: id, title: activity.title, template, content, deadline: due === null ? null : new Date(due).toISOString(),
-    require_name: form.has("require_name"), show_score: form.has("show_score"),
-  }).select("id").single();
-  check(insertError, "create_assignment");
-  redirect(`/assignments/${data!.id}`);
+  const assignment = await insertAssignment({ owner_id: user.id, activity_id: id, title: activity.title, template, content, level: activity.grade }, form);
+  if (assignment === "classroom") redirect(`/activities/${id}?invalid=classroom#giao-bai`);
+  if (!assignment || assignment === "draft") redirect(`/activities/${id}?invalid=1`);
+  redirect(`/assignments/${assignment}`);
 }
 
 export async function setAssignmentClosed(id: string, closed: boolean) {

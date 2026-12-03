@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { check, serverConfigured, privilegedDatabase, singleTeacher, teacherId } from "@/lib/supabase";
 import { isTemplate, templates } from "@/lib/game";
+import { activitySearchTerm } from "@/lib/activity-search";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Cộng đồng" };
@@ -15,7 +16,7 @@ export default async function Community({ searchParams }: { searchParams: Promis
   let query = privilegedDatabase().from("activities").select("id,title,template")
     .eq("visibility", "public").eq("draft", false).is("deleted_at", null);
   if (singleTeacher && teacherId) query = query.eq("owner_id", teacherId);
-  const safeTerm = term.replace(/[^\p{L}\p{M}\p{N} ]/gu, " ").trim();
+  const safeTerm = activitySearchTerm(term);
   if (safeTerm) query = query.ilike("search_text", `%${safeTerm}%`);
   if (template && isTemplate(template)) query = query.eq("template", template);
   const result = await query.order("updated_at", { ascending: false }).limit(48);
