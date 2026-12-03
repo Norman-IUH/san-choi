@@ -209,7 +209,7 @@ test("vocabulary review stays private and editing an approved word invalidates i
   const filter = `/library/review?level=Kids&q=${encodeURIComponent(word)}`;
   await page.goto(filter, { waitUntil: "networkidle" });
   const entry = page.getByRole("article").filter({ hasText: word });
-  await expect(entry.getByText("/bʊk/", { exact: true })).toBeVisible();
+  await expect(entry.getByText("UK /bʊk/", { exact: true })).toBeVisible();
   await entry.getByLabel("Nhận xét duyệt").fill("QA note for correction.");
   await entry.getByRole("button", { name: "Cần chỉnh sửa", exact: true }).click();
   await expect(entry.locator("strong")).toHaveText("Cần chỉnh sửa");

@@ -21,7 +21,7 @@ export function PollStage({ host, code, requiresCode, initial }: {
   }, [host, code]);
   const connection = useRoomRefresh(state?.phase === "expired" ? undefined : state?.topic, reload, host ? 3500 : 6000);
 
-  function run(action: () => Promise<{ state?: PollState | null; error?: string }>) {
+  function run(action: () => Promise<{ state?: PollState | null; voted?: boolean; error?: string }>) {
     if (pending) return;
     setError("");
     revision.current++;
@@ -30,6 +30,7 @@ export function PollStage({ host, code, requiresCode, initial }: {
         const next = await action();
         revision.current++;
         if (next.state !== undefined) setState(next.state);
+        if (next.voted) setState(current => current ? { ...current, voted: true } : current);
         if (next.error) setError(next.error);
       } catch {
         recordReleaseMetric("api-error-count", 1);

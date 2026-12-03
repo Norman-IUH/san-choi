@@ -81,6 +81,14 @@ async function guestRoom(code:string) {
   return room && player ? {room,player,token} : null;
 }
 
+async function guestStateAfterWrite(match: NonNullable<Awaited<ReturnType<typeof guestRoom>>>) {
+  const [room, player] = await Promise.all([
+    findRoom("id", match.room.id),
+    verifyPlayer(match.room, match.token),
+  ]);
+  return room && player ? roomState(room, player) : null;
+}
+
 export async function refreshGuest(code:string) {
   const match=await guestRoom(code);
   return match ? roomState(match.room,match.player) : null;
@@ -91,7 +99,7 @@ export async function readyLive(code:string) {
   if (!match || match.room.phase==="ended" || Date.parse(match.room.expires_at)<=Date.now()) return {error:unavailable};
   const {error}=await privilegedDatabase().from("live_players").update({ready:true}).eq("room_id",match.room.id)
     .eq("id",match.player.id).eq("token_hash",studentCodeHash(match.token)).eq("ready",false);
-  return error ? {error:unavailable} : {state:await refreshGuest(code)};
+  return error ? {error:unavailable} : {state:await guestStateAfterWrite(match)};
 }
 
 export async function answerLive(code:string,index:number,choices:number[]) {
@@ -108,8 +116,8 @@ export async function answerLive(code:string,index:number,choices:number[]) {
   if (correct===null) return {error:"Kiểm tra phương án đã chọn."};
   const {data,error}=await db.rpc("submit_live_answer",{p_room:match.room.id,p_hash:studentCodeHash(match.token),
     p_question:index,p_choices:choices,p_correct:correct});
-  return error || data!=="ok" ? {error:"Phòng đã đổi câu hoặc đang tạm dừng. Hãy đồng bộ lại.",state:await refreshGuest(code)} :
-    {state:await refreshGuest(code)};
+  const state = await guestStateAfterWrite(match);
+  return error || data!=="ok" ? {error:"Phòng đã đổi câu hoặc đang tạm dừng. Hãy đồng bộ lại.",state} : {state};
 }
 
 export async function refreshHost(id:string) {
@@ -124,5 +132,7 @@ export async function controlLive(id:string,command:string,index:number) {
     !z.number().int().min(0).max(59).safeParse(index).success) return {error:"Thao tác chưa hợp lệ."};
   const db=privilegedDatabase();
   const {data,error}=await db.rpc("control_live_room",{p_room:id,p_owner:user.id,p_action:command,p_question:index});
-  return error || data!==true ? {error:"Không thể đổi trạng thái phòng."} : {state:await refreshHost(id)};
+  if (error || data!==true) return {error:"Không thể đổi trạng thái phòng."};
+  const room = await findRoom("id", id, user.id);
+  return {state:room ? await roomState(room) : null};
 }

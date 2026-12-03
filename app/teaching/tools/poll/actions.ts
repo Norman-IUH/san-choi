@@ -96,8 +96,8 @@ export async function submitPoll(code: string, choices: number[]) {
   const limited = await attemptLimit(db, room.id, "finish", `poll:${voter.id}`);
   if (limited) return { error: limited };
   const { data, error } = await db.rpc("vote_classroom_poll", { p_poll: room.id, p_hash: studentCodeHash(token), p_choices: choices });
-  const state = await refreshPollGuest(parsed.data);
-  return !error && (data === "ok" || data === "already") ? { state } : { error: "Không thể gửi phiếu. Kiểm tra trạng thái bình chọn.", state };
+  if (!error && (data === "ok" || data === "already")) return { voted: true };
+  return { error: "Không thể gửi phiếu. Kiểm tra trạng thái bình chọn.", state: await refreshPollGuest(parsed.data) };
 }
 
 export async function goToPoll(form: FormData) {

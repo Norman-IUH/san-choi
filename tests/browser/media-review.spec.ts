@@ -134,7 +134,15 @@ test("quiz options and both pronunciations survive assignment snapshot with opt-
         await page.getByRole("button", { name: "Đóng bài tập" }).click();
         await expect(page.getByText("Đã đóng", { exact: true })).toBeVisible({ timeout: 30000 });
       } else await expect.poll(() => Date.now(), { timeout: 125000, intervals: [1000] }).toBeGreaterThan(deadline);
-      await picture.dispatchEvent("error");
+      const expired = new URL((await picture.getAttribute("src"))!);
+      expired.searchParams.set("test-expired", "1");
+      await student.route(request => request.searchParams.has("test-expired"), route => route.fulfill({ status: 400, body: "Expired URL" }));
+      const [renewal] = await Promise.all([
+        student.waitForResponse(response => response.url() === url && response.request().method() === "POST"),
+        picture.evaluate((image: HTMLImageElement, source) => { image.src = source; }, expired.toString()),
+      ]);
+      expect(renewal.ok()).toBe(true);
+      expect(await renewal.text()).not.toContain("/object/sign/");
       await expect(student.getByText("Tệp học liệu chưa tải được. Em vẫn có thể tiếp tục làm bài.", { exact: true })).toBeVisible({ timeout: 25000 });
     } finally {
       await context.close();
