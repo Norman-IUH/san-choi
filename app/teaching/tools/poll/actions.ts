@@ -47,7 +47,9 @@ export async function controlPoll(id: string, phase: string) {
   const from = phase === "closed" ? "open" : "closed";
   const { data, error } = await privilegedDatabase().from("classroom_polls").update({ phase }).eq("id", id).eq("owner_id", user.id)
     .eq("phase", from).gt("expires_at", new Date().toISOString()).select("id").maybeSingle();
-  return data && !error ? { state: await refreshPollHost(id) } : { error: "Trạng thái bình chọn đã thay đổi." };
+  if (error || !data) return { error: "Trạng thái bình chọn đã thay đổi." };
+  const room = await findPoll("id", id, user.id);
+  return { state: room ? await pollState(room, true) : null };
 }
 
 export async function refreshPollGuest(code: string) {
