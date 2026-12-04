@@ -1,5 +1,21 @@
 # Kết quả kiểm thử
 
+## V2.1.1 · AI Studio và luồng tạo bài
+
+- AI Studio dùng ô yêu cầu làm điểm bắt đầu. Tùy chọn CEFR, kỹ năng, mẫu, nguồn học liệu và số câu vẫn có thể mở khi cần. Thiết lập một lần tạo cookie HttpOnly ký phía máy chủ. Server Action kiểm phiên giáo viên, origin, biên nhận thiết lập, dữ liệu nhạy cảm, schema và quota trước khi gọi model.
+- Bộ đo so với `b5e4ddd` bằng production build và fixture cùng độ trễ upstream. Đo riêng từ lúc chọn mẫu ở hub đến ô tiêu đề Editor đã tương tác được. Luồng đầy đủ bắt đầu từ click **Tạo hoạt động** ở danh sách và kết thúc sau khi chọn mẫu và Editor sẵn sàng. Mỗi tuyến có một lượt cold và 12 lượt warm trên mỗi bản.
+
+| Luồng | Cold, ms | Warm p95, ms | Cold sau click, request / byte |
+| --- | ---: | ---: | ---: |
+| Hoạt động → hub tạo bài | 903 → 881 | 917 → 924 | 12 / 80.582 → 11 / 72.155 |
+| Hub → Editor | 877 → 576 | 580 → 577 | 6 / 70.877 → 5 / 68.647 |
+| Hoạt động → hub → Editor | 1.744 → 1.407 | 1.413 → 1.436 | 20 / 153.659 → 18 / 143.003 |
+
+- Mở Editor lần đầu giảm 301 ms khi thay fallback Suspense bằng trạng thái tải có thể thử lại và làm nóng chunk theo thao tác chọn mẫu. Warm p95 của hai chặng riêng lẻ dưới một giây. Luồng hai chặng vẫn trên một giây. Không có lỗi kết nối trong cả hai lượt đo.
+- Playwright desktop và mobile đạt 20 ca theo ID, gồm 18 ca ở lượt hồi quy và 2 ca tạo bài sau khi sửa thao tác mở lại Editor trong test. Kiểm nhập yêu cầu 10 câu, duyệt tất cả, chặn đáp án ngoài lựa chọn, sửa trực tiếp, lưu riêng tư và mở lại đủ câu. Luồng hub → AI → duyệt và sửa → Editor đo 1.302 ms desktop và 1.090 ms mobile trong một lượt tự động sau thiết lập. Số đo gồm thao tác tự động và thời gian model mock.
+- Lint, typecheck, 204 Vitest, kiểm 444 mục từ và production build đạt.
+- QA dùng tài khoản và học liệu tổng hợp, model phản hồi theo fixture. Ứng viên dùng môi trường Preview có Vercel Authentication và không mang credentials Supabase hoặc Groq. Nghiệm thu model thật và độ trễ hosted của giáo viên cần backend QA cô lập hoặc phạm vi production được duyệt.
+
 ## V2.1.1 · Điều hướng production
 
 ### Chẩn đoán chỉ đọc trên domain chính

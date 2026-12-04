@@ -28,7 +28,7 @@ test("the four creation paths, offline AI fallback and secondary navigation fit 
   await page.screenshot({ path: info.outputPath("creation-hub.png"), animations: "disabled" });
   if (!inferencing) {
     await page.goto("/activities/ai-studio");
-    await expect(page.getByText("AI đang tắt trên môi trường này.", { exact: false })).toBeVisible();
+    await expect(page.getByText("AI chưa khả dụng.", { exact: false })).toBeVisible();
     await expect(page.getByRole("link", { name: "Tạo hoạt động nhanh" })).toHaveAttribute("href", "/activities/generate");
   }
 });

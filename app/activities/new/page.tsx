@@ -72,7 +72,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<{
           <a className="creation-path creation-manual" href="#manual"><PencilLine aria-hidden="true"/><strong>Tự soạn</strong><span>Chọn mẫu trò chơi và nhập câu hỏi.</span></a>
           <Link className="creation-path" href={provider ? "/activities/ai-studio" : "/activities/generate"}>
             <Sparkles aria-hidden="true"/><strong>{provider ? "AI Activity Studio" : "Tạo hoạt động nhanh"}</strong>
-            <span>{provider ? `Duyệt gợi ý từ ${provider.label}.` : "AI đang tắt. Tạo câu từ học liệu theo quy tắc."}</span>
+            <span>{provider ? "Mô tả bài học rồi duyệt các câu gợi ý." : "Tạo câu từ học liệu theo quy tắc."}</span>
           </Link>
           <Link className="creation-path" href="/activities/import"><FileUp aria-hidden="true"/><strong>Nhập tài liệu</strong><span>Dùng tệp, bảng tính hoặc văn bản.</span></Link>
           <Link className="creation-path" href="/library"><BookOpen aria-hidden="true"/><strong>Thư viện tiếng Anh</strong><span>Dùng từ vựng và giáo án đã lưu.</span></Link>

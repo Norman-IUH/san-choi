@@ -3,12 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { prepareEditor } from "./DeferredEditor";
 
 type GalleryCard = { id: string; title: string; demoTitle: string; color: string; group: string };
-
-function prepareEditor() {
-  void import("./Editor").catch(() => undefined);
-}
 
 export function TemplateGallery({ cards, creator }: { cards: GalleryCard[]; creator: boolean }) {
   const [search, setSearch] = useState("");
@@ -39,7 +36,8 @@ export function TemplateGallery({ cards, creator }: { cards: GalleryCard[]; crea
     </div>
     <div className="template-grid" ref={grid}>{visible.map(({ id, demoTitle, color, title }) =>
       <Link className="template-card" prefetch={false} key={id} href={creator ? `/activities/new?template=${id}` : `/demo/${id}`}
-        onPointerEnter={creator ? prepareEditor : undefined} onFocus={creator ? prepareEditor : undefined}>
+        onPointerEnter={creator ? prepareEditor : undefined} onPointerDown={creator ? prepareEditor : undefined}
+        onFocus={creator ? prepareEditor : undefined}>
         <span aria-hidden="true" className={`template-picture ${color}`} data-thumbnail={id}>
           {loaded.has(id) && <Image src={`/illustrations/gameplay/${id}.webp`} alt="" fill unoptimized loading="lazy"/>}
           <ArrowUpRight size={18}/>

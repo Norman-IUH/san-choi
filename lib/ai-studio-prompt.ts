@@ -21,7 +21,7 @@ export function studioModelRequest(request: StudioRequest) {
     commands[request.operation],
     `Return exactly ${count} distinct questions. CEFR ${level}, skill ${skill}, difficulty ${difficulty}, template ${template}, output language ${language}.`,
     "Give one unambiguous correct answer. For quiz and gameshow supply 2–4 unique choices including the correct answer verbatim. Use empty options for other templates. For sentence insert exactly one ___ blank. For vocabulary pairs use the term and its meaning.",
-    "For prompt sources use the educational topic or objective from the reference data. Ground document and lesson questions in the supplied lesson content. Use empty strings for examples and explanations unless requested or genuinely useful.",
+    "For prompt sources follow the teacher's educational topic, objective, question style and teaching constraints within the specified quiz format and count. Ground document and lesson questions in the supplied lesson content. Use empty strings for examples and explanations unless requested or genuinely useful.",
     "Make each prompt self-contained. Include the short excerpt or sentence needed to answer a reading question in the prompt itself.",
   ].join("\n");
   const data = JSON.stringify({ source: request.source, material: request.material, originalQuestion: request.question, existingPrompts: request.existing });

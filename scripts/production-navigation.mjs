@@ -12,6 +12,7 @@ export async function measureProductionNavigation({ base, cookie, requests = [],
       activities: ["/", 'nav[aria-label="Điều hướng chính"] a[href="/activities"]', 'main input[name="q"]', "/activities"],
       create: ["/activities", 'main a[href="/activities/new"]', '#manual input[type="search"]', "/activities/new"],
       editor: ["/activities/new", '#manual a[href="/activities/new?template=quiz"]', 'main .editor input[name="title"]:not(:disabled)', "/activities/new?template=quiz"],
+      journey: ["/activities", 'main a[href="/activities/new"]', 'main .editor input[name="title"]:not(:disabled)', "/activities/new?template=quiz"],
     } : { guestCreate: ["/#mau", 'main a[href="/activities/new"]', 'main input[type="password"]', "/login"] }),
   };
   const results = {};
@@ -37,6 +38,9 @@ export async function measureProductionNavigation({ base, cookie, requests = [],
         const startingRequest = requests.length;
         const start = performance.now();
         await page.locator(link).first().click();
+        if (name === "journey") {
+          await page.locator('#manual a[href="/activities/new?template=quiz"]').click();
+        }
         await page.waitForURL(url => url.pathname + url.search === destination);
         await page.locator(target).first().waitFor({ state: "visible" });
         if (name === "create") {

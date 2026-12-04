@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Editor } from "./Editor";
+import { DeferredEditor as Editor } from "./DeferredEditor";
 import { readEditorDraft, writeEditorDraft } from "./editor-draft";
 import { useClientReady } from "./useClientReady";
 

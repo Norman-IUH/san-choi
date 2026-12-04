@@ -2,6 +2,7 @@
 
 ## V2.1 · Hiệu năng, audio, nhập tài liệu, AI và trải nghiệm giáo viên
 
+- AI Studio V2.1.1 ưu tiên yêu cầu tự nhiên và hỗ trợ duyệt hàng loạt, sửa tại chỗ, mở Editor và lưu bài riêng tư. Thiết lập quyền gửi tách khỏi màn hình soạn. [Kiểm thử](TEST_RESULTS.md#v211--ai-studio-và-luồng-tạo-bài)
 - Hotfix V2.1.1 giảm prefetch ở thư viện, bộ lọc và gallery. Editor tải theo mẫu đã chọn. [Bằng chứng đo](TEST_RESULTS.md#v211--điều-hướng-production)
 - Điều hướng giáo viên đã đo trước/sau bằng fixture cục bộ. Bốn tuyến đều dưới p95 1.000 ms. [Lộ trình V2.1](V21_ROADMAP.md)
 - Trang duyệt giọng so sánh 36 clip eSpeak NG và Kokoro UK/US, có hai người nói và chỉnh tốc độ. Audio tích hợp dùng giọng Kokoro đã duyệt, giữ đường dẫn bài đã lưu. [Kiểm kê audio](V21_AUDIO_AUDIT.md)

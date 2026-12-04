@@ -3,22 +3,30 @@ import { AiStudio } from "@/components/AiStudio";
 import { studioProvider } from "@/lib/ai-studio-server";
 import { account } from "@/lib/supabase";
 import { EditorDraftRecovery } from "@/components/EditorDraftRecovery";
+import { hasStudioConsent } from "@/lib/ai-studio-consent";
+import { setupAiStudio } from "./actions";
 
 export const metadata = { title: "AI Activity Studio" };
 
 export default async function AiStudioPage() {
-  const { db, user } = await account(true);
+  const { user } = await account(true);
   const provider = await studioProvider(user.id);
   const draftScope = `${user.id}:ai`;
-  const lessons = provider ? await db.from("vocabulary_lessons").select("id,title").eq("owner_id", user.id).order("title").limit(100) : null;
+  const configured = provider && await hasStudioConsent(user.id, provider.label);
   return <div className="narrow wide stack">
     <Link className="back" href="/activities/new">← Tạo hoạt động</Link>
     <h1>AI Activity Studio</h1>
-    <p className="notice">{provider ? `Đã cấu hình ${provider.label} cho phiên giáo viên.` :
-      "AI đang tắt trên môi trường này. Tạo hoạt động nhanh dùng từ vựng, văn bản và giáo án theo quy tắc."}</p>
-    <div className="inline-actions"><Link className={`button${provider ? "" : " primary"}`} href="/activities/generate">Tạo hoạt động nhanh</Link></div>
-    {lessons?.error && <p className="notice">Chưa tải được giáo án. Bạn có thể dùng nguồn khác.</p>}
-    {provider ? <AiStudio draftScope={draftScope} provider={provider.label} lessons={lessons?.data ?? []}/> :
-      <EditorDraftRecovery scope={draftScope}>{null}</EditorDraftRecovery>}
+    {configured ? <AiStudio draftScope={draftScope}/> : <EditorDraftRecovery scope={draftScope}>
+      {provider ? <form action={setupAiStudio} className="panel stack studio-composer">
+        <h2>Thiết lập AI</h2>
+        <p>{provider.label === "Ollama" ? "Nội dung được xử lý trên máy này." :
+          `Dịch vụ ${provider.label} xử lý yêu cầu, đoạn trích và các câu liên quan.`}
+          {provider.label === "Gemini" && " Google có thể dùng nội dung từ gói miễn phí để cải thiện dịch vụ."}</p>
+        <label className="inline-actions"><input type="checkbox" name="consent" value="yes" required/>
+          <span>Tôi từ 18 tuổi và sẽ chỉ gửi học liệu đã rà soát, không chứa dữ liệu cá nhân, thông tin học sinh hoặc tài liệu mật.</span></label>
+        <div><button className="button primary">Bật AI trên trình duyệt này</button></div>
+      </form> : <p role="status">AI chưa khả dụng. Bạn có thể tạo câu từ từ vựng, văn bản hoặc giáo án.</p>}
+    </EditorDraftRecovery>}
+    <div><Link className={`button${provider ? "" : " primary"}`} href="/activities/generate">Tạo hoạt động nhanh</Link></div>
   </div>;
 }

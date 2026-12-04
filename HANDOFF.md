@@ -7,6 +7,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 ## 1. Tóm tắt trạng thái hiện tại
 
 - **V2.1.1 hotfix:** Nhánh `fix/v211-production-performance` từ production `39c2091`. Giảm prefetch và JS lúc mở hub. Chưa phát hành. [Bằng chứng đo](docs/TEST_RESULTS.md#v211--điều-hướng-production)
+- **V2.1.1 AI Studio:** Nhập yêu cầu trước, mở tùy chọn khi cần, duyệt và sửa câu rồi mở Editor. Xác nhận quyền gửi tại màn hình thiết lập. Biên nhận ký phía máy chủ lưu trên trình duyệt một năm, xác thực theo UID, nhà cung cấp và phiên bản thiết lập. Xóa cookie hoặc đổi trình duyệt sẽ cần thiết lập lại. Không cần migration mới. Preview QA giữ cách ly với backend và khóa production. [Kiểm thử](docs/TEST_RESULTS.md#v211--ai-studio-và-luồng-tạo-bài)
 
 - **V2.1 RC:** Runtime `86b6660` đã lên Preview bảo vệ ở Singapore, không kết nối DB. Groq Free và Inference ZDR đã xác minh. Mã cho ứng viên Production có thể dùng backend hiện hành; còn chờ nhập secret an toàn, phê duyệt migration quota và smoke test trước promote. [Preview](https://san-choi-git-feat-v21-intelligent-personal-edition-norman22.vercel.app/) · [Cổng phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)
 

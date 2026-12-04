@@ -33,6 +33,10 @@ main{min-height:74vh}
 .creation-path{display:grid;align-content:start;gap:.35rem;padding:1rem;border:1px solid var(--line);border-radius:13px;background:var(--white);overflow-wrap:anywhere}
 .creation-path strong{font-size:1.05rem}.creation-path span{font-size:.88rem;color:var(--muted)}.creation-path svg{color:var(--accent);margin-bottom:.2rem}
 .creation-manual{border-color:#cdbdfb;background:var(--lilac)}.creation-path:hover{border-color:var(--accent);color:var(--accent)}
+.studio-composer{min-width:0;border-color:#cdbdfb}
+.studio-composer textarea{font-size:1rem}
+.studio-settings>summary{cursor:pointer;color:var(--accent);width:fit-content}
+.studio-settings[open]>summary{margin-bottom:.75rem}
 .editor-fields{min-width:0}
 @media(max-width:720px){.creation-paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .site-footer{min-height:94px;border-top:1px solid var(--line);color:var(--muted);font-size:.87rem}

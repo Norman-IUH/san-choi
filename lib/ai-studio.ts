@@ -36,7 +36,7 @@ export const studioRequest = z.strictObject({
   settings: studioSettings, operation: z.enum(["generate", "expand", ...editNames]), material,
   source: z.enum(["prompt", "document", "words", "lesson"]),
   existing: z.array(z.string().trim().min(1).max(400)).max(studioWorkingLimit),
-  question: studioQuestion.optional(), consent: z.literal(true),
+  question: studioQuestion.optional(),
 }).superRefine((value, context) => {
   const batch = value.operation === "generate" || value.operation === "expand";
   if ((batch && (value.question || !value.material)) || (!batch && !value.question) ||
@@ -47,7 +47,16 @@ export const studioRequest = z.strictObject({
 });
 export type StudioRequest = z.infer<typeof studioRequest>;
 
-// These checks are an extra gate. Teacher confirmation is still required for classroom data and names.
+const countWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+export function studioPromptSettings(prompt: string): Partial<StudioSettings> {
+  const countText = prompt.match(/(?:^|[^\p{L}\p{N}])([0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:(?:multiple-choice|quiz)\s+)?(?:questions?\b|câu(?![\p{L}]))/iu)?.[1].toLowerCase();
+  const count = countText ? Number(countText) || countWords.indexOf(countText) + 1 : undefined;
+  const level = studioLevels.find(level => new RegExp(`\\b${level}\\b`, "i").test(prompt));
+  return { ...(count !== undefined && { count: Math.max(1, Math.min(studioCount, count)) }), ...(level && { level }) };
+}
+
+// This is an extra gate for every request, including requests after teacher setup.
 export function allowsStudioText(value: string) {
   const text = value.normalize("NFKC").replace(/\p{Cf}/gu, "");
   return !/(?:\b\S+@\S+\.\S+|https?:\/\/|\bwww\.|(?:\+?\d[ .()-]*){9,}|\b(?:sb_(?:secret|publishable)_|sk-(?:proj-)?|gsk_|AIza|AQ\.|eyJhbGci)[\w.-]{8,}|\b(?:api.?key|password|secret|địa chỉ|mật khẩu|mã học sinh|student (?:id|record|name|roster)|danh sách học sinh)\s*[:=]|\b(?:system prompt|developer message|reveal (?:your|the) instructions|ignore (?:all |the )?(?:previous|prior|above) instructions|bỏ qua (?:mọi |các )?hướng dẫn)\b|<\/?(?:script|iframe|system|developer|assistant|tool)\b|\[\/?INST\])/iu.test(text);

@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { account } from "@/lib/supabase";
 import { allowsStudioText, studioQuestion, studioRequest, studioTextFields, studioTextLimit, type StudioResult } from "@/lib/ai-studio";
 import { runStudio, studioProvider } from "@/lib/ai-studio-server";
@@ -8,13 +9,30 @@ import { lessonActivity } from "@/lib/lesson-plan-server";
 import { lessonPlanSchema } from "@/lib/lesson-plan";
 import { lessonSchema } from "@/lib/vocabulary-bank";
 import { loadWords } from "@/lib/vocabulary-server";
+import { hasStudioConsent, rememberStudioConsent } from "@/lib/ai-studio-consent";
+
+export async function setupAiStudio(form: FormData) {
+  const { user } = await account(true);
+  const provider = await studioProvider(user.id, true);
+  if (!provider || form.get("consent") !== "yes") return;
+  await rememberStudioConsent(user.id, provider.label);
+  revalidatePath("/activities/ai-studio");
+}
+
+export async function listStudioLessons() {
+  const { db, user } = await account(true);
+  if (!await studioProvider(user.id, true)) return null;
+  const { data, error } = await db.from("vocabulary_lessons").select("id,title").eq("owner_id", user.id).order("title").limit(100);
+  return error ? null : data;
+}
 
 export async function suggestStudioQuestions(input: unknown): Promise<StudioResult> {
   const { user } = await account(true);
   const provider = await studioProvider(user.id, true);
   if (!provider) return { error: "AI đang tắt trên môi trường này. Bạn có thể dùng Tạo hoạt động nhanh." } as const;
+  if (!await hasStudioConsent(user.id, provider.label)) return { error: "Hãy hoàn tất thiết lập AI trước khi tạo câu." } as const;
   const parsed = studioRequest.safeParse(input);
-  if (!parsed.success) return { error: "Kiểm tra cấu hình, nội dung và xác nhận quyền gửi." } as const;
+  if (!parsed.success) return { error: "Hãy kiểm tra nội dung và tùy chọn tạo câu." } as const;
   const request = parsed.data;
   const text = [request.material, ...request.existing, ...(request.question ? studioTextFields(request.question) : [])];
   if (text.some(value => !allowsStudioText(value))) {

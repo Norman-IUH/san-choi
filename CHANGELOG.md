@@ -4,6 +4,8 @@ Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh t
 
 ## V2.1.1 · Hiệu năng điều hướng
 
+- AI Studio mở thẳng ô yêu cầu, với thiết lập quyền gửi một lần trên trình duyệt, tùy chọn thu gọn, duyệt cả bộ và sửa từng câu trước khi mở Editor.
+- Luồng tạo bài làm nóng Editor khi chọn mẫu hoặc khi nhận gợi ý AI, hiển thị lỗi tải kèm nút thử lại và giữ khôi phục bản soạn.
 - Giảm prefetch theo lô ở bộ lọc hoạt động và thư viện mẫu. Tải Editor sau khi giáo viên chọn mẫu. Giữ kiểm quyền và bản soạn trên tab. [Số đo](docs/TEST_RESULTS.md#v211--điều-hướng-production)
 
 ## V2.1 RC · Release readiness

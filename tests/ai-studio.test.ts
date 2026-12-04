@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { headers } from "next/headers";
-import { allowsStudioText, studioItems, studioProposals, studioRequest, type StudioQuestion } from "../lib/ai-studio";
+import { allowsStudioText, studioItems, studioPromptSettings, studioProposals, studioRequest, type StudioQuestion } from "../lib/ai-studio";
 import { studioModelRequest } from "../lib/ai-studio-prompt";
 import { geminiModel, geminiProvider, groqModel, groqProvider, LlmHttpError, ollamaProvider } from "../lib/ai-provider";
 import { studioProvider } from "../lib/ai-studio-server";
@@ -11,16 +11,22 @@ vi.mock("../lib/supabase", () => ({ serverConfigured: true, singleTeacher: true,
 
 const question: StudioQuestion = { prompt: "What colour is the kite?", answer: "Red", options: ["Red", "Blue"], example: "", explanation: "" };
 const settings = { level: "Pre-A1", skill: "Vocabulary", template: "quiz", difficulty: "gentle", language: "English", count: 1 } as const;
-const request = studioRequest.parse({ settings, operation: "generate", source: "document", material: "The kite is red.", existing: [], consent: true });
+const request = studioRequest.parse({ settings, operation: "generate", source: "document", material: "The kite is red.", existing: [] });
 
-test("validates consent, compatible templates, normalized answers and duplicate prompts", () => {
+test("validates compatible templates, normalized answers and duplicate prompts", () => {
   expect(studioItems(settings, [question])?.[0].answers).toEqual(["Red"]);
-  expect(studioRequest.safeParse({ ...request, consent: false }).success).toBe(false);
   expect(studioRequest.safeParse({ ...request, settings: { ...settings, skill: "Reading", template: "flash-cards" } }).success).toBe(false);
   expect(studioProposals(request, { questions: [{ ...question, options: ["Red", "red"] }] })).toBeNull();
   expect(studioProposals(request, { questions: [{ ...question, answer: "Green" }] })).toBeNull();
   expect(studioProposals(request, { questions: [{ ...question, extra: true }] })).toBeNull();
   expect(studioProposals({ ...request, operation: "expand", existing: ["WHAT COLOUR IS THE KITE!"] }, { questions: [question] })).toBeNull();
+});
+
+test("recognizes explicit prompt counts and CEFR without using unrelated numbers", () => {
+  expect(studioPromptSettings("Tạo 10 câu trắc nghiệm cho lớp A1.")).toEqual({ count: 10, level: "A1" });
+  expect(studioPromptSettings("Write six multiple-choice questions at Pre-A1 for age 8.")).toEqual({ count: 6, level: "Pre-A1" });
+  expect(studioPromptSettings("Create a quiz with 40 questions about 20 animals.")).toEqual({ count: 12 });
+  expect(studioPromptSettings("Write a quiz about the 5 senses.")).toEqual({});
 });
 
 test("question edits preserve fields outside their scope", () => {
