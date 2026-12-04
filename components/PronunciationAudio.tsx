@@ -1,4 +1,5 @@
 "use client";
+import { bundledAudioUrl } from "@/lib/audio-url";
 
 import { useRef, useState } from "react";
 
@@ -39,7 +40,7 @@ export function PronunciationAudio({ clips }: { clips: { uk: string; us: string;
       }}/> Phát chậm</label>
     </div>
     <div className="inline-actions">
-      {clips.map(clip => <button key={clip.label} type="button" className="button" onClick={() => void play(clip[accent])}>
+      {clips.map(clip => <button key={clip.label} type="button" className="button" onClick={() => void play(bundledAudioUrl(clip[accent]))}>
         {clip.label}
       </button>)}
       <button className="button" type="button" onClick={() => audio.current?.pause()}>Dừng</button>

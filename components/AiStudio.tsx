@@ -6,6 +6,7 @@ import { generatorSkills } from "@/lib/activity-generator";
 import { studioCount, studioItems, studioLevels, studioOperations, studioTemplates, studioTextLimit, studioWorkingLimit,
   type StudioEdit, type StudioQuestion, type StudioRequest, type StudioSettings } from "@/lib/ai-studio";
 import type { ImportSheet } from "@/lib/document-import";
+import type { LlmLabel } from "@/lib/ai-provider";
 import { templates } from "@/lib/game";
 import { difficultyLabels } from "@/lib/vocabulary-bank";
 import { Editor } from "./Editor";
@@ -26,7 +27,7 @@ function QuestionContent({ question }: { question: StudioQuestion }) {
   </>;
 }
 
-export function AiStudio({ lessons, draftScope, provider }: { lessons: { id: string; title: string }[]; draftScope: string; provider: "Gemini" | "Ollama" }) {
+export function AiStudio({ lessons, draftScope, provider }: { lessons: { id: string; title: string }[]; draftScope: string; provider: LlmLabel }) {
   const ready = useClientReady();
   const [pending, start] = useTransition();
   const [title, setTitle] = useState("Hoạt động AI");
@@ -169,7 +170,8 @@ export function AiStudio({ lessons, draftScope, provider }: { lessons: { id: str
       {warning && <p role="status" className="notice">{warning}</p>}
       <p className="muted">Tệp được đọc trên máy. {provider === "Gemini"
         ? "Gemini nhận đoạn đã duyệt hoặc câu đang sửa và các câu cần tránh lặp. Google có thể dùng nội dung Free tier để cải thiện dịch vụ."
-        : "Ollama xử lý đoạn đã duyệt hoặc câu đang sửa trên máy này."}</p>
+        : provider === "Groq" ? "Groq xử lý đoạn đã duyệt hoặc câu đang sửa và các câu cần tránh lặp. Chỉ gửi học liệu đã rà soát."
+          : "Ollama xử lý đoạn đã duyệt hoặc câu đang sửa trên máy này."}</p>
       <label className="inline-actions"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)}/>
         Tôi từ 18 tuổi và xác nhận nội dung gửi không chứa dữ liệu cá nhân, học sinh hoặc tài liệu mật.</label>
       <div><button className="button primary" type="button" disabled={!consent || !material.trim() || !!proposals.length || settings.count < 1 ||

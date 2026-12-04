@@ -13,12 +13,12 @@ test("dialogue plays both accents, slows down and can be replayed", async ({ pag
   await play.focus();
   await play.press("Enter");
   await expect.poll(async () => (await playback()).currentTime).toBeGreaterThan(0);
-  await expect(audio).toHaveAttribute("src", /red-crayon-uk\.mp3$/);
+  await expect(audio).toHaveAttribute("src", /red-crayon-uk\.mp3\?v=v21-kokoro-1$/);
   await section.getByLabel("Giọng").selectOption("us");
   await section.getByRole("checkbox", { name: "Phát chậm" }).check();
   await play.click();
   await expect.poll(async () => (await playback()).currentTime).toBeGreaterThan(0);
-  await expect(audio).toHaveAttribute("src", /red-crayon-us\.mp3$/);
+  await expect(audio).toHaveAttribute("src", /red-crayon-us\.mp3\?v=v21-kokoro-1$/);
   await expect.poll(async () => (await playback()).playbackRate).toBe(.75);
   await section.getByRole("button", { name: "Dừng" }).click();
   await expect.poll(async () => (await playback()).paused).toBe(true);
@@ -29,10 +29,10 @@ test("dialogue plays both accents, slows down and can be replayed", async ({ pag
   const word = page.locator("section").filter({ has: page.getByRole("heading", { name: "journey" }) });
   await expect(word.getByText("Chúng em nghe một câu chuyện trong chuyến đi dài.")).toBeVisible();
   await word.getByRole("button", { name: "Nghe từ" }).click();
-  await expect(word.locator("audio")).toHaveAttribute("src", /journey-word-uk\.mp3$/);
+  await expect(word.locator("audio")).toHaveAttribute("src", /journey-word-uk\.mp3\?v=v21-kokoro-1$/);
   await expect.poll(async () => (await playback()).paused).toBe(true);
   await word.getByRole("button", { name: "Nghe câu" }).click();
-  await expect(word.locator("audio")).toHaveAttribute("src", /journey-example-uk\.mp3$/);
+  await expect(word.locator("audio")).toHaveAttribute("src", /journey-example-uk\.mp3\?v=v21-kokoro-1$/);
   await expect.poll(() => word.locator("audio").evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("pronunciation.png"), fullPage: true, animations: "disabled" });

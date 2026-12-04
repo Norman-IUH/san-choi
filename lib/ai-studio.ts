@@ -50,7 +50,7 @@ export type StudioRequest = z.infer<typeof studioRequest>;
 // These checks are an extra gate. Teacher confirmation is still required for classroom data and names.
 export function allowsStudioText(value: string) {
   const text = value.normalize("NFKC").replace(/\p{Cf}/gu, "");
-  return !/(?:\b\S+@\S+\.\S+|https?:\/\/|\bwww\.|(?:\+?\d[ .()-]*){9,}|\b(?:sb_(?:secret|publishable)_|sk-(?:proj-)?|AIza|AQ\.|eyJhbGci)[\w.-]{8,}|\b(?:api.?key|password|secret|địa chỉ|mật khẩu|mã học sinh|student (?:id|record|name|roster)|danh sách học sinh)\s*[:=]|\b(?:system prompt|developer message|reveal (?:your|the) instructions|ignore (?:all |the )?(?:previous|prior|above) instructions|bỏ qua (?:mọi |các )?hướng dẫn)\b|<\/?(?:script|iframe|system|developer|assistant|tool)\b|\[\/?INST\])/iu.test(text);
+  return !/(?:\b\S+@\S+\.\S+|https?:\/\/|\bwww\.|(?:\+?\d[ .()-]*){9,}|\b(?:sb_(?:secret|publishable)_|sk-(?:proj-)?|gsk_|AIza|AQ\.|eyJhbGci)[\w.-]{8,}|\b(?:api.?key|password|secret|địa chỉ|mật khẩu|mã học sinh|student (?:id|record|name|roster)|danh sách học sinh)\s*[:=]|\b(?:system prompt|developer message|reveal (?:your|the) instructions|ignore (?:all |the )?(?:previous|prior|above) instructions|bỏ qua (?:mọi |các )?hướng dẫn)\b|<\/?(?:script|iframe|system|developer|assistant|tool)\b|\[\/?INST\])/iu.test(text);
 }
 
 export function studioTextFields(question: StudioQuestion) {

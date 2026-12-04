@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## V2.1 RC · Release readiness
+
+- Thêm adapter Groq cho giáo viên trên Preview cô lập, có cổng Free và Inference ZDR. Phân phiên bản URL phát audio tích hợp, giữ đường dẫn lưu trong snapshot và upload. [Cổng phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)
+
 ## V2.1 E · Trải nghiệm giáo viên
 
 - Gom bốn cách tạo hoạt động, giảm bước để chỉnh sửa và trình chiếu, thu gọn điều hướng quản lý lớp và giữ bản soạn chưa lưu trên tab. Thêm Ollama cục bộ tùy chọn và trạng thái AI theo môi trường. [Cổng phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)

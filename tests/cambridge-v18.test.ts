@@ -31,7 +31,7 @@ for (const level of cambridgeLevelSchema.options) for (const paper of starterPap
     }
     expect(grade(next.template, next.items, next.items.map(item => item.answers)).score).toBe(autoScores[level][paper]);
     expect(grade(next.template, next.items, next.items.map(() => ["unrelated answer"])).score).toBe(paper === "speaking" ? null : 0);
-    for (const path of Object.values(builtInMediaUrls(next.items))) expect(existsSync("public" + path), path).toBe(true);
+    for (const path of Object.values(builtInMediaUrls(next.items))) expect(existsSync("public" + path.split("?")[0]), path).toBe(true);
     const projected = makePlayItems(next.template, next.items);
     expect(projected.every(item => !("answers" in item) && !("teacher" in (item.practice?.starters ?? {})) && !item.practice?.transcript)).toBe(true);
     if (paper === "listening") {

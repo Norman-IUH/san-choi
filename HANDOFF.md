@@ -6,7 +6,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 ## 1. Tóm tắt trạng thái hiện tại
 
-- **V2.1 RC cục bộ:** Hub tạo bài, lối tắt trình chiếu, phục hồi bản soạn trên tab và Ollama tùy chọn đã lên nhánh `feat/v21-intelligent-personal-edition`. Hosted AI tắt. Các cổng Preview, migration và hiệu năng ở [lộ trình phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21).
+- **V2.1 RC:** Nhánh `feat/v21-intelligent-personal-edition` có hub tạo bài, Groq tùy chọn cho Preview cô lập và URL có phiên bản cho audio Kokoro. Groq đã trả lời mẫu tổng hợp trên Free. Hosted AI vẫn tắt khi thiếu Inference ZDR hoặc DB QA. [Cổng phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)
 
 - **V2.1 D cục bộ:** Studio có Gemini trong phiên loopback riêng cho giáo viên. Gợi ý cần duyệt trước khi mở Editor. Quota DB và kiểm mock chạy cục bộ. Giữ **Tạo hoạt động nhanh** khi AI tắt. [Thiết lập và điều khoản](docs/V21_ROADMAP.md#d--ai-activity-studio)
 

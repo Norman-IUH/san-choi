@@ -1,6 +1,7 @@
 import { sampleAudioPath, sampleImagePath, type Item, type Media } from "./game";
 import { samplePracticeAudio } from "./games/practice";
 import { starterAudio, starterImage } from "./games/starters";
+import { bundledAudioUrl } from "./audio-url";
 
 const builtIn = (path: unknown) => sampleAudioPath.safeParse(path).success ||
   sampleImagePath.safeParse(path).success || samplePracticeAudio.safeParse(path).success || starterImage.safeParse(path).success || starterAudio.safeParse(path).success;
@@ -32,5 +33,5 @@ export function builtInMediaUrls(items: Item[]) {
     ...(item.practice?.starters?.targets?.map(target => target.mask) ?? []),
     ...(item.optionMedia?.flatMap(media => [media.image, media.audio]) ?? [])]
     .filter((path): path is string => typeof path === "string" && builtIn(path))
-    .map(path => [path, path === "/audio/flyers/l1.wav" ? "/audio/flyers/l1.mp3" : path])));
+    .map(path => [path, bundledAudioUrl(path === "/audio/flyers/l1.wav" ? "/audio/flyers/l1.mp3" : path)])));
 }

@@ -8,7 +8,7 @@ import { builtInMediaUrls } from "../lib/media";
 import { phonicsLessonIds, phonicsSample } from "../lib/phonics-samples";
 
 function checkMedia(items: Item[]) {
-  for (const path of Object.values(builtInMediaUrls(items))) expect(existsSync("public" + path), path).toBe(true);
+  for (const path of Object.values(builtInMediaUrls(items))) expect(existsSync("public" + path.split("?")[0]), path).toBe(true);
 }
 
 test("all English Activities and Phonics lessons have usable content and local media", () => {

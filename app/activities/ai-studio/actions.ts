@@ -12,7 +12,7 @@ import { loadWords } from "@/lib/vocabulary-server";
 export async function suggestStudioQuestions(input: unknown): Promise<StudioResult> {
   const { user } = await account(true);
   const provider = await studioProvider(user.id, true);
-  if (!provider) return { error: "AI Studio chỉ bật trong môi trường giáo viên cục bộ đã cấu hình." } as const;
+  if (!provider) return { error: "AI đang tắt trên môi trường này. Bạn có thể dùng Tạo hoạt động nhanh." } as const;
   const parsed = studioRequest.safeParse(input);
   if (!parsed.success) return { error: "Kiểm tra cấu hình, nội dung và xác nhận quyền gửi." } as const;
   const request = parsed.data;

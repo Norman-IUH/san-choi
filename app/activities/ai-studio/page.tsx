@@ -14,7 +14,7 @@ export default async function AiStudioPage() {
   return <div className="narrow wide stack">
     <Link className="back" href="/activities/new">← Tạo hoạt động</Link>
     <h1>AI Activity Studio</h1>
-    <p className="notice">{provider ? `Đã cấu hình ${provider.label} trên máy giáo viên.` :
+    <p className="notice">{provider ? `Đã cấu hình ${provider.label} cho phiên giáo viên.` :
       "AI đang tắt trên môi trường này. Tạo hoạt động nhanh dùng từ vựng, văn bản và giáo án theo quy tắc."}</p>
     <div className="inline-actions"><Link className={`button${provider ? "" : " primary"}`} href="/activities/generate">Tạo hoạt động nhanh</Link></div>
     {lessons?.error && <p className="notice">Chưa tải được giáo án. Bạn có thể dùng nguồn khác.</p>}

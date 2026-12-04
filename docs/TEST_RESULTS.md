@@ -1,5 +1,11 @@
 # Kết quả kiểm thử
 
+## V2.1 RC · Groq và tương thích phát hành · 04/12/2026
+
+- Dashboard Groq xác nhận Free và Inference ZDR tắt. Một lần gọi thật qua adapter GPT-OSS 20B dùng đoạn đọc A1 tổng hợp. HTTP 200 trong khoảng 1,15 giây từ máy kiểm thử. Ba câu có đáp án đúng theo nguồn, lựa chọn phân biệt và văn cảnh đủ để trả lời. Header xác nhận 1.000 yêu cầu/ngày và 8.000 token/phút. Chưa bật hosted AI.
+- **202 Vitest** trên 40 file. Kiểm quota migration ở PGlite, chặn cấp quyền sai UID/origin/môi trường, giữ upload có chữ ký và xác thực JSON Groq. Lint, typecheck, kiểm 444 mục từ và build Next.js có fixture đạt.
+- Playwright Chromium **14/14** trên desktop và mobile. Kiểm nguồn và duyệt AI với mock, fallback khi hết quota, Cambridge Listening và timer, phát UK/US Kokoro và đường dẫn WAV cũ.
+
 ## V2.1 E · Trải nghiệm giáo viên và RC · 04/12/2026
 
 - Playwright Chromium **9/9 ca duy nhất** trên desktop 1920×1080, mobile 390×844 và tablet 820×1180. Kiểm bốn lối tạo bài, điều hướng bằng bàn phím, không tràn chiều ngang, AI tắt và đường tạo nhanh, mở sửa và trình chiếu từ danh sách. Bản soạn giữ qua lần chuyển trang, tải lại và xuất bản bị từ chối, rồi dọn sau khi lưu thành công. Bản trình chiếu dùng nội dung đã lưu riêng với bản soạn.

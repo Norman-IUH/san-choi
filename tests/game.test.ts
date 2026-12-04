@@ -5,13 +5,21 @@ import { demoContent } from "../lib/demo";
 import { csv } from "../lib/csv";
 import { mathProblem } from "../lib/games/puzzle-templates";
 import { builtInMediaUrls } from "../lib/media";
+import { bundledAudioUrl } from "../lib/audio-url";
+
+test("bundled audio gets a playback-only cache revision without rewriting uploads", () => {
+  const audio = "/audio/vocabulary/v18/kids/book-word-uk.mp3";
+  expect(builtInMediaUrls([{ prompt: "Book", answers: [], options: [], english: { uk: audio } }])[audio]).toBe(audio + "?v=v21-kokoro-1");
+  const signed = "https://example.invalid/storage/audio/example.mp3?token=fixture";
+  expect(bundledAudioUrl(signed)).toBe(signed);
+});
 
 describe("demo laws", () => {
   test.each(templateIds)("%s validates and grades its main interaction", id => {
     const sample = demoContent(id);
     expect(contentSchema(id).safeParse(sample).success).toBe(true);
     expect(makePlayItems(id, sample)).toHaveLength(sample.length);
-    for (const path of Object.values(builtInMediaUrls(sample))) expect(existsSync("public" + path), path).toBe(true);
+    for (const path of Object.values(builtInMediaUrls(sample))) expect(existsSync("public" + path.split("?")[0]), path).toBe(true);
     const correct = sample.map((item, index) => item.math ? [mathProblem(item.math, index).answer] :
       templates[id].kind === "word" ? Array.from(item.answers[0]) : [...item.answers]);
     const result = grade(id, sample, correct);

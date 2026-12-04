@@ -10,7 +10,7 @@ test("Cambridge set 2 has separate listening audio, saved mock state and a worki
   await expect(page.getByRole("timer")).toHaveText(/25:00|24:59/);
   await page.getByRole("button", { name: "Nghe đoạn hội thoại" }).click();
   await expect.poll(() => page.locator(".starter-audio audio").evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
-  await expect(page.locator(".starter-audio audio")).toHaveAttribute("src", "/audio/movers/v18/l1.mp3");
+  await expect(page.locator(".starter-audio audio")).toHaveAttribute("src", "/audio/movers/v18/l1.mp3?v=v21-kokoro-1");
   await page.getByRole("button", { name: "Person 6", exact: true }).click();
   await page.screenshot({ path: testInfo.outputPath("cambridge-listening.png"), fullPage: true, animations: "disabled" });
   await page.clock.fastForward(60_000);

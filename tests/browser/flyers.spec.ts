@@ -54,7 +54,7 @@ test("Flyers mock keeps time, answers and audio listens after reload", async ({ 
 for (const part of [1, 2, 3, 4, 5]) {
   test(`Flyers Listening Part ${part}`, async ({ page }) => {
     await start(page, "listening?part=" + part);
-    if (part === 1) await expect(page.locator("audio")).toHaveAttribute("src", "/audio/flyers/l1.mp3");
+    if (part === 1) await expect(page.locator("audio")).toHaveAttribute("src", "/audio/flyers/l1.mp3?v=v21-kokoro-1");
     await button(page, "Nghe đoạn hội thoại").click();
     await expect(button(page, "Dừng nghe")).toBeVisible();
     await expect.poll(() => page.locator("audio").evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(0);

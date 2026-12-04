@@ -1,12 +1,14 @@
 import "server-only";
 
 export type LlmRequest = { instructions: string; data: string; schema: Record<string, unknown>; maxOutputTokens: number };
+export type LlmLabel = "Gemini" | "Ollama" | "Groq";
 export interface LlmProvider {
-  label: "Gemini" | "Ollama";
+  label: LlmLabel;
   generate(request: LlmRequest, signal: AbortSignal): Promise<unknown>;
 }
 
 export const geminiModel = "gemini-3.5-flash-lite";
+export const groqModel = "openai/gpt-oss-20b";
 export class LlmHttpError extends Error {
   constructor(readonly status: number) { super("Model unavailable"); }
 }
@@ -78,6 +80,32 @@ export function ollamaProvider(transport: typeof fetch = fetch): LlmProvider {
         throw new Error("Incomplete model response");
       }
       return JSON.parse(result.message.content) as unknown;
+    },
+  };
+}
+
+export function groqProvider(key: string, transport: typeof fetch = fetch): LlmProvider {
+  return {
+    label: "Groq",
+    async generate(request, signal) {
+      const response = await transport("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        cache: "no-store", redirect: "error", signal,
+        body: JSON.stringify({ model: groqModel, stream: false, include_reasoning: false, reasoning_effort: "low",
+          max_completion_tokens: request.maxOutputTokens,
+          messages: [{ role: "system", content: request.instructions }, { role: "user", content: request.data }],
+          response_format: { type: "json_schema", json_schema: { name: "teaching_questions", strict: true, schema: request.schema } } }),
+      });
+      if (!response.ok) {
+        void response.body?.cancel().catch(() => undefined);
+        throw new LlmHttpError(response.status);
+      }
+      const result = await boundedJson(response) as { choices?: { finish_reason?: string; message?: { content?: string; refusal?: unknown } }[] };
+      const choice = result?.choices?.[0];
+      if (choice?.finish_reason !== "stop" || choice.message?.refusal || typeof choice.message?.content !== "string") {
+        throw new Error("Incomplete model response");
+      }
+      return JSON.parse(choice.message.content) as unknown;
     },
   };
 }

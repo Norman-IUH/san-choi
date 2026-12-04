@@ -2,27 +2,42 @@ import "server-only";
 
 import { headers } from "next/headers";
 import { studioProposals, type StudioRequest, type StudioResult } from "./ai-studio";
-import { geminiProvider, ollamaProvider, LlmHttpError, type LlmProvider } from "./ai-provider";
+import { geminiProvider, groqProvider, ollamaProvider, LlmHttpError, type LlmProvider } from "./ai-provider";
 import { studioModelRequest } from "./ai-studio-prompt";
 import { privilegedDatabase, serverConfigured, singleTeacher, teacherId } from "./supabase";
 
-function loopback(value?: string) {
+function configuredOrigin(value?: string) {
   try {
     const url = new URL(value ?? "");
-    return url.protocol === "http:" && !url.username && !url.password && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ? url : null;
+    return !url.username && !url.password && url.href === url.origin + "/" ? url : null;
   } catch { return null; }
 }
 
-export async function studioProvider(userId: string, action = false): Promise<LlmProvider | null> {
-  if (process.env.VERCEL || process.env.VERCEL_ENV || !serverConfigured || !singleTeacher || userId !== teacherId) return null;
-  const localApp = loopback(process.env.APP_URL);
-  const localDatabase = loopback(process.env.NEXT_PUBLIC_SUPABASE_URL);
-  if (!localApp || !localDatabase) return null;
-  const requestHeaders = await headers();
-  if (requestHeaders.get("host") !== localApp.host || (action && requestHeaders.get("origin") !== localApp.origin)) return null;
+function loopback(url: URL | null) {
+  return url?.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+}
 
+export async function studioProvider(userId: string, action = false): Promise<LlmProvider | null> {
+  if (!serverConfigured || !singleTeacher || userId !== teacherId) return null;
+  const app = configuredOrigin(process.env.APP_URL);
+  const database = configuredOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  if (!app || !database) return null;
+  const hosted = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+  if (!hosted && (!loopback(app) || !loopback(database))) return null;
+  const requestHeaders = await headers();
+  if (requestHeaders.get("host") !== app.host || (action && requestHeaders.get("origin") !== app.origin)) return null;
+
+  if (hosted) {
+    const ref = process.env.AI_STUDIO_PREVIEW_SUPABASE_REF ?? "";
+    const key = process.env.GROQ_API_KEY;
+    const isolated = /^[a-z]{20}$/.test(ref) && database.origin === `https://${ref}.supabase.co` &&
+      !["unarohbxeqzsqcyyxveo", "wyxdlrozijpftsfhcifo"].includes(ref);
+    return process.env.VERCEL === "1" && process.env.VERCEL_ENV === "preview" &&
+      [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].some(host => host && app.origin === `https://${host}`) && isolated &&
+      process.env.AI_STUDIO_GROQ_FREE_ZDR_CONFIRMED === "1" && key ? groqProvider(key) : null;
+  }
   if (process.env.AI_STUDIO_FIXTURE === "1" && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY === "local-fixture") {
-    return geminiProvider("loopback-test-only", (_unused, init) => fetch(new URL("/ai-studio-fixture", localDatabase), init));
+    return geminiProvider("loopback-test-only", (_unused, init) => fetch(new URL("/ai-studio-fixture", database), init));
   }
   if (process.env.NODE_ENV !== "development") return null;
   if (process.env.AI_STUDIO_LOCAL_PROVIDER === "ollama") {
@@ -38,7 +53,9 @@ export async function runStudio(provider: LlmProvider, request: StudioRequest): 
   // UTF-8 bytes plus framing headroom are a conservative local reservation, not provider billing telemetry.
   const reservation = Buffer.byteLength(modelRequest.data + modelRequest.instructions + JSON.stringify(modelRequest.schema)) +
     modelRequest.maxOutputTokens + 512;
-  if (reservation > 12000) return { error: "Nguồn dài quá giới hạn. Hãy chọn một đoạn ngắn hơn." } as const;
+  if (reservation > (provider.label === "Groq" ? 8000 : 12000)) {
+    return { error: "Nguồn dài quá giới hạn. Hãy chọn một đoạn ngắn hơn hoặc giảm số câu." } as const;
+  }
   const { data, error } = await privilegedDatabase().rpc("consume_ai_studio_quota", { p_tokens: reservation })
     .abortSignal(AbortSignal.timeout(4_000));
   if (error) return { error: "Chưa thể kiểm tra hạn mức AI. Bạn vẫn có thể dùng Tạo hoạt động nhanh." } as const;

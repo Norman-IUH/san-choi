@@ -23,7 +23,7 @@ test("listening modes use real assets and hide keys and transcripts from student
     expect(grade(template, [item], [response]).score).toBe(1);
     expect(grade(template, [item], [[]]).score).toBe(0);
     expect(grade(template, [item], [["Wrong"]]).score).toBe(0);
-    for (const path of Object.values(builtInMediaUrls([item]))) expect(existsSync("public" + path)).toBe(true);
+    for (const path of Object.values(builtInMediaUrls([item]))) expect(existsSync("public" + path.split("?")[0])).toBe(true);
   }
   const dictation = practiceSample("dictation").item;
   expect(grade("type-answer", [dictation], [["i have  two red cups"]]).score).toBe(1);

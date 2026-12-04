@@ -16,7 +16,7 @@ test("the ten English activities use valid templates and load catalog media", ()
       expect(correct.score).toBe(correct.total);
       expect(wrong.score).toBe(0);
     }
-    for (const path of Object.values(builtInMediaUrls(items))) expect(existsSync("public" + path), path).toBe(true);
+    for (const path of Object.values(builtInMediaUrls(items))) expect(existsSync("public" + path.split("?")[0]), path).toBe(true);
     if (key === "dictation") for (const [index, item] of makePlayItems(template, items).entries()) {
       expect(JSON.stringify(item)).not.toContain(items[index].answers[0]);
     }
