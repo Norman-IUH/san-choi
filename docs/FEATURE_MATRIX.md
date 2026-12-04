@@ -6,7 +6,7 @@
 - Trang duyệt giọng so sánh 36 clip eSpeak NG và Kokoro UK/US, có hai người nói và chỉnh tốc độ. Audio tích hợp dùng giọng Kokoro đã duyệt, giữ đường dẫn bài đã lưu. [Kiểm kê audio](V21_AUDIO_AUDIT.md)
 - Nhập tài liệu đọc sáu loại đầu vào, ghép cột và sửa bản xem trước trước khi mở Editor. Hỗ trợ năm dạng hoạt động và xử lý PDF không có lớp chữ bằng thông báo. [Định dạng và giới hạn](V21_ROADMAP.md#c--nhập-tài-liệu)
 - AI Activity Studio tạo, mở rộng và sửa từng câu theo cấu hình giáo viên. Giáo viên chọn gợi ý để chuyển vào Editor. Gemini chỉ khả dụng trong môi trường riêng cục bộ và có bộ tạo theo quy tắc dự phòng. [Thiết lập và giới hạn](V21_ROADMAP.md#d--ai-activity-studio)
-- Hub có bốn cách tạo, luồng chỉnh sửa và trình chiếu từ danh sách, phục hồi Editor trên cùng tab. Ollama chạy cục bộ. Groq tùy chọn trên Preview cô lập, dùng cùng kiểm schema, duyệt nội dung và quota. Backend QA và Inference ZDR còn chờ trước khi bật. [Phạm vi RC](V21_ROADMAP.md#cổng-phát-hành-v21)
+- Hub có bốn cách tạo, luồng chỉnh sửa và trình chiếu từ danh sách, phục hồi Editor trên cùng tab. Ollama chạy cục bộ. Groq có cấu hình riêng cho Preview cô lập và Production Single Teacher, cùng kiểm schema, duyệt nội dung và quota. Đã kiểm cổng cấu hình cục bộ. Bật ở Production còn chờ secret, migration, phê duyệt và smoke test. [Phạm vi RC](V21_ROADMAP.md#cổng-phát-hành-v21)
 
 ## V2.0 Personal Edition
 

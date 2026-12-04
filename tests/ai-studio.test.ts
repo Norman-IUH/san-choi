@@ -65,7 +65,7 @@ test("Gemini transport validates finish state and handles quota and cancellation
     .generate(requestBody, AbortSignal.timeout(1))).rejects.toMatchObject({ name: "TimeoutError" });
 });
 
-test("live provider stays off on hosted, production, non-loopback and unauthorized requests", async () => {
+test("local providers stay off on hosted, production, non-loopback and unauthorized requests", async () => {
   try {
     vi.stubEnv("APP_URL", "http://localhost:3052");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
@@ -166,6 +166,51 @@ test("Groq Preview requires a matching deployment, an isolated database and the 
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", `https://${ref}.supabase.co`);
     vi.stubEnv("AI_STUDIO_PREVIEW_SUPABASE_REF", ref);
     vi.stubEnv("VERCEL_ENV", "production");
+    expect(await studioProvider("owner", true)).toBeNull();
+  } finally {
+    vi.mocked(headers).mockResolvedValue(new Headers({ host: "localhost:3052", origin: "http://localhost:3052" }));
+    vi.unstubAllEnvs();
+  }
+});
+
+test("production Groq requires explicit enablement and limits actions to the current deployment and canonical origin", async () => {
+  const canonical = "san-choi.vercel.app";
+  const candidate = "san-choi-candidate.vercel.app";
+  const productionDatabase = "https://wyxdlrozijpftsfhcifo.supabase.co";
+  const setRequest = (host: string, origin = `https://${host}`) => vi.mocked(headers).mockResolvedValue(new Headers({ host, origin }));
+  try {
+    vi.stubEnv("APP_URL", `https://${canonical}`);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", productionDatabase);
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("VERCEL_URL", candidate);
+    vi.stubEnv("VERCEL_BRANCH_URL", "san-choi-git-master.vercel.app");
+    vi.stubEnv("GROQ_API_KEY", "unit-test-only");
+    vi.stubEnv("AI_STUDIO_GROQ_FREE_ZDR_CONFIRMED", "1");
+    vi.stubEnv("AI_STUDIO_GROQ_PRODUCTION_ENABLED", "0");
+    setRequest(canonical);
+    expect(await studioProvider("owner", true)).toBeNull();
+    vi.stubEnv("AI_STUDIO_GROQ_PRODUCTION_ENABLED", "1");
+    expect(await studioProvider("owner", true)).toMatchObject({ label: "Groq" });
+    setRequest(candidate);
+    expect(await studioProvider("owner", true)).toMatchObject({ label: "Groq" });
+    expect(await studioProvider("student", true)).toBeNull();
+    setRequest(candidate, `https://${canonical}`);
+    expect(await studioProvider("owner", true)).toBeNull();
+    setRequest("san-choi-git-master.vercel.app");
+    expect(await studioProvider("owner", true)).toBeNull();
+
+    setRequest(canonical);
+    vi.stubEnv("AI_STUDIO_GROQ_FREE_ZDR_CONFIRMED", "0");
+    expect(await studioProvider("owner", true)).toBeNull();
+    vi.stubEnv("AI_STUDIO_GROQ_FREE_ZDR_CONFIRMED", "1");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://unarohbxeqzsqcyyxveo.supabase.co");
+    expect(await studioProvider("owner", true)).toBeNull();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", productionDatabase);
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("AI_STUDIO_PREVIEW_SUPABASE_REF", "wyxdlrozijpftsfhcifo");
+    setRequest(candidate);
+    vi.stubEnv("APP_URL", `https://${candidate}`);
     expect(await studioProvider("owner", true)).toBeNull();
   } finally {
     vi.mocked(headers).mockResolvedValue(new Headers({ host: "localhost:3052", origin: "http://localhost:3052" }));

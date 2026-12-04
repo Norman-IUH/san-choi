@@ -1,5 +1,11 @@
 # Kết quả kiểm thử
 
+## V2.1 RC · Cổng Groq Production · 04/12/2026
+
+- Groq Console hiển thị Free là gói hiện tại, Global ZDR bật và Inference APIs ZDR có hiệu lực. Vercel CLI chỉ kiểm tên/phạm vi biến. Production và Preview có scope riêng, Preview thường không có biến DB hoặc Groq.
+- Đối chiếu chỉ đọc backend SanChoi-Staging với repo. Khớp đúng 18 migration đã có. Chỉ còn `20261204090000_ai_studio_quota.sql`. Schema private và quyền dùng schema cho `service_role` tồn tại. Bảng và RPC quota chưa tồn tại.
+- **203 Vitest** trên 40 file, gồm cổng bật Production, UID, backend đúng, origin chính thức và URL ứng viên bất biến. Kiểm từ chối origin chéo, alias nhánh, QuizStudy và backend production trong Preview. Lint, typecheck, kiểm 444 mục từ và build đạt. Chưa áp migration, deploy ứng viên, gọi AI với khóa mới hay kiểm đo hosted với DB thật trong lượt này. [Kế hoạch thử và rollback](V21_ROADMAP.md#cổng-phát-hành-v21)
+
 ## V2.1 RC · Groq và tương thích phát hành · 04/12/2026
 
 - Dashboard Groq xác nhận Free và Inference ZDR tắt. Một lần gọi thật qua adapter GPT-OSS 20B dùng đoạn đọc A1 tổng hợp. HTTP 200 trong khoảng 1,15 giây từ máy kiểm thử. Ba câu có đáp án đúng theo nguồn, lựa chọn phân biệt và văn cảnh đủ để trả lời. Header xác nhận 1.000 yêu cầu/ngày và 8.000 token/phút. Chưa bật hosted AI.

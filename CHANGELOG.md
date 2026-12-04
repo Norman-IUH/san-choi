@@ -5,6 +5,7 @@ Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh t
 ## V2.1 RC · Release readiness
 
 - Thêm adapter Groq cho giáo viên trên Preview cô lập, có cổng Free và Inference ZDR. Phân phiên bản URL phát audio tích hợp, giữ đường dẫn lưu trong snapshot và upload. [Cổng phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)
+- Chuẩn bị Groq Production cho đúng giáo viên và backend hiện hành. URL ứng viên bất biến dùng origin riêng cho Server Action, giữ `APP_URL` chính thức cho link và Auth. [Kế hoạch phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)
 
 ## V2.1 E · Trải nghiệm giáo viên
 

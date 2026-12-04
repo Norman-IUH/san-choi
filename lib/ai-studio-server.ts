@@ -6,6 +6,9 @@ import { geminiProvider, groqProvider, ollamaProvider, LlmHttpError, type LlmPro
 import { studioModelRequest } from "./ai-studio-prompt";
 import { privilegedDatabase, serverConfigured, singleTeacher, teacherId } from "./supabase";
 
+const productionDatabaseOrigin = "https://wyxdlrozijpftsfhcifo.supabase.co";
+const quizStudyRef = "unarohbxeqzsqcyyxveo";
+
 function configuredOrigin(value?: string) {
   try {
     const url = new URL(value ?? "");
@@ -24,17 +27,26 @@ export async function studioProvider(userId: string, action = false): Promise<Ll
   if (!app || !database) return null;
   const hosted = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
   if (!hosted && (!loopback(app) || !loopback(database))) return null;
+  const production = process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production";
+  const deploymentHost = process.env.VERCEL_URL;
+  // Staging the production build keeps APP_URL canonical while the teacher tests the immutable URL.
+  const candidate = production && deploymentHost?.endsWith(".vercel.app") ? configuredOrigin(`https://${deploymentHost}`) : null;
   const requestHeaders = await headers();
-  if (requestHeaders.get("host") !== app.host || (action && requestHeaders.get("origin") !== app.origin)) return null;
+  const requestOrigin = [app, candidate].find(url => url && url.host === requestHeaders.get("host"));
+  if (!requestOrigin || (action && requestHeaders.get("origin") !== requestOrigin.origin)) return null;
 
   if (hosted) {
-    const ref = process.env.AI_STUDIO_PREVIEW_SUPABASE_REF ?? "";
     const key = process.env.GROQ_API_KEY;
+    if (process.env.VERCEL !== "1" || process.env.AI_STUDIO_GROQ_FREE_ZDR_CONFIRMED !== "1" || !key) return null;
+    if (production) {
+      return app.protocol === "https:" && database.origin === productionDatabaseOrigin &&
+        process.env.AI_STUDIO_GROQ_PRODUCTION_ENABLED === "1" ? groqProvider(key) : null;
+    }
+    const ref = process.env.AI_STUDIO_PREVIEW_SUPABASE_REF ?? "";
     const isolated = /^[a-z]{20}$/.test(ref) && database.origin === `https://${ref}.supabase.co` &&
-      !["unarohbxeqzsqcyyxveo", "wyxdlrozijpftsfhcifo"].includes(ref);
-    return process.env.VERCEL === "1" && process.env.VERCEL_ENV === "preview" &&
-      [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].some(host => host && app.origin === `https://${host}`) && isolated &&
-      process.env.AI_STUDIO_GROQ_FREE_ZDR_CONFIRMED === "1" && key ? groqProvider(key) : null;
+      ref !== quizStudyRef && database.origin !== productionDatabaseOrigin;
+    return process.env.VERCEL_ENV === "preview" && isolated &&
+      [deploymentHost, process.env.VERCEL_BRANCH_URL].some(host => host && app.origin === `https://${host}`) ? groqProvider(key) : null;
   }
   if (process.env.AI_STUDIO_FIXTURE === "1" && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY === "local-fixture") {
     return geminiProvider("loopback-test-only", (_unused, init) => fetch(new URL("/ai-studio-fixture", database), init));
