@@ -6,11 +6,17 @@ Nhánh `feat/v21-intelligent-personal-edition` bắt đầu từ `master` tại 
 |---|---|---|
 | A · Hiệu năng | Đo điều hướng có phiên đăng nhập, tách Auth, truy vấn, truyền tải và hiển thị. Tối ưu các điểm nghẽn đo được. | So sánh cùng kịch bản trước/sau, hướng tới warm p95 < 1.000 ms. Giữ kiểm tra phiên, role và owner. |
 | B · Audio tiếng Anh | Giáo viên duyệt Kokoro. Tạo lại audio tích hợp với Emma, Heart, Fable và Michael. [Kiểm kê và giấy phép](V21_AUDIO_AUDIT.md) | Giữ URL cũ và chạy kiểm tra Phonics, Cambridge, trình phát và tệp audio. |
-| C · Nhập tài liệu | Đưa DOCX, XLSX, CSV, PDF có text, TXT và văn bản dán vào editor hiện có, kèm chọn sheet, ánh xạ, preview và sửa. | Kiểm trích xuất, xác thực dạng bài, giới hạn tệp và xử lý tệp lỗi hoặc PDF scan. |
+| C · Nhập tài liệu | Nhập DOCX, XLSX, CSV, PDF có lớp chữ, TXT và văn bản dán. Chọn bảng hoặc sheet, ghép cột, sửa bản xem trước và mở editor. | Giáo viên duyệt nội dung và lưu bằng luồng hiện có. Tệp gốc được đọc cục bộ trong trình duyệt. |
 | D · AI Activity Studio | Adapter LLM thật có thể đổi provider, nhận prompt/tài liệu/học liệu. Sinh, mở rộng và sửa câu hỏi, giữ bộ sinh theo quy tắc dự phòng. | Kiểm schema, duyệt trước xuất bản, bí mật phía server, quota, rate limit và quyền riêng tư. |
 | E · Trải nghiệm giáo viên | Bốn đường tạo bài Manual, AI, Import và Library. Rút ngắn đường tới công cụ và trình chiếu. | Kiểm các đường tạo bài, dashboard, công cụ và trình chiếu trên các màn hình chính. |
 
 Các checkpoint V2.1 chạy cục bộ. Cần phê duyệt riêng trước khi phát sinh chi phí, merge hoặc triển khai Production.
+
+## C · Nhập tài liệu
+
+- Mở **Tạo hoạt động → Nhập tài liệu**, chọn mẫu, ghép cột và bấm **Xem trước nội dung**. Sửa hoặc bỏ các dòng lỗi trước khi chuyển vào trình soạn. Hỗ trợ Flashcards, Match Up, Quiz, Type the Answer và Reading trắc nghiệm. Hoạt động mới mặc định riêng tư.
+- Bảng từ vựng có thể dùng cột `word`, `meaning`, `example`, `ipa`. Trắc nghiệm có thể dùng `question`, `answer`, `options` hoặc cột `A`–`D`. Văn bản dán/TXT hỗ trợ cặp cách bằng `|`, hoặc các khối có `Question:`, `A.`, `B.` và `Answer:`. Có thể thêm `Passage:` trước các câu hỏi.
+- Tệp tối đa 4 MiB. Mỗi hoạt động nhận tối đa 60 dòng và 26 cột. PDF tối đa 30 trang, cần lớp chữ. Với bố cục nhiều cột, rà lại thứ tự câu khi xem trước. Đoạn đọc dài tối đa 3.000 ký tự theo schema Editor. [Kết quả kiểm thử](TEST_RESULTS.md#v21-c--nhập-tài-liệu--04122026)
 
 ## A · Điều hướng
 

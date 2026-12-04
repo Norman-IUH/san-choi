@@ -1,5 +1,15 @@
 # Kết quả kiểm thử
 
+## V2.1 C · Nhập tài liệu · 04/12/2026
+
+- Playwright Chromium desktop và mobile **6/6 ca duy nhất** trên production build cục bộ với giáo viên loopback. Kiểm link từ trang Tạo hoạt động, chuyển khách về đăng nhập, ghép cột CSV thủ công, sửa dòng lỗi và lưu qua Editor. Kiểm chọn sheet XLSX, bảng DOCX, PDF có lớp chữ, PDF không có lớp chữ, DOCX sai định dạng, tệp quá 4 MiB, TXT và văn bản dán.
+- Vitest **193/193** trên 39 file, gồm kiểm trích đoạn đọc, đáp án theo nhãn phương án, cột tiếng Việt, phương án trùng và giới hạn dòng. Lint, typecheck, kiểm 444 mục từ, production build và `npm audit --omit=dev` đạt. Chạy bằng fixture tổng hợp, không gọi backend production.
+- Kiểm npm bao gồm dev dependencies vẫn báo một advisory của `cross-spawn` 7.0.6 đã có trong lockfile trước khi thêm thư viện tài liệu.
+
+```powershell
+node scripts/randomizer-e2e.mjs --single-teacher --built document-import.spec.ts --project=desktop --project=mobile
+```
+
 ## V2.1 B · Tạo lại audio tích hợp · 04/12/2026
 
 - Playwright Chromium desktop và mobile **20/20** trên fixture cô lập. Đã kiểm phát mẫu và âm UK/US, WAV tương thích, Blending, Cambridge cả ba cấp, giới hạn hai lượt nghe, reload, timer và quyền tải transcript PDF.

@@ -10,7 +10,7 @@ const foreign = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const first = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const second = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const args = process.argv.slice(2);
-const modes = ["--all", "--unconfigured", "--single-teacher"];
+const modes = ["--all", "--unconfigured", "--single-teacher", "--built"];
 const allSpecs = args.includes("--all");
 const unconfigured = args.includes("--unconfigured");
 const singleTeacher = args.includes("--single-teacher");
@@ -18,11 +18,14 @@ const specs = args.filter(arg => !modes.includes(arg));
 const filters = specs.filter(arg => !arg.startsWith("--"));
 const pollFixture = allSpecs || !filters.length || filters.some(spec => /classroom-(poll|lesson)/.test(spec)) ? await createPollFixture(teacher, own, first) : null;
 const vocabularyFixture = allSpecs || filters.some(spec => spec.includes("vocabulary-management.spec.ts"));
+const documentImportFixture = allSpecs || filters.some(spec => spec.includes("document-import.spec.ts"));
 const navigationOutput = process.env.SANCHOI_NAVIGATION_REPORT;
+const useBuild = args.includes("--built") || Boolean(navigationOutput);
 const navigationRequests = [];
 const releaseUi = navigationOutput || allSpecs || filters.some(spec => spec.includes("release-ui.spec.ts"));
 const presentationActivity = "11111111-2222-4333-8444-555555555555";
 const bank = [];
+const importedActivities = new Map();
 const wordReviews = new Map();
 const user = { id: teacher, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" };
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -56,6 +59,23 @@ const fixture = createServer((request, response) => {
   if (request.headers.authorization !== "Bearer " + access_token) return json({ message: "Fixture requires a synthetic session" }, 401);
   if (url.pathname === "/auth/v1/user") return json(user);
   if (url.pathname === "/rest/v1/profiles") return json({ role: "teacher", display_name: "Giáo viên mẫu" });
+  if (documentImportFixture && url.pathname === "/rest/v1/activities") {
+    if (request.method === "POST") {
+      let body = "";
+      request.setEncoding("utf8");
+      request.on("data", chunk => { body += chunk; });
+      request.on("end", () => {
+        const id = randomUUID();
+        importedActivities.set(id, { ...JSON.parse(body), id, owner_id: teacher, deleted_at: null, favorite: false });
+        json({ id }, 201);
+      });
+      return;
+    }
+    const activity = importedActivities.get(url.searchParams.get("id")?.slice(3));
+    if (activity) return url.searchParams.get("owner_id") === "eq." + teacher
+      ? json([activity]) : json({ message: "Missing activity scope" }, 400);
+  }
+  if (documentImportFixture && ["/rest/v1/folders", "/rest/v1/activity_versions"].includes(url.pathname) && request.method === "GET") return json([]);
   if ((vocabularyFixture || releaseUi) && ["/rest/v1/vocabulary_entries", "/rest/v1/vocabulary_reviews"].includes(url.pathname)) {
     const reviews = url.pathname.endsWith("vocabulary_reviews");
     if (request.method === "GET") {
@@ -98,7 +118,7 @@ const fixture = createServer((request, response) => {
     return json(!id || id === "eq." + own ? [{ id: own, name: "Lớp mẫu · Starters" }] : []);
   }
   if (url.pathname === "/rest/v1/classroom_members") {
-    if (releaseUi && url.searchParams.get("owner_id") === "eq." + teacher &&
+    if ((releaseUi || documentImportFixture) && url.searchParams.get("owner_id") === "eq." + teacher &&
         url.searchParams.get("select") === "classroom_id,students!inner(id,name)") return json([]);
     if (url.searchParams.get("classroom_id") === "eq." + foreign) foreignRosterRead = true;
     if (url.searchParams.get("classroom_id") !== "eq." + own || url.searchParams.get("owner_id") !== "eq." + teacher ||
@@ -130,11 +150,11 @@ const run = args => spawn(process.execPath, args, { env, stdio: "inherit" });
 let app;
 try {
   if (await fetch(base).then(() => true, () => false)) throw Error("Port 3052 already in use");
-  if (navigationOutput && process.env.SANCHOI_NAVIGATION_REUSE_BUILD !== "1") {
+  if (useBuild && process.env.SANCHOI_NAVIGATION_REUSE_BUILD !== "1") {
     const build = run(["node_modules/next/dist/bin/next", "build"]);
-    if (await new Promise(resolve => build.on("exit", resolve)) !== 0) throw Error("Local benchmark build failed");
+    if (await new Promise(resolve => build.on("exit", resolve)) !== 0) throw Error("Local Next.js build failed");
   }
-  app = run(["node_modules/next/dist/bin/next", navigationOutput ? "start" : "dev", "--hostname", "localhost", "--port", "3052"]);
+  app = run(["node_modules/next/dist/bin/next", useBuild ? "start" : "dev", "--hostname", "localhost", "--port", "3052"]);
   let ready = false;
   for (let i = 0; i < 70; i++) {
     if (await fetch(base + "/login").then(result => result.ok, () => false)) { ready = true; break; }

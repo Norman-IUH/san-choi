@@ -1,9 +1,10 @@
 # Ma trận tính năng
 
-## V2.1 · Hiệu năng và audio mẫu
+## V2.1 · Hiệu năng, audio và nhập tài liệu
 
 - Điều hướng giáo viên đã đo trước/sau bằng fixture cục bộ. Bốn tuyến đều dưới p95 1.000 ms. [Lộ trình V2.1](V21_ROADMAP.md)
 - Trang duyệt giọng so sánh 36 clip eSpeak NG và Kokoro UK/US, có hai người nói và chỉnh tốc độ. Audio tích hợp dùng giọng Kokoro đã duyệt, giữ đường dẫn bài đã lưu. [Kiểm kê audio](V21_AUDIO_AUDIT.md)
+- Nhập tài liệu đọc sáu loại đầu vào, ghép cột và sửa bản xem trước trước khi mở Editor. Hỗ trợ năm dạng hoạt động và xử lý PDF không có lớp chữ bằng thông báo. [Định dạng và giới hạn](V21_ROADMAP.md#c--nhập-tài-liệu)
 
 ## V2.0 Personal Edition
 

@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## V2.1 C · Nhập tài liệu
+
+- Thêm luồng DOCX, XLSX, CSV, PDF có lớp chữ, TXT và văn bản dán. Cho phép chọn bảng, ghép cột và sửa trước khi mở Editor. [Lộ trình và hướng dẫn](docs/V21_ROADMAP.md#c--nhập-tài-liệu)
+
 ## V2.1 B · Duyệt giọng tiếng Anh
 
 - Thêm bộ so sánh eSpeak NG và Kokoro UK/US ở bốn tốc độ. Tạo lại audio tích hợp bằng bốn giọng được duyệt. Giữ WAV cũ theo đúng đường dẫn và định dạng, quyền media riêng và snapshot hiện có. [Kiểm kê, giấy phép và cách tạo lại](docs/V21_AUDIO_AUDIT.md)
