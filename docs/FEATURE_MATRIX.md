@@ -3,7 +3,7 @@
 ## V2.1 · Hiệu năng và audio mẫu
 
 - Điều hướng giáo viên đã đo trước/sau bằng fixture cục bộ. Bốn tuyến đều dưới p95 1.000 ms. [Lộ trình V2.1](V21_ROADMAP.md)
-- Trang duyệt giọng so sánh 36 clip eSpeak NG và Kokoro UK/US, có hai người nói và chỉnh tốc độ. Bộ audio dạy học hiện tại vẫn phục vụ theo đường dẫn cũ. Chờ duyệt giọng trước khi tạo hàng loạt. [Kiểm kê audio](V21_AUDIO_AUDIT.md)
+- Trang duyệt giọng so sánh 36 clip eSpeak NG và Kokoro UK/US, có hai người nói và chỉnh tốc độ. Audio tích hợp dùng giọng Kokoro đã duyệt, giữ đường dẫn bài đã lưu. [Kiểm kê audio](V21_AUDIO_AUDIT.md)
 
 ## V2.0 Personal Edition
 

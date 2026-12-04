@@ -1,5 +1,11 @@
 # Kết quả kiểm thử
 
+## V2.1 B · Tạo lại audio tích hợp · 04/12/2026
+
+- Playwright Chromium desktop và mobile **20/20** trên fixture cô lập. Đã kiểm phát mẫu và âm UK/US, WAV tương thích, Blending, Cambridge cả ba cấp, giới hạn hai lượt nghe, reload, timer và quyền tải transcript PDF.
+- Bộ kiểm audio kiểm kê 1.984 đường dẫn, giải mã tệp, kiểm format và PCM WAV, phát hiện tín hiệu rỗng và đỉnh quá cao, đối chiếu khoảng chờ Cambridge và kiểm tính tuần hoàn của các phụ âm vô thanh trong bộ âm rời. Đã kiểm phiên âm theo ngữ cảnh và dùng nhận dạng tiếng nói offline để đối chiếu năm clip English Practice. Các kiểm tra này chưa thay nghiệm thu độ tự nhiên và phát âm tên riêng tại lớp. [Quy trình và phạm vi](V21_AUDIO_AUDIT.md)
+- Lint, typecheck, Vitest 191/191 và 14 ca media kiểm lại sau khi thay file, kiểm 444 mục từ và production build đều đạt cục bộ.
+
 ## V2.1 B · Duyệt giọng tiếng Anh · 04/12/2026
 
 - Playwright Chromium desktop và mobile **16/16** ca duy nhất. Lượt ẩn danh đạt 14 ca về trang so sánh, hai giọng vùng, người nói, tốc độ, 36 MP3, Phonics, bài nghe Cambridge và WAV cũ. Hai ca quyền PDF transcript chạy riêng trên fixture giáo viên loopback và đạt cả hai.

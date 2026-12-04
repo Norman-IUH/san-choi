@@ -19,7 +19,7 @@ test("voice comparison plays the baseline and accent and speaker selections at t
   const audio = page.locator("audio");
   const words = page.locator("section").filter({ has: page.getByRole("heading", { name: "Từ riêng lẻ", exact: true }) });
   await page.getByLabel("Tốc độ phát").selectOption("0.75");
-  await words.getByRole("button", { name: "Giọng hiện có" }).click();
+  await words.getByRole("button", { name: "Giọng cũ · eSpeak NG" }).click();
   await expect(audio).toHaveAttribute("src", path + "words-espeak-uk.mp3");
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(0);
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).playbackRate)).toBe(.75);

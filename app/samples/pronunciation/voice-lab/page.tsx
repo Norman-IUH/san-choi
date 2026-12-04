@@ -11,7 +11,7 @@ export default function VoiceLabPage() {
     <Link className="back" href="/samples/pronunciation">← Luyện phát âm và hội thoại</Link>
     <div>
       <h1>So sánh giọng tiếng Anh</h1>
-      <p>Nghe cùng một nội dung bằng eSpeak NG và giọng AI Kokoro. Đây là mẫu để giáo viên duyệt trước khi thay audio dạy học.</p>
+      <p>Nghe cùng một nội dung bằng eSpeak NG và giọng AI Kokoro. Sân Chơi dùng Emma cho giọng Anh–Anh, Heart cho giọng Anh–Mỹ.</p>
     </div>
     <VoiceLab/>
   </div>;

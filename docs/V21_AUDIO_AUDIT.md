@@ -1,6 +1,20 @@
 # V2.1B · Audio tiếng Anh
 
-**Trạng thái:** Bộ mẫu đã sẵn sàng để duyệt. Các đường dẫn audio bài học, bản đã giao và audio giáo viên giữ nguyên. [Mở trang so sánh cục bộ](/samples/pronunciation/voice-lab)
+**Phê duyệt ngày 04/12/2026:** Emma đọc Anh–Anh, Heart đọc Anh–Mỹ. Các vai nam dùng Fable và Michael tương ứng. Bộ mẫu eSpeak được giữ để so sánh. [Trang so sánh](/samples/pronunciation/voice-lab)
+
+## Tạo lại audio tích hợp
+
+- Đã tạo **1.984 tệp, 59.442.458 byte, khoảng 4.072 giây** từ từ vựng, hội thoại, đề Cambridge, Phonics và English Practice. Manifest dừng nếu thiếu một tệp hoặc trùng đường dẫn. Model và công cụ mã hoá chạy cục bộ, chi phí API $0.
+- Giữ nguyên URL, loại media và PCM của tệp WAV. Snapshot, đáp án, cách tính điểm, quyền cấp URL ký và audio giáo viên giữ nguyên. Snapshot trỏ đến audio tích hợp sẽ nghe giọng mới tại cùng URL. Có thể khôi phục byte cũ bằng commit `6ce64b2`. Cache trình duyệt có thể giữ clip từ vựng cũ tối đa một ngày sau lần phát hành tương lai.
+- Dùng phiên âm theo ngữ cảnh cho `read` quá khứ, `close` và `use` dạng động từ, và đặt trọng âm cuối cho `thirteen` đến `sixteen`. Clip âm vị dùng nguyên âm IPA hoặc đoạn phụ âm đầu từ trước khi có nguyên âm. Bộ kiểm xác nhận phụ âm vô thanh không có đoạn tuần hoàn giống nguyên âm trong các âm mẫu.
+- Giữ khoảng chờ gốc của Cambridge bộ 1 theo từng nhóm câu. Bộ 2 có ngắt lượt nói và nhịp chờ cuối câu. Bộ kiểm đối chiếu khoảng lặng trong tệp giải mã và tổng thời lượng hai lượt phát với giờ làm bài của từng bộ. Hai lượt phát cần 237–262 giây ở Starters, 303–658 giây ở Movers và 303–670 giây ở Flyers, trong các phiên 1.200, 1.200 và 1.500 giây tương ứng. Chấm điểm và giới hạn số lượt nghe chạy qua engine hiện tại.
+
+```text
+python scripts/bundled-audio-render.py --assets <model-folder> --output output/kokoro-bundled
+python scripts/bundled-audio-check.py output/kokoro-bundled
+```
+
+Chỉ sao chép kết quả đã kiểm vào `public/audio`. Lệnh tạo lại hỗ trợ `--match` để chọn nhóm đường dẫn. Kết quả máy kiểm xác nhận tín hiệu và thời lượng. Cần đánh giá sư phạm khi nghe ở lớp để xác nhận độ tự nhiên và phát âm tên riêng.
 
 ## Kiểm kê nguồn nói
 
@@ -48,6 +62,5 @@ python scripts/voice-lab-render.py --assets <model-folder> --espeak <espeak-ng-1
 - Mỗi giây MP3 48 kb/s chiếm khoảng 6 KB. Nếu tạo một bản mới cho 4.796 giây kiểm kê thì khoảng **29 MB** audio mới trước phần đệm và metadata. Giữ tệp cũ để hỗ trợ snapshot đưa tổng lên khoảng **96 MB**. Giữ hai người nói cho mọi clip cùng giọng vùng sẽ cần khoảng **58 MB** mới, trước dedup các định dạng trùng.
 - Tải theo thao tác nghe. Một buổi nghe tổng cộng 10 phút dùng khoảng **3,6 MB** trước cache và chi phí giao thức. 1.000 buổi như vậy tương đương **3,6 GB** tải xuống.
 - Phí suy luận ngoại tuyến là **$0**. Trên Core i5-12450H, 24 clip Kokoro dài 105 giây tốn khoảng 58 giây xử lý và mã hoá. Ngoại suy toàn bộ 4.796 giây là khoảng **44 phút** máy chạy, phụ thuộc độ dài từng clip và tải máy. Cần thời gian duyệt riêng cho âm rời, tên riêng, số, trọng âm và nhịp giữa các lượt Cambridge.
-- Sau khi được duyệt, lưu bản mới theo đường dẫn có phiên bản. Thay tham chiếu học liệu tích hợp theo nhóm đã duyệt, giữ tệp cũ và đường dẫn audio được chọn trong snapshot. Giữ Phonics hiện tại đến khi giáo viên duyệt clip âm rời. Luồng media riêng, dữ liệu đã giao và hàng Storage của giáo viên tiếp tục dùng cơ chế cũ. Không bật ghi âm hay đưa mô hình vào trình duyệt hoặc Vercel.
 
-Dừng tại cổng chọn giọng. Ưu tiên phê duyệt từ/câu và hội thoại trước, sau đó duyệt riêng số, heteronym, âm rời và bài nghe Cambridge.
+Các số ở trên là dự toán của checkpoint duyệt giọng. Danh mục thực tế giữ WAV tương thích và khoảng chờ Cambridge, nên dung lượng sau tạo lại khác dự toán MP3 thuần.

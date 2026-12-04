@@ -4,7 +4,7 @@ Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh t
 
 ## V2.1 B · Duyệt giọng tiếng Anh
 
-- Thêm bộ so sánh có thể phát eSpeak NG và bốn giọng Kokoro UK/US ở bốn tốc độ. 36 clip tổng hợp cục bộ chờ giáo viên duyệt trước khi tạo hàng loạt. [Kiểm kê, giấy phép và dự toán](docs/V21_AUDIO_AUDIT.md)
+- Thêm bộ so sánh eSpeak NG và Kokoro UK/US ở bốn tốc độ. Tạo lại audio tích hợp bằng bốn giọng được duyệt. Giữ WAV cũ theo đúng đường dẫn và định dạng, quyền media riêng và snapshot hiện có. [Kiểm kê, giấy phép và cách tạo lại](docs/V21_AUDIO_AUDIT.md)
 
 ## V2.1 A · Hiệu năng điều hướng
 

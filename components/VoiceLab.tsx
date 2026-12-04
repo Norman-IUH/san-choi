@@ -74,7 +74,7 @@ export function VoiceLab() {
         <p className="muted">{sample.note}</p>
         <div className="inline-actions">
           <button type="button" className="button" onClick={() => void play(sample.id, `espeak-${accent}`, `${sample.title} · eSpeak NG`)}>
-            Giọng hiện có
+            Giọng cũ · eSpeak NG
           </button>
           <button type="button" className="button primary" onClick={() => void play(sample.id, voice.id,
             `${sample.title} · ${sample.dialogue ? `${voice.name} + ${otherVoice.name}` : voice.name}`)}>

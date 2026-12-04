@@ -6,7 +6,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 ## 1. Tóm tắt trạng thái hiện tại
 
-- **V2.1 B cục bộ:** Đã kiểm kê nguồn nói, tạo bộ mẫu eSpeak NG và Kokoro UK/US và kiểm hồi quy phát audio. Chờ giáo viên chọn giọng trước khi tái tạo audio dạy học. [Trang mẫu, quyền và dự toán](docs/V21_AUDIO_AUDIT.md)
+- **V2.1 B cục bộ:** Giáo viên duyệt Kokoro. Bộ audio tích hợp dùng Emma, Heart, Fable và Michael, giữ đường dẫn cũ và quyền audio riêng. [Danh mục và kiểm tra audio](docs/V21_AUDIO_AUDIT.md)
 
 - **V2.1 A cục bộ:** Đo và tối ưu điều hướng giáo viên, giữ kiểm quyền theo request. P95 cao nhất sau thay đổi là 698 ms trên bốn tuyến đo. Nhánh V2.1 chưa triển khai. [Lộ trình và số đo](docs/V21_ROADMAP.md)
 

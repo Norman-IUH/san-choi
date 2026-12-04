@@ -11,6 +11,7 @@ import time
 import imageio_ffmpeg
 from kokoro_onnx import Kokoro
 import numpy as np
+import onnxruntime
 import soundfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,17 +51,22 @@ def combine_segments(parts):
     return np.concatenate(samples), rate
 
 
-def encode(parts, dest, narrator):
-    audio, rate = combine_segments(parts)
+def encode(parts, dest, narrator, gaps=None, legacy_rate=22050):
+    audio, rate = combine_segments(parts) if gaps is None else (np.concatenate([
+        segment for (clip, rate), pause in zip(parts, gaps, strict=True)
+        for segment in (clip, np.zeros(round(pause * rate), dtype=np.float32))
+    ]), parts[0][1])
     buffer = io.BytesIO()
     soundfile.write(buffer, audio, rate, format="WAV", subtype="PCM_16")
     tmp = dest.with_suffix(".tmp")
     try:
+        wav = dest.suffix == ".wav"
         subprocess.run(
             [imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-v", "error", "-y",
              "-i", "pipe:0", "-af", "loudnorm=I=-23:TP=-3.5:LRA=7",
-             "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k",
-             "-metadata", f"artist={narrator}", "-f", "mp3", str(tmp)],
+             "-ac", "1", "-ar", str(legacy_rate if wav else 24000),
+             *(["-c:a", "pcm_s16le"] if wav else ["-c:a", "libmp3lame", "-b:a", "48k"]),
+             "-metadata", f"artist={narrator}", "-f", "wav" if wav else "mp3", str(tmp)],
             input=buffer.getvalue(),
             check=True,
         )
@@ -70,13 +76,21 @@ def encode(parts, dest, narrator):
     return len(audio) / rate
 
 
-def render(args):
+def load_model(directory):
     for name, expected in ASSETS.items():
-        with (args.assets / name).open("rb") as source:
+        with (directory / name).open("rb") as source:
             if hashlib.file_digest(source, "sha256").hexdigest() != expected:
                 raise ValueError(f"Model checksum mismatch: {name}")
 
-    model = Kokoro(str(args.assets / "kokoro-v1.0.int8.onnx"), str(args.assets / "voices-v1.0.bin"))
+    options = onnxruntime.SessionOptions()
+    options.intra_op_num_threads = 2
+    session = onnxruntime.InferenceSession(str(directory / "kokoro-v1.0.int8.onnx"),
+                                          sess_options=options, providers=["CPUExecutionProvider"])
+    return Kokoro.from_session(session, str(directory / "voices-v1.0.bin"))
+
+
+def render(args):
+    model = load_model(args.assets)
     manifest = json.loads(DATA.read_text(encoding="utf-8"))
     OUTPUT.mkdir(parents=True, exist_ok=True)
     results = []

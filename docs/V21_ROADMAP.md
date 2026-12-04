@@ -5,12 +5,12 @@ Nhánh `feat/v21-intelligent-personal-edition` bắt đầu từ `master` tại 
 | Mốc | Phạm vi | Nghiệm thu |
 |---|---|---|
 | A · Hiệu năng | Đo điều hướng có phiên đăng nhập, tách Auth, truy vấn, truyền tải và hiển thị. Tối ưu các điểm nghẽn đo được. | So sánh cùng kịch bản trước/sau, hướng tới warm p95 < 1.000 ms. Giữ kiểm tra phiên, role và owner. |
-| B · Audio tiếng Anh | Đã kiểm kê nguồn nói và tạo 36 clip so sánh eSpeak NG với Kokoro UK/US. [Kiểm kê, giấy phép và dự toán](V21_AUDIO_AUDIT.md) | Chờ giáo viên duyệt giọng, cách phát âm và âm rời trước khi tạo hàng loạt. |
+| B · Audio tiếng Anh | Giáo viên duyệt Kokoro. Tạo lại audio tích hợp với Emma, Heart, Fable và Michael. [Kiểm kê và giấy phép](V21_AUDIO_AUDIT.md) | Giữ URL cũ và chạy kiểm tra Phonics, Cambridge, trình phát và tệp audio. |
 | C · Nhập tài liệu | Đưa DOCX, XLSX, CSV, PDF có text, TXT và văn bản dán vào editor hiện có, kèm chọn sheet, ánh xạ, preview và sửa. | Kiểm trích xuất, xác thực dạng bài, giới hạn tệp và xử lý tệp lỗi hoặc PDF scan. |
 | D · AI Activity Studio | Adapter LLM thật có thể đổi provider, nhận prompt/tài liệu/học liệu. Sinh, mở rộng và sửa câu hỏi, giữ bộ sinh theo quy tắc dự phòng. | Kiểm schema, duyệt trước xuất bản, bí mật phía server, quota, rate limit và quyền riêng tư. |
 | E · Trải nghiệm giáo viên | Bốn đường tạo bài Manual, AI, Import và Library. Rút ngắn đường tới công cụ và trình chiếu. | Kiểm các đường tạo bài, dashboard, công cụ và trình chiếu trên các màn hình chính. |
 
-Đã hoàn thành thử nghiệm cục bộ A và bộ mẫu duyệt giọng B. Mốc C–E đang lên kế hoạch. Cần phê duyệt riêng trước khi phát sinh chi phí, merge hoặc triển khai Production.
+Các checkpoint V2.1 chạy cục bộ. Cần phê duyệt riêng trước khi phát sinh chi phí, merge hoặc triển khai Production.
 
 ## A · Điều hướng
 
