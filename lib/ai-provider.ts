@@ -2,6 +2,7 @@ import "server-only";
 
 export type LlmRequest = { instructions: string; data: string; schema: Record<string, unknown>; maxOutputTokens: number };
 export interface LlmProvider {
+  label: "Gemini" | "Ollama";
   generate(request: LlmRequest, signal: AbortSignal): Promise<unknown>;
 }
 
@@ -32,6 +33,7 @@ async function boundedJson(response: Response) {
 
 export function geminiProvider(key: string, transport: typeof fetch = fetch): LlmProvider {
   return {
+    label: "Gemini",
     async generate(request, signal) {
       const response = await transport(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -53,6 +55,29 @@ export function geminiProvider(key: string, transport: typeof fetch = fetch): Ll
       const candidate = result?.candidates?.[0];
       if (candidate?.finishReason !== "STOP" || !Array.isArray(candidate.content?.parts)) throw new Error("Incomplete model response");
       return JSON.parse(candidate.content.parts.filter(part => !part.thought).map(part => part.text ?? "").join("")) as unknown;
+    },
+  };
+}
+
+export function ollamaProvider(transport: typeof fetch = fetch): LlmProvider {
+  return {
+    label: "Ollama",
+    async generate(request, signal) {
+      const response = await transport("http://127.0.0.1:11434/api/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", redirect: "error", signal,
+        body: JSON.stringify({ model: "qwen3:4b", stream: false, think: false, format: request.schema,
+          messages: [{ role: "system", content: request.instructions }, { role: "user", content: request.data }],
+          options: { num_ctx: 12_288, num_predict: request.maxOutputTokens } }),
+      });
+      if (!response.ok) {
+        void response.body?.cancel().catch(() => undefined);
+        throw new LlmHttpError(response.status);
+      }
+      const result = await boundedJson(response) as { done?: boolean; done_reason?: string; message?: { content?: string } };
+      if (result?.done !== true || result.done_reason !== "stop" || typeof result.message?.content !== "string") {
+        throw new Error("Incomplete model response");
+      }
+      return JSON.parse(result.message.content) as unknown;
     },
   };
 }

@@ -24,6 +24,17 @@ main{min-height:74vh}
 .header-inner nav,.header-link{display:flex;align-items:center;gap:clamp(.75rem,3vw,2.4rem);font-weight:650;font-size:.93rem}
 .header-inner a:hover,.back:hover,.stack p a:hover{color:var(--accent)}
 .header-link{gap:.5rem;background:#f3f1fa;padding:.65rem 1rem;border-radius:12px;white-space:nowrap}
+.teacher-more{position:relative}
+.teacher-more summary{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:44px;list-style:none}
+.teacher-more summary::-webkit-details-marker{display:none}
+.teacher-more>div{position:absolute;right:0;top:100%;min-width:10rem;z-index:10;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:.25rem}
+.teacher-more>div a{display:flex;align-items:center;min-height:44px;padding:.35rem .65rem}
+.creation-paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin-bottom:1.1rem}
+.creation-path{display:grid;align-content:start;gap:.35rem;padding:1rem;border:1px solid var(--line);border-radius:13px;background:var(--white);overflow-wrap:anywhere}
+.creation-path strong{font-size:1.05rem}.creation-path span{font-size:.88rem;color:var(--muted)}.creation-path svg{color:var(--accent);margin-bottom:.2rem}
+.creation-manual{border-color:#cdbdfb;background:var(--lilac)}.creation-path:hover{border-color:var(--accent);color:var(--accent)}
+.editor-fields{min-width:0}
+@media(max-width:720px){.creation-paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .site-footer{min-height:94px;border-top:1px solid var(--line);color:var(--muted);font-size:.87rem}
 .home,.page{max-width:1440px;margin:auto;padding:2.5rem 5% 4rem}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#ece7ff;border:1px solid #e5dfff;border-radius:29px;padding:clamp(2rem,5.4vw,5.2rem);display:grid;grid-template-columns:1.05fr 1fr;gap:2rem;align-items:center;min-height:460px}
@@ -110,6 +121,11 @@ legend{padding:0 .45rem;font-weight:700}
 .activity-list .template-card{display:flex;align-items:center;gap:.7rem}
 .activity-list .template-picture{min-height:50px;width:60px;font-size:1.45rem}
 .activity-list .template-picture svg{display:none}
+.activity-entry{min-width:0;display:grid;grid-template-rows:1fr auto}
+.activity-actions{display:flex;flex-wrap:wrap;gap:.15rem .75rem;padding:0 .5rem}
+.activity-actions a{display:flex;align-items:center;min-height:44px;color:var(--accent);font-size:.86rem;font-weight:700}
+.activity-actions a:hover{text-decoration:underline}
+@media(min-width:661px){.activity-list .activity-entry{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-items:center}}
 .player{display:grid;gap:1.25rem;background:#fff;box-shadow:0 8px 30px #3a285a0c}
 .player:fullscreen{overflow:auto;padding:5vw;align-content:start}
 .player form,.result{display:grid;justify-items:start;gap:1rem}
@@ -159,7 +175,7 @@ audio{max-width:100%}
 .loading-skeleton span{display:block;min-height:2.75rem;border-radius:10px;background:var(--lilac)}
 .loading-skeleton span:first-child{width:min(18rem,100%)}
 @media(max-width:660px){
-  .header-inner nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:0 .25rem}
+  .header-inner nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:0 .25rem}
   .header-inner nav a{justify-content:center;text-align:center;white-space:normal;line-height:1.25}
 }
 .sample-art{display:block;aspect-ratio:1;background-image:url("/illustrations/english-decks.webp");background-size:200% 200%}

@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { saveActivity } from "@/app/activities/actions";
@@ -11,11 +12,13 @@ import { MediaInput } from "./MediaInput";
 import { importVocabulary } from "@/lib/vocabulary-import";
 import { isPhonics, isReading, practiceModes, type PracticeMode } from "@/lib/games/practice";
 import { defaultRubric, isProductive, isSpeaking } from "@/lib/games/productive";
+import { readEditorDraft, writeEditorDraft, type EditorDraft } from "./editor-draft";
+import { useClientReady } from "./useClientReady";
 
 export type ActivityFields = { title: string; description: string; subject: string; grade: string; tags: string;
   visibility: "private" | "public" | "unlisted" };
 type Entry = Omit<Item, "answers" | "options" | "alternatives"> & { answers: string; options: string; alternatives: string; phonicsLetters?: string };
-type FormFields = ActivityFields & { content: Entry[] };
+export type FormFields = ActivityFields & { content: Entry[] };
 const blank: Entry = { prompt: "", answers: "", options: "", alternatives: "" };
 const lines = (value: string) => value.split("\n").map(line => line.trim()).filter(Boolean);
 function entryFromItem(item: Item): Entry {
@@ -28,9 +31,18 @@ function hasEntry(item: Entry) {
     || Boolean(item.optionMedia?.length);
 }
 
-export function Editor({ id, template, initial, content = [], assets: initialAssets = {}, practiceMode }: {
+type EditorProps = {
   id: string | null; template: Template; initial?: ActivityFields; content?: Item[]; assets?: Record<string, string>; practiceMode?: PracticeMode;
-}) {
+  draftScope: string; keepSeed?: boolean;
+};
+
+export function Editor(props: EditorProps) {
+  const ready = useClientReady();
+  return ready ? <ActivityEditor key={props.draftScope} {...props}/> : <p className="notice" role="status">Đang mở trình soạn…</p>;
+}
+
+function ActivityEditor({ id, template, initial, content = [], assets: initialAssets = {}, practiceMode, draftScope, keepSeed }: EditorProps) {
+  const router = useRouter();
   const arcade = isArcadeTemplate(template);
   const diagram = template === "labelled-diagram";
   const compare = template === "pair-or-no-pair";
@@ -44,11 +56,15 @@ export function Editor({ id, template, initial, content = [], assets: initialAss
   const cambridgeWriting = starters && content.some(item => item.practice?.starters?.open);
   const fixedWritingRubric = cambridgeWriting && content[0]?.practice?.starters?.level === "movers";
   const objective = productive && template === "type-answer";
-  const [rubric, setRubric] = useState(() => content[0]?.practice?.production?.rubric ?? defaultRubric(speaking ? "Speaking" : "Writing"));
-  const [stimulus, setStimulus] = useState(() => {
-    const practice = content[0]?.practice;
-    return { stimulus: practice?.stimulus ?? "", stimulusKind: practice?.stimulusKind ?? "passage", stimulusImage: practice?.stimulusImage } as const;
+  const [saved] = useState(() => {
+    const draft = readEditorDraft(draftScope);
+    return draft?.template === template && draft.mode === mode ? draft : null;
   });
+  const initialRubric = content[0]?.practice?.production?.rubric ?? defaultRubric(speaking ? "Speaking" : "Writing");
+  const initialStimulus = { stimulus: content[0]?.practice?.stimulus ?? "", stimulusKind: content[0]?.practice?.stimulusKind ?? "passage",
+    stimulusImage: content[0]?.practice?.stimulusImage } as const;
+  const [rubric, setRubric] = useState(() => saved?.rubric ?? initialRubric);
+  const [stimulus, setStimulus] = useState(() => saved?.stimulus ?? initialStimulus);
   const defaultEntry: Entry = mode ? { ...blank, practice: { version: 1, mode, maxPlays: 0, showTranscript: false, reviewedAudio: false,
     ...(productive && { production: { objective, limit: objective ? 100 : 240, preparation: 0, duration: 0 } }) } } :
     diagram ? { ...blank, pin: { x: 50, y: 50 } } : arcade ? { ...blank, arcade: defaultArcade } : maths ?
@@ -58,10 +74,21 @@ export function Editor({ id, template, initial, content = [], assets: initialAss
   const [uploads, setUploads] = useState(0);
   const [importing, setImporting] = useState(false);
   const [pending, start] = useTransition();
-  const { register, control, handleSubmit, setValue, getValues } = useForm<FormFields>({
-    defaultValues: { title: "", description: "", subject: "", grade: "", tags: "", visibility: "private", ...initial,
-      content: content.length ? content.map(entryFromItem) : [defaultEntry] },
-  });
+  const [defaults] = useState<FormFields>(() => ({ title: "", description: "", subject: "", grade: "", tags: "", visibility: "private", ...initial,
+    content: content.length ? content.map(entryFromItem) : [defaultEntry] }));
+  const { register, control, handleSubmit, setValue, getValues, subscribe } = useForm<FormFields>({ defaultValues: saved?.values ?? defaults });
+  const [baseline] = useState(() => JSON.stringify({ values: defaults, rubric: initialRubric, stimulus: initialStimulus }));
+  const committed = useRef(false);
+  useEffect(() => {
+    function persist() {
+      if (committed.current) return;
+      const data = { values: getValues(), rubric, stimulus };
+      const draft: EditorDraft | null = keepSeed || JSON.stringify(data) !== baseline ? { template, mode, ...data } : null;
+      writeEditorDraft(draftScope, draft);
+    }
+    persist();
+    return subscribe({ formState: { values: true }, callback: persist });
+  }, [baseline, draftScope, getValues, keepSeed, mode, rubric, stimulus, subscribe, template]);
   const { fields, append, remove, move, replace } = useFieldArray({ control, name: "content" });
   const current = useWatch({ control, name: "content" });
   const kind = templates[template].kind;
@@ -91,7 +118,7 @@ export function Editor({ id, template, initial, content = [], assets: initialAss
     } finally { setImporting(false); }
   }
 
-  return <form className="stack editor" onSubmit={handleSubmit((data, event) => {
+  return <form className="stack editor" onSubmit={formEvent => void handleSubmit((data, event) => {
     if (structureBusy) return;
     const draft = (event?.nativeEvent as SubmitEvent)?.submitter?.getAttribute("value") !== "publish";
     const source = draft && (reading || productive) ? data.content.filter(item => item.prompt.trim()) : data.content;
@@ -119,10 +146,20 @@ export function Editor({ id, template, initial, content = [], assets: initialAss
       item.english || item.media || item.optionMedia?.length || item.alternatives.length || item.explanation) : entries;
     setError("");
     start(async () => {
-      const result = await saveActivity(id, { ...data, template, draft, content: payload });
-      if (result?.error) setError(result.error);
+      try {
+        const result = await saveActivity(id, { ...data, template, draft, content: payload });
+        if (result.error) { setError(result.error); return; }
+        if (result.href) {
+          committed.current = true;
+          writeEditorDraft(draftScope, null);
+          router.push(result.href);
+        }
+      } catch {
+        setError("Chưa lưu được hoạt động. Hãy thử lại.");
+      }
     });
-  })}>
+  })(formEvent)}><fieldset className="stack editor-fields" disabled={pending}>
+    {saved && <p className="notice" role="status">Đã khôi phục nội dung soạn trên tab này.</p>}
     <div className="panel stack">
       <label>Tên hoạt động<input {...register("title")} required maxLength={120}/></label>
       <label>Mô tả<textarea {...register("description")} maxLength={1000}/></label>
@@ -311,5 +348,5 @@ export function Editor({ id, template, initial, content = [], assets: initialAss
     {error && <p className="notice error" role="alert">{error}</p>}
     <div className="inline-actions editor-actions"><button className="button primary" value="publish" disabled={structureBusy}>Xuất bản</button>
       <button className="button" value="draft" disabled={structureBusy}>Lưu nháp</button>{pending && <span role="status">Đang lưu…</span>}</div>
-  </form>;
+  </fieldset></form>;
 }

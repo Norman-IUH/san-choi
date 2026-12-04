@@ -62,7 +62,7 @@ export default async function Activity({ params, searchParams }: {
     {activity.deleted_at ? <div className="inline-actions">
       <form action={changeActivity.bind(null, id, "restore")}><button className="button primary">Khôi phục</button></form>
       <form action={changeActivity.bind(null, id, "purge")}><ConfirmButton message="Xóa vĩnh viễn hoạt động này?">Xóa vĩnh viễn</ConfirmButton></form></div>
-    : query.edit ? <Editor key={activity.updated_at} id={id} template={template} initial={{ title: activity.title, description: activity.description,
+    : query.edit ? <Editor draftScope={`${user.id}:activity:${id}:${activity.updated_at}`} id={id} template={template} initial={{ title: activity.title, description: activity.description,
       subject: activity.subject, grade: activity.grade, tags: activity.tags, visibility: activity.visibility }} content={content} assets={assets}/>
     : <div className="stack">
       {playable && <div id="activity-play">

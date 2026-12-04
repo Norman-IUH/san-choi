@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BookOpen, FileUp, PencilLine, Sparkles } from "lucide-react";
 import { account } from "@/lib/supabase";
 import { Templates } from "@/components/Templates";
 import { Editor } from "@/components/Editor";
@@ -13,23 +14,25 @@ import { levels } from "@/lib/game";
 import { isProductive, speakingModes, writingModes } from "@/lib/games/productive";
 import { productiveSample } from "@/lib/productive-samples";
 import { isLearningTask, learningTask, learningTasks } from "@/lib/english-learning";
+import { studioProvider } from "@/lib/ai-studio-server";
 export default async function Create({ searchParams }: { searchParams: Promise<{ template?: string; practice?: string; grammar?: string; open?: string; learning?: string }> }) {
-  await account(true);
+  const { user } = await account(true);
   const { template, practice, grammar, open, learning } = await searchParams;
+  const draftScope = `${user.id}:new:${JSON.stringify([template, practice, grammar, open, learning])}`;
   if (learning && isLearningTask(learning)) {
     const { items, template } = learningTask(learning);
     const { title, level, skill } = learningTasks[learning];
     return <div className="narrow wide stack">
       <Link className="back" href={`/samples/learning/${learning}`}>← Về bài luyện tiếng Anh</Link>
       <h1>{title}</h1>
-      <Editor id={null} template={template} content={items} assets={builtInMediaUrls(items)}
+      <Editor draftScope={draftScope} id={null} template={template} content={items} assets={builtInMediaUrls(items)}
         initial={{ title, subject: "English", description: "", grade: level, tags: skill, visibility: "private" }}/>
     </div>;
   }
   const grammarActivity = grammar ? grammarSample(grammar) : null;
   if (grammarActivity) return <div className="narrow wide stack">
     <Link className="back" href="/activities/new#grammar">← Chọn chủ điểm</Link><h1 lang="en">{grammarActivity.title}</h1>
-    <Editor id={null} template={grammarActivity.template} practiceMode="grammar" content={grammarActivity.items}
+    <Editor draftScope={draftScope} id={null} template={grammarActivity.template} practiceMode="grammar" content={grammarActivity.items}
       initial={{ title: grammarActivity.title, subject: "English", description: "", grade: grammarActivity.level, tags: "Grammar", visibility: "private" }}/>
   </div>;
   const mode = practiceModeSchema.safeParse(practice);
@@ -37,7 +40,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<{
     const sample = productiveSample(mode.data, open === "1" && mode.data === "short-answers");
     return <div className="narrow wide stack"><Link className="back" href="/activities/new#productive">← Chọn bài luyện</Link>
       <h1 lang="en">{sample.label}</h1>
-      <Editor id={null} template={sample.template} practiceMode={mode.data} content={sample.items} assets={builtInMediaUrls(sample.items)}
+      <Editor draftScope={draftScope} id={null} template={sample.template} practiceMode={mode.data} content={sample.items} assets={builtInMediaUrls(sample.items)}
         initial={{ title: sample.title, subject: "English", description: "", grade: sample.level, tags: sample.skill, visibility: "private" }}/>
     </div>;
   }
@@ -45,7 +48,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<{
     const sample = readingSample(mode.data);
     return <div className="narrow wide stack"><Link className="back" href="/activities/new#reading">← Chọn bài đọc</Link>
       <h1 lang="en">{sample.modeTitle}</h1>
-      <Editor id={null} template={sample.template} practiceMode={mode.data} content={sample.items} assets={builtInMediaUrls(sample.items)}
+      <Editor draftScope={draftScope} id={null} template={sample.template} practiceMode={mode.data} content={sample.items} assets={builtInMediaUrls(sample.items)}
         initial={{ title: sample.title, subject: "English", description: "", grade: sample.level, tags: "Reading", visibility: "private" }}/>
     </div>;
   }
@@ -54,20 +57,27 @@ export default async function Create({ searchParams }: { searchParams: Promise<{
     return <div className="narrow wide stack"><Link className="back" href="/activities/new#english-practice">← Chọn bài luyện</Link>
       <h1 lang="en">{title}</h1>
       {isPhonics(mode.data) && <p className="notice">Nghe và xác nhận từng clip mẫu trước khi xuất bản. Có thể thay bằng audio của bạn.</p>}
-      <Editor id={null} template={practiceTemplate(mode.data)} practiceMode={mode.data} content={items}
+      <Editor draftScope={draftScope} id={null} template={practiceTemplate(mode.data)} practiceMode={mode.data} content={items}
         assets={builtInMediaUrls(items)} initial={{ title, subject: "English", description: "", grade: item.english!.level!,
           tags: item.english!.skill!, visibility: "private" }}/></div>;
   }
-  return <div className={template ? "narrow wide" : "page"}><Link className="back" href="/activities">← Hoạt động của tôi</Link>
+  const provider = template && isTemplate(template) ? null : await studioProvider(user.id);
+  return <div className={template ? "narrow wide" : "page"}><Link className="back" href={template ? "/activities/new" : "/activities"}>
+    {template ? "← Tạo hoạt động" : "← Hoạt động của tôi"}</Link>
     {template && isTemplate(template) ? <><div className="section-head"><h1>{templates[template].title}</h1>
       <form action={importDemo}><input type="hidden" name="template" value={template}/><button className="button">Dùng nội dung mẫu</button></form></div>
-      <Editor id={null} template={template}/></>
-      : <div className="stack"><h1>Chọn mẫu hoạt động</h1>
-        <div className="inline-actions">
-          <Link className="button primary" href="/activities/import">Nhập tài liệu</Link>
-          <Link className="button" href="/activities/ai-studio">AI Activity Studio</Link>
-          <Link className="button" href="/activities/generate">Tạo hoạt động nhanh</Link>
-        </div>
+      <Editor draftScope={draftScope} id={null} template={template}/></>
+      : <div className="stack"><h1>Tạo hoạt động</h1>
+        <nav className="creation-paths" aria-label="Cách tạo hoạt động">
+          <a className="creation-path creation-manual" href="#manual"><PencilLine aria-hidden="true"/><strong>Tự soạn</strong><span>Chọn mẫu trò chơi và nhập câu hỏi.</span></a>
+          <Link className="creation-path" href={provider ? "/activities/ai-studio" : "/activities/generate"}>
+            <Sparkles aria-hidden="true"/><strong>{provider ? "AI Activity Studio" : "Tạo hoạt động nhanh"}</strong>
+            <span>{provider ? `Duyệt gợi ý từ ${provider.label}.` : "AI đang tắt. Tạo câu từ học liệu theo quy tắc."}</span>
+          </Link>
+          <Link className="creation-path" href="/activities/import"><FileUp aria-hidden="true"/><strong>Nhập tài liệu</strong><span>Dùng tệp, bảng tính hoặc văn bản.</span></Link>
+          <Link className="creation-path" href="/library"><BookOpen aria-hidden="true"/><strong>Thư viện tiếng Anh</strong><span>Dùng từ vựng và giáo án đã lưu.</span></Link>
+        </nav>
+        <section id="manual" className="stack" aria-labelledby="manual-title"><h2 id="manual-title">Chọn mẫu hoạt động</h2><Templates creator/></section>
         <section id="english-practice" className="panel stack"><h2>Luyện nghe và ngữ âm</h2>
           <div className="inline-actions">{Object.entries(listeningModes).map(([id, name]) =>
             <Link key={id} className="button" href={`/activities/new?practice=${id}`} lang="en">{name}</Link>)}</div>
@@ -86,5 +96,5 @@ export default async function Create({ searchParams }: { searchParams: Promise<{
               <Link key={id} className="button" href={`/activities/new?practice=${id}`} lang="en">{name}</Link>)}
               {index === 1 && <Link className="button" href="/activities/new?practice=short-answers&open=1">Short Answers · chấm thủ công</Link>}
             </div></div>)}
-        </section><Templates creator/></div>}</div>;
+        </section></div>}</div>;
 }

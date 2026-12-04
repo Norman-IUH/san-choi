@@ -1,5 +1,13 @@
 # Kết quả kiểm thử
 
+## V2.1 E · Trải nghiệm giáo viên và RC · 04/12/2026
+
+- Playwright Chromium **9/9 ca duy nhất** trên desktop 1920×1080, mobile 390×844 và tablet 820×1180. Kiểm bốn lối tạo bài, điều hướng bằng bàn phím, không tràn chiều ngang, AI tắt và đường tạo nhanh, mở sửa và trình chiếu từ danh sách. Bản soạn giữ qua lần chuyển trang, tải lại và xuất bản bị từ chối, rồi dọn sau khi lưu thành công. Bản trình chiếu dùng nội dung đã lưu riêng với bản soạn.
+- Hồi quy Chromium desktop và mobile **24 ca đạt, 2 ca tùy chọn chẩn đoán không chạy**. Gồm AI Studio và Nhập tài liệu (mở lại Editor sau reload), trình chiếu và PDF riêng tư, lọc mẫu, điều hướng, quyền giáo viên và Auth callback. Hai ca CSV đạt khi chạy lại sau khi sửa locator theo tên truy cập của thẻ mới.
+- Vitest **199/199** trên 40 file. Kiểm hợp đồng Ollama với phản hồi mock, địa chỉ loopback cố định, JSON schema, chặn chuyển hướng và cổng từ chối Gemini/Ollama trên hosted. Ollama và Qwen chưa chạy suy luận thật trong lượt này.
+- Benchmark RC với kịch bản checkpoint A, 20 lượt warm mỗi tuyến và client mô phỏng độ trễ 70 ms. P95 Hoạt động **684 ms**, Công cụ **549 ms**, Màn hình lớp học **496 ms**, Sơ đồ lớp học **495 ms**. Chưa đo với Supabase và Vercel thật. [Phương pháp](V21_ROADMAP.md#a--điều-hướng)
+- Lint, typecheck, kiểm 444 mục từ và production build cục bộ đạt. Các ca dùng dữ liệu tổng hợp trong fixture loopback. Chưa phát hành hoặc áp migration từ xa. [Cổng phát hành](V21_ROADMAP.md#cổng-phát-hành-v21)
+
 ## V2.1 D · AI Activity Studio · 04/12/2026
 
 - Một yêu cầu Gemini 3.5 Flash-Lite thật từ adapter, với đoạn mẫu tự tạo về diều và sách. Nhận **2/2 câu hợp lệ** theo schema và kiểm đáp án của Studio. Khóa chỉ dùng trong tiến trình kiểm thử riêng và không lưu vào repo hay cấu hình ứng dụng.

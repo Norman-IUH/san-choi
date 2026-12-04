@@ -6,6 +6,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 ## 1. Tóm tắt trạng thái hiện tại
 
+- **V2.1 RC cục bộ:** Hub tạo bài, lối tắt trình chiếu, phục hồi bản soạn trên tab và Ollama tùy chọn đã lên nhánh `feat/v21-intelligent-personal-edition`. Hosted AI tắt. Các cổng Preview, migration và hiệu năng ở [lộ trình phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21).
+
 - **V2.1 D cục bộ:** Studio có Gemini trong phiên loopback riêng cho giáo viên. Gợi ý cần duyệt trước khi mở Editor. Quota DB và kiểm mock chạy cục bộ. Giữ **Tạo hoạt động nhanh** khi AI tắt. [Thiết lập và điều khoản](docs/V21_ROADMAP.md#d--ai-activity-studio)
 
 - **V2.1 C cục bộ:** Thêm Nhập tài liệu ở luồng tạo bài. Đọc tệp trong trình duyệt, chọn sheet, ghép cột, duyệt và mở trình soạn hiện có. [Định dạng và giới hạn](docs/V21_ROADMAP.md#c--nhập-tài-liệu)

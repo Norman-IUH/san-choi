@@ -49,6 +49,7 @@ export function MediaInput({ label, kind, path, url, onChange, onBusy }: {
       // eslint-disable-next-line @next/next/no-img-element -- Private signed media is served directly by Storage.
       <img className="lesson-image" src={url} alt={label}/>
     ) : <audio controls preload="none" src={url} aria-label={label}/>)}
+    {path && !url && <p className="muted">Tệp đã đính kèm. Lưu để xem lại.</p>}
     {path && <button type="button" className="button" disabled={pending} onClick={() => onChange()}>Bỏ {label.toLocaleLowerCase("vi")}</button>}
     {pending && <p role="status">Đang tải tệp…</p>}
     {message && <p role="alert" className="notice error">{message}</p>}

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Editor } from "./Editor";
+import { EditorDraftRecovery } from "./EditorDraftRecovery";
+import { readEditorDraft } from "./editor-draft";
 import { useClientReady } from "./useClientReady";
 import { documentTextLimit, extractTextSheet, importedActivity, importColumnLimit, importFields, importFormats, importRowLimit, mapImportRows,
   suggestColumns, type ColumnMapping, type ImportFormat, type ImportRow, type ImportSheet } from "@/lib/document-import";
@@ -9,7 +11,7 @@ import { documentTextLimit, extractTextSheet, importedActivity, importColumnLimi
 const emptyRow: ImportRow = { prompt: "", answer: "", options: "", example: "", ipa: "" };
 const fields = Object.keys(importFields) as (keyof ColumnMapping)[];
 
-export function DocumentImport() {
+export function DocumentImport({ draftScope }: { draftScope: string }) {
   const ready = useClientReady();
   const [text, setText] = useState("");
   const [sheets, setSheets] = useState<ImportSheet[]>([]);
@@ -76,11 +78,11 @@ export function DocumentImport() {
 
   if (editor) return <>
     <div className="inline-actions"><button className="button" type="button" onClick={() => setEditor(null)}>← Về kết quả nhập</button></div>
-    <Editor id={null} template={editor.template} content={editor.items}
+    <Editor draftScope={draftScope} keepSeed id={null} template={editor.template} content={editor.items}
       initial={{ title, description: "", subject: "English", grade: "", tags: "", visibility: "private" }}/>
   </>;
 
-  return <>
+  return <EditorDraftRecovery scope={draftScope}>
     <section className="panel stack" aria-label="Nguồn tài liệu">
       <label>Chọn tệp (DOCX, XLSX, CSV, PDF hoặc TXT)
         <input type="file" accept=".docx,.xlsx,.csv,.pdf,.txt" disabled={!ready || busy} onChange={event => {
@@ -155,6 +157,7 @@ export function DocumentImport() {
         <button className="button" type="button" disabled={preview.rows.length >= importRowLimit}
           onClick={() => setPreview({ ...preview, rows: [...preview.rows, emptyRow] })}>Thêm dòng</button>
         <button className="button primary" type="button" onClick={() => {
+          if (readEditorDraft(draftScope)) { setError("Tiếp tục hoặc bỏ bản đang soạn trên tab trước khi mở bài mới."); return; }
           setError("");
           try { setEditor(importedActivity(format, preview.rows, preview.passage)); }
           catch (reason) { setError(reason instanceof Error ? reason.message : "Kiểm tra lại nội dung nhập."); }
@@ -162,5 +165,5 @@ export function DocumentImport() {
       </div>
     </section>}
     {error && <p role="alert" className="notice">{error}</p>}
-  </>;
+  </EditorDraftRecovery>;
 }

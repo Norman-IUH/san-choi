@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## V2.1 E · Trải nghiệm giáo viên
+
+- Gom bốn cách tạo hoạt động, giảm bước để chỉnh sửa và trình chiếu, thu gọn điều hướng quản lý lớp và giữ bản soạn chưa lưu trên tab. Thêm Ollama cục bộ tùy chọn và trạng thái AI theo môi trường. [Cổng phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)
+
 ## V2.1 D · AI Activity Studio
 
 - Sinh và sửa câu hỏi từ yêu cầu, tài liệu, từ vựng hoặc giáo án, duyệt từng gợi ý rồi mở Editor. Thêm adapter Gemini chỉ bật cho giáo viên cục bộ, kiểm dữ liệu và hạn mức phía server. Giữ bộ sinh theo quy tắc. [Phạm vi và thiết lập](docs/V21_ROADMAP.md#d--ai-activity-studio)

@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { allowsStudioText, studioItems, studioProposals, studioRequest, type StudioQuestion } from "../lib/ai-studio";
 import { studioModelRequest } from "../lib/ai-studio-prompt";
-import { geminiModel, geminiProvider, LlmHttpError } from "../lib/ai-provider";
+import { geminiModel, geminiProvider, LlmHttpError, ollamaProvider } from "../lib/ai-provider";
 import { studioProvider } from "../lib/ai-studio-server";
 
 vi.mock("server-only", () => ({}));
@@ -70,6 +70,7 @@ test("live provider stays off on hosted, production, non-loopback and unauthoriz
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "unit-test-publishable");
     vi.stubEnv("AI_STUDIO_FIXTURE", "");
+    vi.stubEnv("AI_STUDIO_LOCAL_PROVIDER", "");
     vi.stubEnv("AI_STUDIO_GEMINI_FREE_CONFIRMED", "1");
     vi.stubEnv("GEMINI_API_KEY", "unit-test-only");
     vi.stubEnv("NODE_ENV", "development");
@@ -85,5 +86,27 @@ test("live provider stays off on hosted, production, non-loopback and unauthoriz
     expect(await studioProvider("owner", true)).toBeNull();
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
     expect(await studioProvider("owner", true)).toMatchObject({ generate: expect.any(Function) });
+    vi.stubEnv("AI_STUDIO_LOCAL_PROVIDER", "ollama");
+    vi.stubEnv("OLLAMA_NO_CLOUD", "");
+    expect(await studioProvider("owner", true)).toBeNull();
+    vi.stubEnv("OLLAMA_NO_CLOUD", "1");
+    expect(await studioProvider("owner", true)).toMatchObject({ label: "Ollama" });
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(await studioProvider("owner", true)).toBeNull();
   } finally { vi.unstubAllEnvs(); }
+});
+
+test("Ollama uses the fixed loopback host, local model and the studio schema", async () => {
+  const input = studioModelRequest(request);
+  const signal = new AbortController().signal;
+  const transport = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ done: true, done_reason: "stop",
+    message: { content: JSON.stringify({ questions: [question] }) } })).mockResolvedValueOnce(Response.json({ done: true, done_reason: "length" }));
+  const provider = ollamaProvider(transport);
+  expect(studioProposals(request, await provider.generate(input, signal))).toEqual([question]);
+  const [url, init] = transport.mock.calls[0];
+  expect(url).toBe("http://127.0.0.1:11434/api/chat");
+  expect(init).toMatchObject({ redirect: "error", signal });
+  expect(JSON.parse(String(init?.body))).toMatchObject({ model: "qwen3:4b", think: false, stream: false,
+    format: input.schema, options: { num_predict: input.maxOutputTokens } });
+  await expect(provider.generate(input, signal)).rejects.toThrow("Incomplete model response");
 });

@@ -19,13 +19,14 @@ const specs = args.filter(arg => !modes.includes(arg));
 const filters = specs.filter(arg => !arg.startsWith("--"));
 const pollFixture = allSpecs || !filters.length || filters.some(spec => /classroom-(poll|lesson)/.test(spec)) ? await createPollFixture(teacher, own, first) : null;
 const vocabularyFixture = allSpecs || filters.some(spec => spec.includes("vocabulary-management.spec.ts"));
-const documentImportFixture = allSpecs || filters.some(spec => spec.includes("document-import.spec.ts"));
+const teacherUxFixture = filters.some(spec => spec.includes("teacher-ux.spec.ts"));
+const documentImportFixture = teacherUxFixture || allSpecs || filters.some(spec => spec.includes("document-import.spec.ts"));
 const aiFixture = filters.some(spec => spec.includes("ai-studio.spec.ts"));
 const fixtureService = pollFixture ? pollFixtureSecret : aiFixture ? aiFixtureSecret : "";
 const navigationOutput = process.env.SANCHOI_NAVIGATION_REPORT;
 const useBuild = args.includes("--built") || Boolean(navigationOutput);
 const navigationRequests = [];
-const releaseUi = navigationOutput || allSpecs || filters.some(spec => spec.includes("release-ui.spec.ts"));
+const releaseUi = navigationOutput || teacherUxFixture || allSpecs || filters.some(spec => spec.includes("release-ui.spec.ts"));
 const presentationActivity = "11111111-2222-4333-8444-555555555555";
 const bank = [];
 const importedActivities = new Map();
@@ -114,6 +115,10 @@ const fixture = createServer((request, response) => {
       deleted_at: null, draft: false, visibility: "private", favorite: false }]);
   }
   if (releaseUi && url.pathname === "/rest/v1/activity_versions") return json([]);
+  if (teacherUxFixture && url.pathname === "/rest/v1/activities" && !url.searchParams.has("id")) {
+    if (url.searchParams.get("owner_id") !== "eq." + teacher) return json({ message: "Missing activity scope" }, 400);
+    return json([{ id: presentationActivity, title: "Từ vựng lớp học", template: "airplane", draft: false }]);
+  }
   if ((pollFixture || releaseUi) && url.pathname === "/rest/v1/activities") return json([]);
   if (releaseUi && url.pathname === "/rest/v1/folders" && request.method === "GET") return json([]);
   if (url.pathname === "/rest/v1/classrooms") {

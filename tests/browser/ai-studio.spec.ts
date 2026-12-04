@@ -45,6 +45,9 @@ test("review keeps generation and regeneration separate until the teacher accept
   await working(page).getByRole("button", { name: "Mở trình soạn" }).click();
   await expect(page.getByLabel("Tên hoạt động", { exact: true })).toHaveValue("Hoạt động AI");
   await expect(page.locator('textarea[name="content.0.prompt"]')).toHaveValue("Which object can fly in the wind?");
+  await page.reload();
+  await page.getByRole("button", { name: "Tiếp tục soạn" }).click();
+  await expect(page.locator('textarea[name="content.0.prompt"]')).toHaveValue("Which object can fly in the wind?");
   await expect(page).toHaveURL(/\/activities\/ai-studio$/);
 });
 

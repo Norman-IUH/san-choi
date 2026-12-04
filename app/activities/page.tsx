@@ -79,14 +79,22 @@ export default async function Activities({ searchParams }: { searchParams: Promi
     {data?.length ? <div className={layout === "list" ? "activity-list" : "activity-grid"}>{data.map(activity => {
       const templateId = isTemplate(activity.template) ? activity.template : null;
       const meta = templateId ? templates[templateId] : null;
-      return <Link className="template-card" key={activity.id} href={`/activities/${activity.id}`}>
+      const path = `/activities/${activity.id}`;
+      return <article className="activity-entry" key={activity.id}><Link className="template-card" href={path}>
         <span className={`template-picture activity-picture ${meta?.color ?? "violet"}`} aria-hidden="true">
           {templateId && <Image src={`/illustrations/gameplay/${templateId}.webp`} alt="" fill unoptimized loading="lazy"/>}
           {activity.favorite && <Heart size={17}/>}</span>
-        <div><strong>{activity.title}</strong><small>{meta?.title} {activity.draft ? "· Bản nháp" : ""}</small></div></Link>;
+        <div><strong>{activity.title}</strong><small>{meta?.title} {activity.draft ? "· Bản nháp" : ""}</small></div></Link>
+        {view !== "trash" && meta && <div className="activity-actions">
+          <Link prefetch={false} href={`${path}?edit=1`} aria-label={`Chỉnh sửa ${activity.title}`}>Chỉnh sửa</Link>
+          {!activity.draft && <Link prefetch={false} href={`${path}?mode=present`} aria-label={`Trình chiếu ${activity.title}`}>Trình chiếu</Link>}
+        </div>}
+      </article>;
     })}</div> : <div className="empty"><Library size={35}/><h2>Chưa có hoạt động</h2>
       {term || template ? <><p>Thử từ khóa hoặc bộ lọc khác.</p><Link href={href({ q: undefined, template: undefined })}>Xóa bộ lọc</Link></>
-        : view === "all" ? <Link href="/activities/new">Chọn mẫu để tạo hoạt động</Link> : <p>Hoạt động trong mục này sẽ xuất hiện tại đây.</p>}
+        : view === "all" ? <div className="inline-actions"><Link className="button" href="/activities/new">Chọn cách tạo</Link>
+          <Link className="button" href="/library">Mở thư viện tiếng Anh</Link></div> :
+          <Link href={href({ view: "all", folder: undefined })}>Về tất cả hoạt động</Link>}
     </div>}
     {(page > 1 || (count ?? 0) > page * 12) && <nav className="inline-actions" aria-label="Phân trang">
       {page > 1 && <Link className="button" href={href({ page: String(page - 1) })}>Trang trước</Link>}<span>Trang {page}</span>

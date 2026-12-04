@@ -1,5 +1,6 @@
 "use server";
 import { notFound, redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { account, check } from "@/lib/supabase";
 import { insertAssignment } from "@/lib/assignment-server";
@@ -77,7 +78,9 @@ export async function saveActivity(id: string | null, value: unknown) {
   const operation = id ? db.from("activities").update(row).eq("id", id).is("deleted_at", null) : db.from("activities").insert(row);
   const { data, error } = await operation.select("id").single();
   check(error, "save_activity");
-  redirect(`/activities/${data!.id}?saved=1`);
+  revalidatePath("/activities");
+  if (id) revalidatePath(`/activities/${id}`);
+  return { href: `/activities/${data!.id}?saved=1` };
 }
 
 export async function changeActivity(id: string, command: string, form: FormData) {

@@ -9,6 +9,8 @@ import type { ImportSheet } from "@/lib/document-import";
 import { templates } from "@/lib/game";
 import { difficultyLabels } from "@/lib/vocabulary-bank";
 import { Editor } from "./Editor";
+import { EditorDraftRecovery } from "./EditorDraftRecovery";
+import { readEditorDraft } from "./editor-draft";
 import { useClientReady } from "./useClientReady";
 
 type Proposal = { question: StudioQuestion; replace?: number };
@@ -24,7 +26,7 @@ function QuestionContent({ question }: { question: StudioQuestion }) {
   </>;
 }
 
-export function AiStudio({ lessons }: { lessons: { id: string; title: string }[] }) {
+export function AiStudio({ lessons, draftScope, provider }: { lessons: { id: string; title: string }[]; draftScope: string; provider: "Gemini" | "Ollama" }) {
   const ready = useClientReady();
   const [pending, start] = useTransition();
   const [title, setTitle] = useState("Hoạt động AI");
@@ -96,11 +98,11 @@ export function AiStudio({ lessons }: { lessons: { id: string; title: string }[]
 
   if (editing && acceptedItems) return <>
     <div><button className="button" type="button" onClick={() => setEditing(false)}>← Về bản duyệt AI</button></div>
-    <Editor id={null} template={settings.template} content={acceptedItems} initial={{ title, subject: "English",
+    <Editor draftScope={draftScope} keepSeed id={null} template={settings.template} content={acceptedItems} initial={{ title, subject: "English",
       description: "", grade: settings.level, tags: settings.skill, visibility: "private" }}/>
   </>;
 
-  return <>
+  return <EditorDraftRecovery scope={draftScope}>
     <fieldset className="panel stack" disabled={busy}>
       <legend>Cấu hình hoạt động</legend>
       <div className="form-grid">
@@ -165,7 +167,9 @@ export function AiStudio({ lessons }: { lessons: { id: string; title: string }[]
       <label>{source === "words" ? "Từ vựng, mỗi dòng một từ hoặc từ | nghĩa" : "Nội dung gửi để tạo câu"}
         <textarea rows={5} maxLength={studioTextLimit} value={material} onChange={event => updateMaterial(event.target.value)}/></label>
       {warning && <p role="status" className="notice">{warning}</p>}
-      <p className="muted">Tệp được đọc trên máy. Khi yêu cầu AI, hệ thống gửi đoạn văn đã duyệt hoặc nội dung câu đang sửa và các tiêu đề câu cần tránh lặp. Google có thể dùng dữ liệu Free tier để cải thiện dịch vụ.</p>
+      <p className="muted">Tệp được đọc trên máy. {provider === "Gemini"
+        ? "Gemini nhận đoạn đã duyệt hoặc câu đang sửa và các câu cần tránh lặp. Google có thể dùng nội dung Free tier để cải thiện dịch vụ."
+        : "Ollama xử lý đoạn đã duyệt hoặc câu đang sửa trên máy này."}</p>
       <label className="inline-actions"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)}/>
         Tôi từ 18 tuổi và xác nhận nội dung gửi không chứa dữ liệu cá nhân, học sinh hoặc tài liệu mật.</label>
       <div><button className="button primary" type="button" disabled={!consent || !material.trim() || !!proposals.length || settings.count < 1 ||
@@ -202,7 +206,10 @@ export function AiStudio({ lessons }: { lessons: { id: string; title: string }[]
         </div>
       </article>)}
       <div><button type="button" className="button primary" disabled={busy || !!proposals.length || !acceptedItems || !title.trim()}
-        onClick={() => setEditing(true)}>Mở trình soạn</button></div>
+        onClick={() => {
+          if (readEditorDraft(draftScope)) { setError("Tiếp tục hoặc bỏ bản đang soạn trên tab trước khi mở bài mới."); return; }
+          setEditing(true);
+        }}>Mở trình soạn</button></div>
     </section>}
-  </>;
+  </EditorDraftRecovery>;
 }

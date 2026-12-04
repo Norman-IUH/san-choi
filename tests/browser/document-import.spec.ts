@@ -36,7 +36,7 @@ test("teachers import customized CSV columns, repair a row and save from the exi
     await expect(signedOut).toHaveURL(/\/login/);
   } finally { await guest.close(); }
   await page.goto("/activities/new");
-  await page.getByRole("link", { name: "Nhập tài liệu", exact: true }).click();
+  await page.getByRole("navigation", { name: "Cách tạo hoạt động" }).getByRole("link", { name: /^Nhập tài liệu/ }).click();
   await expect(picker(page)).toBeEnabled();
   await picker(page).setInputFiles({ name: "Lớp mẫu.csv", mimeType: "text/csv",
     buffer: Buffer.from("English,Vietnamese\n`spoon,thìa\nbook,") });
@@ -49,9 +49,13 @@ test("teachers import customized CSV columns, repair a row and save from the exi
   await preview(page).getByLabel("Đáp án / nghĩa").nth(1).fill("quyển sách");
   await page.getByRole("button", { name: "Mở trình soạn" }).click();
   await expect(page.getByLabel("Tên hoạt động", { exact: true })).toHaveValue("Lớp mẫu");
+  await page.getByLabel("Tên hoạt động", { exact: true }).fill("Lớp mẫu đã sửa");
+  await page.reload();
+  await page.getByRole("button", { name: "Tiếp tục soạn" }).click();
+  await expect(page.getByLabel("Tên hoạt động", { exact: true })).toHaveValue("Lớp mẫu đã sửa");
   await page.locator('button[value="publish"]').click();
   await expect(page.getByRole("status").filter({ hasText: "Đã lưu thay đổi" })).toBeVisible();
-  await expect(page.locator("#activity-play").getByRole("heading", { name: "Lớp mẫu" })).toBeVisible();
+  await expect(page.locator("#activity-play").getByRole("heading", { name: "Lớp mẫu đã sửa" })).toBeVisible();
 });
 
 test("the teacher can select an XLSX sheet and import a DOCX table", async ({ page }) => {

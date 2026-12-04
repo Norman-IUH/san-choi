@@ -8,9 +8,31 @@ Nhánh `feat/v21-intelligent-personal-edition` bắt đầu từ `master` tại 
 | B · Audio tiếng Anh | Giáo viên duyệt Kokoro. Tạo lại audio tích hợp với Emma, Heart, Fable và Michael. [Kiểm kê và giấy phép](V21_AUDIO_AUDIT.md) | Giữ URL cũ và chạy kiểm tra Phonics, Cambridge, trình phát và tệp audio. |
 | C · Nhập tài liệu | Nhập DOCX, XLSX, CSV, PDF có lớp chữ, TXT và văn bản dán. Chọn bảng hoặc sheet, ghép cột, sửa bản xem trước và mở editor. | Giáo viên duyệt nội dung và lưu bằng luồng hiện có. Tệp gốc được đọc cục bộ trong trình duyệt. |
 | D · AI Activity Studio | Gemini 3.5 Flash-Lite trong máy phát triển riêng của giáo viên. Tạo, mở rộng, sửa từng câu, chọn gợi ý rồi mở Editor. Giữ bộ tạo theo quy tắc. | Duyệt nội dung trước khi gửi và trước khi xuất bản. Hạn mức theo dự án, kiểm schema và kiểm riêng quyền truy cập. |
-| E · Trải nghiệm giáo viên | Bốn đường tạo bài Manual, AI, Import và Library. Rút ngắn đường tới công cụ và trình chiếu. | Kiểm các đường tạo bài, dashboard, công cụ và trình chiếu trên các màn hình chính. |
+| E · Trải nghiệm giáo viên | Hub Tự soạn, AI, Nhập tài liệu và Thư viện. Có lối tắt chỉnh sửa và trình chiếu, khôi phục nội dung trên tab và tùy chọn Ollama. | Kiểm tạo bài, điều hướng, khôi phục và trình chiếu trên desktop, tablet và mobile. |
 
 Các checkpoint V2.1 chạy cục bộ. Cần phê duyệt riêng trước khi phát sinh chi phí, merge hoặc triển khai Production.
+
+## E · Trải nghiệm giáo viên
+
+- **Tạo hoạt động** gom bốn đường vào một trang. Khi AI tắt, ô AI dẫn thẳng đến bộ tạo theo quy tắc. Trên danh sách hoạt động, thao tác **Chỉnh sửa** mở Editor và **Trình chiếu** mở bản đã lưu. Mục **Quản lý lớp** chứa Lớp học, Trực tiếp và Kết quả.
+- Editor giữ nội dung soạn trên cùng tab, theo tài khoản và mẫu. Bài đã lưu liên kết bản nháp với phiên bản đang chỉnh sửa. Nhập tài liệu và AI có nút **Tiếp tục soạn** sau khi tải lại. Lưu thành công sẽ dọn bản trên tab. Dữ liệu trình duyệt bị xóa hoặc tab kết thúc thì bản chưa lưu có thể mất. Đường dẫn media được giữ, URL ký không được lưu trong bản trên tab.
+
+### Quyết định AI cho RC
+
+| Lựa chọn | Đánh giá cho lớp học |
+|---|---|
+| Gemini Free | Mô hình có lượt miễn phí theo dự án. Giữ adapter cục bộ cho giáo viên trưởng thành. Điều khoản hạn chế tích hợp vào ứng dụng dành cho người dưới 18 tuổi, và dữ liệu Free tier có thể được dùng để cải thiện dịch vụ. Gemini tắt trên hosted. [Điều khoản](https://ai.google.dev/gemini-api/terms) · [Giá](https://ai.google.dev/gemini-api/docs/pricing) |
+| Ollama + Qwen3 4B | Qwen3 4B dùng Apache 2.0, không thu phí API khi chạy bằng máy giáo viên. Bản Q4 của Ollama khoảng 2,5 GB tải xuống, cần thêm RAM và tài nguyên tính toán. Adapter chỉ gọi địa chỉ loopback cố định. Giữ mặc định tắt, chưa đo chất lượng và tốc độ suy luận thật trên thiết bị lớp. [Giấy phép Qwen](https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE) · [Mô hình Ollama](https://ollama.com/library/qwen3:4b) · [Chạy cục bộ](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features) |
+| GroqCloud Free | Có hạn mức miễn phí và JSON Schema cho GPT-OSS 20B (Apache 2.0). Điều khoản yêu cầu người dùng dịch vụ từ 18 tuổi và dự liệu việc ứng dụng khách có người dùng nhỏ tuổi, với nghĩa vụ tuân thủ do chủ ứng dụng chịu. Có thể xem xét API chỉ dành cho giáo viên trưởng thành và học liệu tổng hợp. Cần xác nhận tài khoản Free, cấu hình lưu giữ và nghĩa vụ dữ liệu trước khi kết nối. [Điều khoản mục 2 và 6](https://console.groq.com/docs/legal/services-agreement) · [Hạn mức](https://console.groq.com/docs/rate-limits) · [Structured outputs](https://console.groq.com/docs/structured-outputs) · [Dữ liệu](https://console.groq.com/docs/your-data) · [Giấy phép GPT-OSS](https://huggingface.co/openai/gpt-oss-20b/blob/main/LICENSE) |
+| Cloudflare Workers AI Free | Có 10.000 Neurons/ngày trên Workers Free, vượt ngưỡng thì yêu cầu thất bại. Workers AI có GPT-OSS 20B và cam kết không lưu nội dung suy luận phi trạng thái theo điều kiện dịch vụ. Điều khoản yêu cầu chủ ứng dụng có quyền gửi nội dung và tự xác nhận nghĩa vụ tuân thủ. Có thể xem xét cho giáo viên dùng học liệu tổng hợp sau khi xác nhận tài khoản Free và cấu hình dịch vụ. [Giá](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [Model](https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/) · [Dữ liệu](https://developers.cloudflare.com/workers-ai/platform/data-usage/) · [Điều khoản mục 2 và 7](https://www.cloudflare.com/terms/) |
+
+Để thử Ollama, cấu hình cả tiến trình Ollama và app với `OLLAMA_NO_CLOUD=1`, giữ Ollama tại `127.0.0.1:11434` và cài model `qwen3:4b`. Đặt `AI_STUDIO_LOCAL_PROVIDER=ollama` trong app phát triển riêng dành cho giáo viên và dùng cấu hình Supabase loopback ở mục D. Kiểm tra log Ollama báo cloud đã tắt. Adapter dùng schema và quota hiện có, timeout 60 giây. Khi máy không sẵn sàng, dùng **Tạo hoạt động nhanh**. [Ollama FAQ](https://docs.ollama.com/faq) · [Structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
+
+### Cổng phát hành V2.1
+
+- RC hướng tới hosted với AI tắt và bộ tạo theo quy tắc. Bật LLM hosted là quyết định riêng khi có điều khoản, tài khoản Free và kiểm thử nội dung phù hợp. Quota Studio dùng migration additive `20261204090000_ai_studio_quota.sql`, cần có trên DB cục bộ trước khi bật AI. Đường tạo bài hosted với AI tắt không gọi RPC quota. Đối chiếu lịch sử và backup trước bất kỳ lần áp migration vào backend đã được duyệt.
+- Còn cần nghiệm thu trên Preview dùng backend cô lập. Kiểm đăng nhập, tạo/sửa/lưu/trình chiếu, phục hồi bản nháp, import, audio, AI tắt và fallback bằng dữ liệu tổng hợp. Giữ cờ ghi âm tắt. Kiểm tài khoản/quyền riêng tư, browser cache cho audio và lộ trình rollback trước khi xin duyệt phát hành.
+- Lặp benchmark warm navigation ở Singapore qua phiên giáo viên trên Preview. Báo p95 và số mẫu theo tuyến, tách lượt cold. Dùng cùng kịch bản checkpoint A, bổ sung hub tạo bài, chỉnh sửa và trình chiếu với thư viện tổng hợp có dữ liệu. Điều tra Auth, DB và RSC khi warm p95 vượt 1.000 ms. Số đo loopback chưa xác nhận p95 hosted.
 
 ## D · AI Activity Studio
 
