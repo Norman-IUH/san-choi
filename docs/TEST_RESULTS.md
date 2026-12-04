@@ -5,6 +5,8 @@
 - Dashboard Groq xác nhận Free và Inference ZDR tắt. Một lần gọi thật qua adapter GPT-OSS 20B dùng đoạn đọc A1 tổng hợp. HTTP 200 trong khoảng 1,15 giây từ máy kiểm thử. Ba câu có đáp án đúng theo nguồn, lựa chọn phân biệt và văn cảnh đủ để trả lời. Header xác nhận 1.000 yêu cầu/ngày và 8.000 token/phút. Chưa bật hosted AI.
 - **202 Vitest** trên 40 file. Kiểm quota migration ở PGlite, chặn cấp quyền sai UID/origin/môi trường, giữ upload có chữ ký và xác thực JSON Groq. Lint, typecheck, kiểm 444 mục từ và build Next.js có fixture đạt.
 - Playwright Chromium **14/14** trên desktop và mobile. Kiểm nguồn và duyệt AI với mock, fallback khi hết quota, Cambridge Listening và timer, phát UK/US Kokoro và đường dẫn WAV cũ.
+- Preview **`86b6660`**, deployment `dpl_7ZFW4QTxuPJF9az8X6qTTcfe7aky`, **READY** ở `sin1`. Phiên sạch nhận HTTP 302 sang Vercel Authentication ở trang chủ, Tạo hoạt động, AI Studio và tệp audio. Phiên Vercel đã xác thực mở được trang chủ. Tạo hoạt động và AI Studio chuyển về `/login?setup=1` với đăng nhập bị tắt vì thiếu Supabase. Hội thoại UK phát hết 5,54 giây với URL có `?v=v21-kokoro-1` và không báo lỗi media. [Preview đã kiểm](https://san-choi-1qdvxn8tn-norman22.vercel.app/)
+- Chưa đo p95 điều hướng giáo viên trên hosted và chưa chạy các luồng ghi có DB QA. Hai slot Free đang có QuizStudy và SanChoi-Staging; cả hai nằm ngoài phạm vi QA của lượt này. Không áp migration từ xa.
 
 ## V2.1 E · Trải nghiệm giáo viên và RC · 04/12/2026
 

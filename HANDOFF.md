@@ -6,7 +6,7 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 ## 1. Tóm tắt trạng thái hiện tại
 
-- **V2.1 RC:** Nhánh `feat/v21-intelligent-personal-edition` có hub tạo bài, Groq tùy chọn cho Preview cô lập và URL có phiên bản cho audio Kokoro. Groq đã trả lời mẫu tổng hợp trên Free. Hosted AI vẫn tắt khi thiếu Inference ZDR hoặc DB QA. [Cổng phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)
+- **V2.1 RC:** Runtime `86b6660` đã lên Preview bảo vệ ở Singapore với hub tạo bài và audio có phiên bản. Groq trả lời mẫu tổng hợp trên Free. Preview chạy không có DB, nên AI hosted và luồng giáo viên chờ DB QA riêng cùng Inference ZDR. [Preview](https://san-choi-git-feat-v21-intelligent-personal-edition-norman22.vercel.app/) · [Cổng phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)
 
 - **V2.1 D cục bộ:** Studio có Gemini trong phiên loopback riêng cho giáo viên. Gợi ý cần duyệt trước khi mở Editor. Quota DB và kiểm mock chạy cục bộ. Giữ **Tạo hoạt động nhanh** khi AI tắt. [Thiết lập và điều khoản](docs/V21_ROADMAP.md#d--ai-activity-studio)
 
