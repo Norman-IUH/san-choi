@@ -65,8 +65,9 @@ def encode(parts, dest, narrator, gaps=None, legacy_rate=22050):
             [imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-v", "error", "-y",
              "-i", "pipe:0", "-af", "loudnorm=I=-23:TP=-3.5:LRA=7",
              "-ac", "1", "-ar", str(legacy_rate if wav else 24000),
-             *(["-c:a", "pcm_s16le"] if wav else ["-c:a", "libmp3lame", "-b:a", "48k"]),
-             "-metadata", f"artist={narrator}", "-f", "wav" if wav else "mp3", str(tmp)],
+             *(["-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact"] if wav else
+               ["-c:a", "libmp3lame", "-b:a", "48k", "-metadata", f"artist={narrator}"]),
+             "-f", "wav" if wav else "mp3", str(tmp)],
             input=buffer.getvalue(),
             check=True,
         )

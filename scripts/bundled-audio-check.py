@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import runpy
+import struct
 import subprocess
 
 import numpy as np
@@ -53,6 +54,9 @@ def check(output):
         assert new.channels == 1 and new.format == old.format, path
         if rendered.suffix == ".wav":
             assert new.samplerate == old.samplerate and new.subtype == old.subtype, path
+            with rendered.open("rb") as stream:
+                header = stream.read(44)
+            assert header[36:40] == b"data" and struct.unpack_from("<I", header, 40)[0] == rendered.stat().st_size - 44, path
         else:
             assert new.samplerate == 24000, path
         audio, rate = soundfile.read(rendered, dtype="float32")

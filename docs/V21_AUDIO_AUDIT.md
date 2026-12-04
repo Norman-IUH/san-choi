@@ -4,8 +4,8 @@
 
 ## Tạo lại audio tích hợp
 
-- Đã tạo **1.984 tệp, 59.442.458 byte, khoảng 4.072 giây** từ từ vựng, hội thoại, đề Cambridge, Phonics và English Practice. Manifest dừng nếu thiếu một tệp hoặc trùng đường dẫn. Model và công cụ mã hoá chạy cục bộ, chi phí API $0.
-- Giữ nguyên URL, loại media và PCM của tệp WAV. Snapshot, đáp án, cách tính điểm, quyền cấp URL ký và audio giáo viên giữ nguyên. Snapshot trỏ đến audio tích hợp sẽ nghe giọng mới tại cùng URL. Có thể khôi phục byte cũ bằng commit `6ce64b2`. Cache trình duyệt có thể giữ clip từ vựng cũ tối đa một ngày sau lần phát hành tương lai.
+- Đã tạo **1.984 tệp, 59.432.756 byte, khoảng 4.072 giây** từ từ vựng, hội thoại, đề Cambridge, Phonics và English Practice. Manifest dừng nếu thiếu một tệp hoặc trùng đường dẫn. Model và công cụ mã hoá chạy cục bộ, chi phí API $0.
+- Giữ nguyên URL, loại media, định dạng PCM và header 44 byte của 147 tệp WAV. Snapshot, đáp án, cách tính điểm, quyền cấp URL ký và audio giáo viên giữ nguyên. Snapshot trỏ đến audio tích hợp sẽ nghe giọng mới tại cùng URL. Có thể khôi phục byte cũ bằng commit `6ce64b2`. Cache trình duyệt có thể giữ clip từ vựng cũ tối đa một ngày sau lần phát hành tương lai.
 - Dùng phiên âm theo ngữ cảnh cho `read` quá khứ, `close` và `use` dạng động từ, và đặt trọng âm cuối cho `thirteen` đến `sixteen`. Clip âm vị dùng nguyên âm IPA hoặc đoạn phụ âm đầu từ trước khi có nguyên âm. Bộ kiểm xác nhận phụ âm vô thanh không có đoạn tuần hoàn giống nguyên âm trong các âm mẫu.
 - Giữ khoảng chờ gốc của Cambridge bộ 1 theo từng nhóm câu. Bộ 2 có ngắt lượt nói và nhịp chờ cuối câu. Bộ kiểm đối chiếu khoảng lặng trong tệp giải mã và tổng thời lượng hai lượt phát với giờ làm bài của từng bộ. Hai lượt phát cần 237–262 giây ở Starters, 303–658 giây ở Movers và 303–670 giây ở Flyers, trong các phiên 1.200, 1.200 và 1.500 giây tương ứng. Chấm điểm và giới hạn số lượt nghe chạy qua engine hiện tại.
 

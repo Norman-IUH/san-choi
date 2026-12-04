@@ -4,7 +4,7 @@
 
 - Playwright Chromium desktop và mobile **20/20** trên fixture cô lập. Đã kiểm phát mẫu và âm UK/US, WAV tương thích, Blending, Cambridge cả ba cấp, giới hạn hai lượt nghe, reload, timer và quyền tải transcript PDF.
 - Bộ kiểm audio kiểm kê 1.984 đường dẫn, giải mã tệp, kiểm format và PCM WAV, phát hiện tín hiệu rỗng và đỉnh quá cao, đối chiếu khoảng chờ Cambridge và kiểm tính tuần hoàn của các phụ âm vô thanh trong bộ âm rời. Đã kiểm phiên âm theo ngữ cảnh và dùng nhận dạng tiếng nói offline để đối chiếu năm clip English Practice. Các kiểm tra này chưa thay nghiệm thu độ tự nhiên và phát âm tên riêng tại lớp. [Quy trình và phạm vi](V21_AUDIO_AUDIT.md)
-- Lint, typecheck, Vitest 191/191 và 14 ca media kiểm lại sau khi thay file, kiểm 444 mục từ và production build đều đạt cục bộ.
+- Lint, typecheck, kiểm 444 mục từ và production build đạt cục bộ. Khi chạy lại toàn bộ Vitest sau khi thay tệp, ca Starters phát hiện metadata WAV dời offset dữ liệu. Đã bỏ metadata khỏi cả 147 WAV, giữ nguyên PCM và kiểm lại 18/18 ca Starters, media, Practice và phiếu in.
 
 ## V2.1 B · Duyệt giọng tiếng Anh · 04/12/2026
 
