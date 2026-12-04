@@ -1,5 +1,11 @@
 # Kết quả kiểm thử
 
+## V2.1 B · Duyệt giọng tiếng Anh · 04/12/2026
+
+- Playwright Chromium desktop và mobile **16/16** ca duy nhất. Lượt ẩn danh đạt 14 ca về trang so sánh, hai giọng vùng, người nói, tốc độ, 36 MP3, Phonics, bài nghe Cambridge và WAV cũ. Hai ca quyền PDF transcript chạy riêng trên fixture giáo viên loopback và đạt cả hai.
+- FFmpeg giải mã đủ 36 MP3 mono 24 kHz, tổng 1.024.626 byte, không clip nào vượt 0 dBTP. Kiểm phiên âm đầu vào và khả năng phát. Giáo viên còn duyệt độ tự nhiên, phát âm và âm vị khi nghe. [Kiểm kê và bộ mẫu](V21_AUDIO_AUDIT.md)
+- Lint, typecheck, Vitest 191/191 trên 38 file, kiểm 444 mục từ và production build đạt cục bộ.
+
 ## V2.1 A · Hiệu năng điều hướng · 03/12/2026
 
 - Hai production build chạy với fixture loopback. P95 Công cụ lớp học giảm 700 → 546 ms và p95 cao nhất sau tối ưu là 698 ms. [Bảng trước/sau và phương pháp](V21_ROADMAP.md#a--điều-hướng)

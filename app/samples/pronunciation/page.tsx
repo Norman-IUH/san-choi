@@ -12,6 +12,7 @@ export default function PronunciationPage() {
     <Link className="back" href="/samples">← Học liệu tiếng Anh</Link>
     <h1>Luyện phát âm và hội thoại</h1>
     <p>Nghe từ, ví dụ và hội thoại bằng giọng Anh–Anh hoặc Anh–Mỹ. Các clip dùng giọng tổng hợp.</p>
+    <div className="inline-actions"><Link className="button" href="/samples/pronunciation/voice-lab">So sánh giọng tiếng Anh</Link></div>
     <h2>Từ và ví dụ</h2>
     <div className="template-grid english-media-grid">
       {featured.map(word => <section className="panel stack" key={word.id}>

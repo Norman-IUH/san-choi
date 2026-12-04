@@ -1,0 +1,113 @@
+{
+  "voices": {
+    "uk": {
+      "female": {
+        "id": "bf_emma",
+        "name": "Emma"
+      },
+      "male": {
+        "id": "bm_fable",
+        "name": "Fable"
+      }
+    },
+    "us": {
+      "female": {
+        "id": "af_heart",
+        "name": "Heart"
+      },
+      "male": {
+        "id": "am_michael",
+        "name": "Michael"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "words",
+      "title": "Từ riêng lẻ",
+      "text": [
+        "Tomato.",
+        "Water.",
+        "Schedule."
+      ],
+      "note": "So sánh nguyên âm và âm /r/ giữa hai giọng. “Schedule” có nhiều cách phát âm hợp lệ."
+    },
+    {
+      "id": "sentence",
+      "title": "Câu và ngữ điệu",
+      "text": [
+        "Could you put the blue book on the table, please?"
+      ],
+      "note": "Nghe trọng âm của blue book, nhịp câu và ngữ điệu khi hỏi lịch sự."
+    },
+    {
+      "id": "dialogue",
+      "title": "Hội thoại",
+      "text": [
+        "What time does the library open?",
+        "It opens at half past nine.",
+        "Thanks. I’ll meet you there."
+      ],
+      "note": "Kokoro luân phiên hai người nói cùng giọng vùng. Chọn nữ hoặc nam để đổi người mở đầu.",
+      "dialogue": true
+    },
+    {
+      "id": "heteronyms",
+      "title": "Cùng chữ, khác cách đọc",
+      "text": [
+        "I read every day. Yesterday I read two chapters.",
+        "Please record a new record."
+      ],
+      "note": "Nghe read /riːd/ rồi /red/ và trọng âm record ở động từ rồi danh từ. Mẫu Kokoro dùng phiên âm đã chỉnh cho hai cặp từ.",
+      "kokoro": {
+        "uk": [
+          "aɪ ɹˈiːd ˈɛvɹɪ dˈeɪ. jˈɛstədˌeɪ aɪ ɹˈɛd tˈuː tʃˈaptəz.",
+          "plˈiːz ɹɪkˈɔːd ɐ njˈuː ɹˈɛkɔːd."
+        ],
+        "us": [
+          "aɪ ɹˈiːd ˈɛvɹi dˈeɪ. jˈɛstɚdˌeɪ aɪ ɹˈɛd tˈuː tʃˈæptɚz.",
+          "plˈiːz ɹɪkˈɔːɹd ɐ nˈuː ɹˈɛkɚd."
+        ]
+      }
+    },
+    {
+      "id": "numbers",
+      "title": "Số và trọng âm",
+      "text": [
+        "The first number is 14. The next number is 40. The total is 54."
+      ],
+      "note": "Nghe sự khác biệt về trọng âm giữa fourteen và forty. Mẫu Kokoro đặt trọng âm cuối cho fourteen trong câu này.",
+      "kokoro": {
+        "uk": [
+          "ðə fˈɜːst nˈʌmbəɹ ɪz fˌɔːtˈiːn. ðə nˈɛkst nˈʌmbəɹ ɪz fˈɔːti. ðə tˈəʊtəl ɪz fˈɪfti fˈɔː."
+        ],
+        "us": [
+          "ðə fˈɜːst nˈʌmbɚɹ ɪz fˌɔːɹtˈiːn. ðə nˈɛkst nˈʌmbɚɹ ɪz fˈɔːɹɾi. ðə tˈoʊɾəl ɪz fˈɪfti fˈɔːɹ."
+        ]
+      }
+    },
+    {
+      "id": "phonemes",
+      "title": "Âm vị riêng lẻ",
+      "text": [
+        "/m/",
+        "/s/",
+        "/ʃ/",
+        "/æ/"
+      ],
+      "note": "Kiểm tra từng âm độc lập. /m/, /s/ và /ʃ/ cần nghe được mà không có âm /ə/ thêm vào.",
+      "phonemes": [
+        "m",
+        "s",
+        "ʃ",
+        "æ"
+      ],
+      "espeak": [
+        "m",
+        "s",
+        "S",
+        "a"
+      ]
+    }
+  ]
+}

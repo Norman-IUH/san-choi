@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## V2.1 B · Duyệt giọng tiếng Anh
+
+- Thêm bộ so sánh có thể phát eSpeak NG và bốn giọng Kokoro UK/US ở bốn tốc độ. 36 clip tổng hợp cục bộ chờ giáo viên duyệt trước khi tạo hàng loạt. [Kiểm kê, giấy phép và dự toán](docs/V21_AUDIO_AUDIT.md)
+
 ## V2.1 A · Hiệu năng điều hướng
 
 - Gộp xác thực trùng trong lần render, tải danh sách lớp qua streaming và tách tiện ích ít dùng khỏi JavaScript đầu tiên. [Số đo](docs/V21_ROADMAP.md#a--điều-hướng)
