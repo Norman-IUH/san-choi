@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## V2.1.1 · Hiệu năng điều hướng
+
+- Giảm prefetch theo lô ở bộ lọc hoạt động và thư viện mẫu. Tải Editor sau khi giáo viên chọn mẫu. Giữ kiểm quyền và bản soạn trên tab. [Số đo](docs/TEST_RESULTS.md#v211--điều-hướng-production)
+
 ## V2.1 RC · Release readiness
 
 - Thêm adapter Groq cho giáo viên trên Preview cô lập, có cổng Free và Inference ZDR. Phân phiên bản URL phát audio tích hợp, giữ đường dẫn lưu trong snapshot và upload. [Cổng phát hành](docs/V21_ROADMAP.md#cổng-phát-hành-v21)

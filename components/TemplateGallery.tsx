@@ -6,6 +6,10 @@ import { ArrowUpRight } from "lucide-react";
 
 type GalleryCard = { id: string; title: string; demoTitle: string; color: string; group: string };
 
+function prepareEditor() {
+  void import("./Editor").catch(() => undefined);
+}
+
 export function TemplateGallery({ cards, creator }: { cards: GalleryCard[]; creator: boolean }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -34,7 +38,8 @@ export function TemplateGallery({ cards, creator }: { cards: GalleryCard[]; crea
       </select></label>
     </div>
     <div className="template-grid" ref={grid}>{visible.map(({ id, demoTitle, color, title }) =>
-      <Link className="template-card" key={id} href={creator ? `/activities/new?template=${id}` : `/demo/${id}`}>
+      <Link className="template-card" prefetch={false} key={id} href={creator ? `/activities/new?template=${id}` : `/demo/${id}`}
+        onPointerEnter={creator ? prepareEditor : undefined} onFocus={creator ? prepareEditor : undefined}>
         <span aria-hidden="true" className={`template-picture ${color}`} data-thumbnail={id}>
           {loaded.has(id) && <Image src={`/illustrations/gameplay/${id}.webp`} alt="" fill unoptimized loading="lazy"/>}
           <ArrowUpRight size={18}/>

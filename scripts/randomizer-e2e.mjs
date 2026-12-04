@@ -23,7 +23,8 @@ const teacherUxFixture = filters.some(spec => spec.includes("teacher-ux.spec.ts"
 const documentImportFixture = teacherUxFixture || allSpecs || filters.some(spec => spec.includes("document-import.spec.ts"));
 const aiFixture = filters.some(spec => spec.includes("ai-studio.spec.ts"));
 const fixtureService = pollFixture ? pollFixtureSecret : aiFixture ? aiFixtureSecret : "";
-const navigationOutput = process.env.SANCHOI_NAVIGATION_REPORT;
+const hotfixNavigationOutput = process.env.SANCHOI_HOTFIX_NAVIGATION;
+const navigationOutput = hotfixNavigationOutput || process.env.SANCHOI_NAVIGATION_REPORT;
 const useBuild = args.includes("--built") || Boolean(navigationOutput);
 const navigationRequests = [];
 const releaseUi = navigationOutput || teacherUxFixture || allSpecs || filters.some(spec => spec.includes("release-ui.spec.ts"));
@@ -171,7 +172,10 @@ try {
     await new Promise(resolve => setTimeout(resolve, 300));
   }
   if (!ready) throw Error("Local Next.js did not start");
-  if (navigationOutput) {
+  if (hotfixNavigationOutput) {
+    const { measureProductionNavigation } = await import("./production-navigation.mjs");
+    await measureProductionNavigation({ base, cookie, requests: navigationRequests, output: hotfixNavigationOutput });
+  } else if (navigationOutput) {
     const { measureNavigation } = await import("./navigation-perf.mjs");
     await measureNavigation({ base, cookie, requests: navigationRequests, output: navigationOutput });
   } else {

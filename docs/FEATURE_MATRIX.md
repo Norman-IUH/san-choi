@@ -2,6 +2,7 @@
 
 ## V2.1 · Hiệu năng, audio, nhập tài liệu, AI và trải nghiệm giáo viên
 
+- Hotfix V2.1.1 giảm prefetch ở thư viện, bộ lọc và gallery. Editor tải theo mẫu đã chọn. [Bằng chứng đo](TEST_RESULTS.md#v211--điều-hướng-production)
 - Điều hướng giáo viên đã đo trước/sau bằng fixture cục bộ. Bốn tuyến đều dưới p95 1.000 ms. [Lộ trình V2.1](V21_ROADMAP.md)
 - Trang duyệt giọng so sánh 36 clip eSpeak NG và Kokoro UK/US, có hai người nói và chỉnh tốc độ. Audio tích hợp dùng giọng Kokoro đã duyệt, giữ đường dẫn bài đã lưu. [Kiểm kê audio](V21_AUDIO_AUDIT.md)
 - Nhập tài liệu đọc sáu loại đầu vào, ghép cột và sửa bản xem trước trước khi mở Editor. Hỗ trợ năm dạng hoạt động và xử lý PDF không có lớp chữ bằng thông báo. [Định dạng và giới hạn](V21_ROADMAP.md#c--nhập-tài-liệu)

@@ -89,6 +89,10 @@ test("template gallery filters hydrated cards and keeps demo links", async ({ pa
   await page.getByRole("searchbox", { name: "Tìm mẫu" }).fill("lantern");
   await expect(page.getByRole("link", { name: /Lantern Fair/ })).toHaveAttribute("href", "/demo/balloon-pop");
   await expect(page.locator(".game-gallery .template-card")).toHaveCount(1);
+  const create = page.getByRole("link", { name: "Tạo hoạt động", exact: true });
+  await expect(create).toHaveAttribute("href", "/activities/new");
+  await create.click();
+  await expect(page).toHaveURL(/\/login(?:\?.*)?$/);
 });
 
 test("private responses are frame-restricted and failed auth callbacks are not cacheable", async ({ request }) => {

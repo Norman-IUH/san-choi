@@ -49,8 +49,8 @@ export default async function Activities({ searchParams }: { searchParams: Promi
   return <div className="dashboard">
     <aside className="sidebar"><strong>Thư viện của tôi</strong>
       <Link href="/library"><Library size={18}/> Thư viện tiếng Anh</Link>
-      <nav aria-label="Thư viện">{views.map(([key, label, Icon]) => <Link aria-current={key === view && !folder ? "page" : undefined} href={href({ view: key, folder: undefined })} key={key}><Icon size={18}/>{label}</Link>)}</nav>
-      {folders.length > 0 && <nav aria-label="Thư mục">{folders.map(entry => <Link href={href({ view: "folder", folder: entry.id })} key={entry.id}
+      <nav aria-label="Thư viện">{views.map(([key, label, Icon]) => <Link prefetch={false} aria-current={key === view && !folder ? "page" : undefined} href={href({ view: key, folder: undefined })} key={key}><Icon size={18}/>{label}</Link>)}</nav>
+      {folders.length > 0 && <nav aria-label="Thư mục">{folders.map(entry => <Link prefetch={false} href={href({ view: "folder", folder: entry.id })} key={entry.id}
         aria-current={folder === entry.id ? "page" : undefined}><Folder size={17} color={entry.color}/>{folderLabel(entry.id)}</Link>)}</nav>}
       <details className="folder-create"><summary><Plus size={17}/> Tạo thư mục</summary><form action={changeFolder.bind(null, null, "save")} className="stack">
         <label>Tên thư mục<input name="name" required maxLength={100}/></label>
@@ -73,14 +73,14 @@ export default async function Activities({ searchParams }: { searchParams: Promi
       <select aria-label="Lọc mẫu" name="template" defaultValue={template ?? ""}><option value="">Tất cả mẫu</option>{Object.entries(templates).map(([id, meta]) => <option key={id} value={id}>{meta.title}</option>)}</select>
       <select aria-label="Sắp xếp" name="sort" defaultValue={sorter}><option value="updated_at">Mới sửa</option><option value="created_at">Mới tạo</option><option value="title">Tên A–Z</option></select>
       <button className="button">Lọc</button></form>
-      <div className="view-toggle"><Link aria-label="Dạng lưới" aria-current={layout !== "list" ? "true" : undefined} href={href({ layout: "grid", page: String(page) })}><LayoutGrid size={18}/></Link>
-        <Link aria-label="Dạng danh sách" aria-current={layout === "list" ? "true" : undefined} href={href({ layout: "list", page: String(page) })}><List size={18}/></Link></div></div>
+      <div className="view-toggle"><Link prefetch={false} aria-label="Dạng lưới" aria-current={layout !== "list" ? "true" : undefined} href={href({ layout: "grid", page: String(page) })}><LayoutGrid size={18}/></Link>
+        <Link prefetch={false} aria-label="Dạng danh sách" aria-current={layout === "list" ? "true" : undefined} href={href({ layout: "list", page: String(page) })}><List size={18}/></Link></div></div>
     <p className="muted">{count ?? 0} hoạt động</p>
     {data?.length ? <div className={layout === "list" ? "activity-list" : "activity-grid"}>{data.map(activity => {
       const templateId = isTemplate(activity.template) ? activity.template : null;
       const meta = templateId ? templates[templateId] : null;
       const path = `/activities/${activity.id}`;
-      return <article className="activity-entry" key={activity.id}><Link className="template-card" href={path}>
+      return <article className="activity-entry" key={activity.id}><Link className="template-card" prefetch={false} href={path}>
         <span className={`template-picture activity-picture ${meta?.color ?? "violet"}`} aria-hidden="true">
           {templateId && <Image src={`/illustrations/gameplay/${templateId}.webp`} alt="" fill unoptimized loading="lazy"/>}
           {activity.favorite && <Heart size={17}/>}</span>

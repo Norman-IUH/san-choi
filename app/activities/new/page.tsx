@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BookOpen, FileUp, PencilLine, Sparkles } from "lucide-react";
 import { account } from "@/lib/supabase";
 import { Templates } from "@/components/Templates";
-import { Editor } from "@/components/Editor";
+import { DeferredEditor as Editor } from "@/components/DeferredEditor";
 import { isTemplate, templates } from "@/lib/game";
 import { importDemo } from "../actions";
 import { isAudioPractice, isPhonics, isReading, listeningModes, readingModes, practiceModeSchema, practiceTemplate } from "@/lib/games/practice";

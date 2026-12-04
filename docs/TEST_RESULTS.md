@@ -1,5 +1,36 @@
 # Kết quả kiểm thử
 
+## V2.1.1 · Điều hướng production
+
+### Chẩn đoán chỉ đọc trên domain chính
+
+- Edge và Google Chrome for Testing 158.0.8127.107 chạy mỗi browser một lượt cold và sáu lượt warm trên các luồng công khai. Từ `/#mau`, nút **Tạo hoạt động** điều hướng đến `/activities/new` và chuyển khách đến form đăng nhập. **Khám phá mẫu** mới là link `#mau`. Không gặp `ERR_CONNECTION_RESET` trong các lượt kiểm. P95 warm cho luồng tạo bài của khách là **763 ms trên Edge**, **5.115 ms trên Chrome**. Với sáu mẫu, p95 nearest-rank là mẫu chậm nhất. Các phép thử này dùng phiên khách.
+- DNS trả về `216.198.79.195` và `64.29.17.195`. Bốn lần HTTPS GET mới đều HTTP 200. Mốc cộng dồn từ đầu yêu cầu gồm DNS 4–12 ms, TCP 33–1.028 ms, TLS 181–1.408 ms và byte đầu 246–1.712 ms. CDN trả `PRERENDER` cho Samples và quiz demo qua `hkg1`, và `HIT` cho một clip Kokoro. Trong mẫu 400 bản ghi CDN trên domain chính, có 140 HTTP 200 và 260 HTTP 304. Chưa có trace từ thời điểm Edge báo reset để xác định điểm ngắt kết nối.
+- Vercel Functions tại `sin1` ghi p95 **75 ms** cho `/activities` (138 invocation), **25 ms** cho `/activities/new` (146) và **43 ms** cho `/login` (31). Không có lỗi function ở ba nhóm này. Đây là số tổng hợp các loại request, gồm RSC được prefetch. Không thể dùng chúng làm số đo từ click tới khi giáo viên thao tác được hoặc tách thời gian từng truy vấn Supabase. [Runtime logs](https://vercel.com/docs/logs/runtime)
+
+### Nguyên nhân và phạm vi hotfix
+
+- Trên production, trang chủ tải trước 20 resource RSC. Trang chủ có fragment gallery tải trước 26. Các link danh mục, mẫu và bộ lọc kích hoạt prefetch dù giáo viên chỉ chọn một đích. Hotfix tắt prefetch theo lô và giữ link chính. Editor dùng chunk riêng, tải khi mở hoặc làm nóng khi trỏ tới và khi focus mẫu. [Next.js prefetching](https://nextjs.org/docs/app/guides/prefetching)
+- Trong fixture có cùng độ trễ upstream cho hai build, Activities đợi hai bước Auth mô phỏng, một lần đọc profile rồi truy vấn danh sách và thư mục song song. Auth, RLS và dữ liệu giữ nguyên. Engine nặng đã dùng dynamic import. Thumbnail WebP tải theo vùng nhìn, tổng 451 KB cho 34 tệp, tệp lớn nhất 44 KB. Audio phát theo thao tác. Không thay đường dẫn audio hoặc tải thêm engine.
+- So sánh source `cd512a0` (V2.0) và `39c2091` (V2.1) cho thấy gallery speculative prefetch và Game Player đã có từ V2.0. Import Editor trực tiếp cũng đã có trên route tạo bài. V2.1 thêm hub, phục hồi bản soạn sau hydration và thay bộ audio sẵn có. Mẫu log hiện tại không có invocation V2.0, nên chưa có cặp đo hosted tương đương để quy lỗi reset hoặc độ trễ về đợt phát hành.
+
+### Đo bản gốc và hotfix bằng fixture cô lập
+
+Chromium chạy production build, một lượt cold và 12 lượt warm cho mỗi tuyến, mỗi build. Bắt đầu ở thao tác click và kết thúc khi form, thanh lọc hoặc game dùng được. Game còn nhấn Start và đợi các lựa chọn hiện ra. Tạo hoạt động kiểm tra bộ lọc thực sự phản hồi. Số request và byte lấy từ Resource Timing đến thời điểm đó, không tính document và request chưa kết thúc.
+
+| Luồng | Cold, ms | Warm p95, ms | Cold sau click, request / byte |
+| --- | ---: | ---: | ---: |
+| Hoạt động | 905 → 882 | 901 → 902 | 2 / 10.540 → 2 / 10.650 |
+| Học liệu mẫu | 549 → 555 | 70 → 70 | 9 / 371.427 → 9 / 371.460 |
+| Tạo hoạt động | 885 → 911 | 924 → 922 | 17 / 147.857 → 12 / 80.587 |
+| Trình soạn | 587 → 887 | 567 → 579 | 1 / 1.764 → 6 / 70.881 |
+| Mở quiz và bắt đầu | 124 → 111 | 112 → 170 | 1 / 312.776 → 1 / 312.776 |
+
+- Trước click, trang chủ ở luồng Hoạt động giảm từ 42 xuống 36 resource và từ 20 xuống 14 RSC. Trước khi mở trình soạn lần đầu, hub giảm từ 51 xuống 40 resource và từ 341.692 xuống 268.011 byte. Tách bundle giúp người chỉ vào hub tải ít hơn, đồng thời chuyển chi phí tải lần đầu sang lúc mở trình soạn. Click ngay có thể khiến trình soạn mở chậm hơn.
+- Warm p95 ở cả năm tuyến dưới 1 giây trong fixture. Hai build đều có 0 lỗi kết nối trong 65 lần điều hướng mỗi build. Chưa xác minh ngưỡng p95 bằng tài khoản giáo viên trên bản hotfix hosted.
+- Playwright chạy lại 4 ca trên desktop và mobile với mã cuối. Link Tạo hoạt động và redirect khách đúng. Bản soạn giữ nguyên khi quay lại qua hub, khi tải lại và khi xuất bản bị từ chối, rồi được dọn sau khi lưu. Tất cả thao tác ghi dùng dữ liệu tổng hợp trong fixture.
+- Lint, typecheck, 203 Vitest, kiểm 444 mục từ và production build đều đạt.
+
 ## V2.1 RC · Cổng Groq Production · 04/12/2026
 
 - Groq Console hiển thị Free là gói hiện tại, Global ZDR bật và Inference APIs ZDR có hiệu lực. Vercel CLI chỉ kiểm tên/phạm vi biến. Production và Preview có scope riêng, Preview thường không có biến DB hoặc Groq.

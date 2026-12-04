@@ -42,7 +42,8 @@ test("a temporary manual draft survives navigation and reload and clears after s
   await question.fill("Which animal can fly?");
   await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Hoạt động" }).click();
   await expect(page.getByRole("heading", { name: "Hoạt động của tôi" })).toBeVisible();
-  await page.goto(path);
+  await page.getByRole("link", { name: "Tạo hoạt động", exact: true }).click();
+  await page.locator('#manual a[href="/activities/new?template=quiz"]').click();
   await expect(title).toHaveValue("Bài soạn trên tab");
   await page.reload();
   await expect(question).toHaveValue("Which animal can fly?");
