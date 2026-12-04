@@ -6,6 +6,8 @@ Tài liệu bàn giao kỹ thuật cho các AI coding agent (OpenAI Codex, Googl
 
 ## 1. Tóm tắt trạng thái hiện tại
 
+- **V2.1 D cục bộ:** Studio có Gemini trong phiên loopback riêng cho giáo viên. Gợi ý cần duyệt trước khi mở Editor. Quota DB và kiểm mock chạy cục bộ. Giữ **Tạo hoạt động nhanh** khi AI tắt. [Thiết lập và điều khoản](docs/V21_ROADMAP.md#d--ai-activity-studio)
+
 - **V2.1 C cục bộ:** Thêm Nhập tài liệu ở luồng tạo bài. Đọc tệp trong trình duyệt, chọn sheet, ghép cột, duyệt và mở trình soạn hiện có. [Định dạng và giới hạn](docs/V21_ROADMAP.md#c--nhập-tài-liệu)
 
 - **V2.1 B cục bộ:** Giáo viên duyệt Kokoro. Bộ audio tích hợp dùng Emma, Heart, Fable và Michael, giữ đường dẫn cũ và quyền audio riêng. [Danh mục và kiểm tra audio](docs/V21_AUDIO_AUDIT.md)

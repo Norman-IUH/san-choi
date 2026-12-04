@@ -65,6 +65,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<{
       : <div className="stack"><h1>Chọn mẫu hoạt động</h1>
         <div className="inline-actions">
           <Link className="button primary" href="/activities/import">Nhập tài liệu</Link>
+          <Link className="button" href="/activities/ai-studio">AI Activity Studio</Link>
           <Link className="button" href="/activities/generate">Tạo hoạt động nhanh</Link>
         </div>
         <section id="english-practice" className="panel stack"><h2>Luyện nghe và ngữ âm</h2>

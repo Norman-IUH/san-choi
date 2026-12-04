@@ -42,6 +42,25 @@ test("all shipped migrations install in order and protect storage and public tab
     await expect(db.query("insert into storage.objects values ('teaching-media',$1)", [owner + "/new.webp"])).rejects.toThrow(/row-level security/);
     await db.exec("reset role; set role anon");
     expect((await db.query("select name from storage.objects")).rows).toEqual([]);
+    await expect(db.query("select public.consume_ai_studio_quota(1000)")).rejects.toThrow(/permission denied/);
+    await db.exec("reset role; set role authenticated");
+    await expect(db.query("select public.consume_ai_studio_quota(1000)")).rejects.toThrow(/permission denied/);
+    await expect(db.query("select * from private.ai_studio_quota")).rejects.toThrow(/permission denied/);
+    await db.exec("reset role; set role service_role");
+    const reserve = async (tokens: number) => (await db.query("select public.consume_ai_studio_quota($1) as ok", [tokens])).rows[0];
+    expect(await reserve(12001)).toEqual({ ok: false });
+    expect(await reserve(2000)).toEqual({ ok: true });
+    await db.exec("update private.ai_studio_quota set minute_start=clock_timestamp()+interval '1 minute'");
+    expect(await reserve(2000)).toEqual({ ok: true });
+    expect(await reserve(2000)).toEqual({ ok: false });
+    await db.exec("update private.ai_studio_quota set minute_start=clock_timestamp()-interval '2 minutes',day_requests=12");
+    expect(await reserve(2000)).toEqual({ ok: false });
+    await db.exec("update private.ai_studio_quota set day_requests=10,day_tokens=71000");
+    expect(await reserve(2000)).toEqual({ ok: false });
+    expect(await reserve(1000)).toEqual({ ok: true });
+    await db.exec("update private.ai_studio_quota set minute_start=clock_timestamp()-interval '2 minutes',day_start=day_start-1");
+    expect(await reserve(2000)).toEqual({ ok: true });
+    expect((await db.query("select day_tokens,day_requests from private.ai_studio_quota")).rows).toEqual([{ day_tokens: 2000, day_requests: 1 }]);
   } finally { await db.close(); }
 }, 30000);
 

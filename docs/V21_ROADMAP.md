@@ -7,10 +7,17 @@ Nhánh `feat/v21-intelligent-personal-edition` bắt đầu từ `master` tại 
 | A · Hiệu năng | Đo điều hướng có phiên đăng nhập, tách Auth, truy vấn, truyền tải và hiển thị. Tối ưu các điểm nghẽn đo được. | So sánh cùng kịch bản trước/sau, hướng tới warm p95 < 1.000 ms. Giữ kiểm tra phiên, role và owner. |
 | B · Audio tiếng Anh | Giáo viên duyệt Kokoro. Tạo lại audio tích hợp với Emma, Heart, Fable và Michael. [Kiểm kê và giấy phép](V21_AUDIO_AUDIT.md) | Giữ URL cũ và chạy kiểm tra Phonics, Cambridge, trình phát và tệp audio. |
 | C · Nhập tài liệu | Nhập DOCX, XLSX, CSV, PDF có lớp chữ, TXT và văn bản dán. Chọn bảng hoặc sheet, ghép cột, sửa bản xem trước và mở editor. | Giáo viên duyệt nội dung và lưu bằng luồng hiện có. Tệp gốc được đọc cục bộ trong trình duyệt. |
-| D · AI Activity Studio | Adapter LLM thật có thể đổi provider, nhận prompt/tài liệu/học liệu. Sinh, mở rộng và sửa câu hỏi, giữ bộ sinh theo quy tắc dự phòng. | Kiểm schema, duyệt trước xuất bản, bí mật phía server, quota, rate limit và quyền riêng tư. |
+| D · AI Activity Studio | Gemini 3.5 Flash-Lite trong máy phát triển riêng của giáo viên. Tạo, mở rộng, sửa từng câu, chọn gợi ý rồi mở Editor. Giữ bộ tạo theo quy tắc. | Duyệt nội dung trước khi gửi và trước khi xuất bản. Hạn mức theo dự án, kiểm schema và kiểm riêng quyền truy cập. |
 | E · Trải nghiệm giáo viên | Bốn đường tạo bài Manual, AI, Import và Library. Rút ngắn đường tới công cụ và trình chiếu. | Kiểm các đường tạo bài, dashboard, công cụ và trình chiếu trên các màn hình chính. |
 
 Các checkpoint V2.1 chạy cục bộ. Cần phê duyệt riêng trước khi phát sinh chi phí, merge hoặc triển khai Production.
+
+## D · AI Activity Studio
+
+- Mở **Tạo hoạt động → AI Activity Studio**. Chọn yêu cầu, tài liệu, danh sách từ hoặc giáo án. Duyệt trích đoạn, chọn CEFR, kỹ năng, mẫu, độ khó, ngôn ngữ và 1–12 câu. Có thể đưa câu tương thích từ giáo án vào bản duyệt để sửa. Chấp nhận hoặc bỏ từng gợi ý, sau đó mở Editor với mặc định riêng tư. Bản gốc trong giáo án giữ nguyên.
+- Gemini 3.5 Flash-Lite có giá đầu vào và đầu ra $0 trong Free tier với dự án đủ điều kiện, và Việt Nam nằm trong danh sách khu vực hỗ trợ. Hạn mức thực tế theo dự án trong AI Studio. Google có thể dùng dữ liệu Free tier để cải thiện sản phẩm và có thể cho người đánh giá xem dữ liệu. Chỉ dùng nội dung công khai hoặc tổng hợp đã rà soát. [Giá Gemini](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite) · [Khu vực](https://ai.google.dev/gemini-api/docs/available-regions) · [Điều khoản](https://ai.google.dev/gemini-api/terms) · [Hạn mức](https://ai.google.dev/gemini-api/docs/rate-limits)
+- Điều khoản Gemini giới hạn ứng dụng có người dùng dưới 18 tuổi. Adapter Gemini chỉ bật cho phiên phát triển cục bộ dành riêng cho giáo viên trưởng thành. Cấu hình `TEACHING_MODE=single`, `APP_URL` và Supabase đều dùng loopback, có migration `20261204090000_ai_studio_quota.sql` trên DB cô lập. Xác nhận dự án Gemini Free không gắn billing trước khi đặt `AI_STUDIO_GEMINI_FREE_CONFIRMED=1`. Đưa `GEMINI_API_KEY` vào môi trường riêng của tiến trình và chạy `npm run dev -- --hostname 127.0.0.1`. [Điều khoản về độ tuổi](https://ai.google.dev/gemini-api/terms#age-requirements)
+- Mỗi DB AI Studio giới hạn 2 yêu cầu/phút, 12 yêu cầu và 72.000 đơn vị token dự trù mỗi ngày theo giờ Pacific. Mỗi lần tối đa 12.000 đơn vị dự trù, dựa trên byte UTF-8, overhead và giới hạn output của adapter. Model timeout 18 giây. Yêu cầu hết hạn, nội dung thiếu hoặc lỗi hoặc 429 quay về trạng thái để giáo viên có thể dùng **Tạo hoạt động nhanh**. Tệp, ghi chú riêng, kết quả và media học sinh không được gửi. [Kết quả kiểm thử](TEST_RESULTS.md#v21-d--ai-activity-studio--04122026)
 
 ## C · Nhập tài liệu
 

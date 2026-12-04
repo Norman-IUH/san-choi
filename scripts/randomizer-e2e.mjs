@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { performance } from "node:perf_hooks";
 import { createPollFixture, pollFixtureSecret } from "./poll-fixture.mjs";
+import { aiStudioFixture, aiFixtureSecret } from "./ai-studio-fixture.mjs";
 
 const teacher = "11111111-1111-4111-8111-111111111111";
 const own = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -19,6 +20,8 @@ const filters = specs.filter(arg => !arg.startsWith("--"));
 const pollFixture = allSpecs || !filters.length || filters.some(spec => /classroom-(poll|lesson)/.test(spec)) ? await createPollFixture(teacher, own, first) : null;
 const vocabularyFixture = allSpecs || filters.some(spec => spec.includes("vocabulary-management.spec.ts"));
 const documentImportFixture = allSpecs || filters.some(spec => spec.includes("document-import.spec.ts"));
+const aiFixture = filters.some(spec => spec.includes("ai-studio.spec.ts"));
+const fixtureService = pollFixture ? pollFixtureSecret : aiFixture ? aiFixtureSecret : "";
 const navigationOutput = process.env.SANCHOI_NAVIGATION_REPORT;
 const useBuild = args.includes("--built") || Boolean(navigationOutput);
 const navigationRequests = [];
@@ -52,6 +55,7 @@ const fixture = createServer((request, response) => {
     response.writeHead(status, { "Content-Type": "application/json" });
     response.end(JSON.stringify(value));
   };
+  if (aiFixture && aiStudioFixture(teacher, access_token, fixtureService, request, url, json)) return;
   if (pollFixture && (url.pathname.startsWith("/rest/v1/classroom_poll") || url.pathname.startsWith("/rest/v1/rpc/"))) {
     void pollFixture.handle(request, url, json);
     return;
@@ -139,8 +143,9 @@ await new Promise((resolve, reject) => fixture.once("error", reject).listen(navi
 const base = "http://localhost:3052";
 const env = {
   ...process.env, NEXT_PUBLIC_SUPABASE_URL: unconfigured ? "" : "http://127.0.0.1:" + fixture.address().port,
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: unconfigured ? "" : "local-fixture", SUPABASE_SECRET_KEY: !unconfigured && pollFixture ? pollFixtureSecret : "",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: unconfigured ? "" : "local-fixture", SUPABASE_SECRET_KEY: unconfigured ? "" : fixtureService,
   TEACHING_MODE: singleTeacher ? "single" : "development", TEACHER_ACCOUNT_ID: singleTeacher ? teacher : "", VERCEL_ENV: "",
+  AI_STUDIO_FIXTURE: !unconfigured && aiFixture ? "1" : "", AI_STUDIO_GEMINI_FREE_CONFIRMED: "", GEMINI_API_KEY: "",
   VOICE_RECORDING_ENABLED: "0", VOICE_RECORDING_RELEASE_APPROVED: "0", APP_URL: base,
   PLAYWRIGHT_BASE_URL: base, RANDOMIZER_FIXTURE_COOKIE: unconfigured ? "" : cookie,
   E2E_SINGLE_TEACHER: singleTeacher ? "1" : "", E2E_EXPECT_UNCONFIGURED: unconfigured ? "1" : "",

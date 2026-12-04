@@ -1,5 +1,16 @@
 # Kết quả kiểm thử
 
+## V2.1 D · AI Activity Studio · 04/12/2026
+
+- Một yêu cầu Gemini 3.5 Flash-Lite thật từ adapter, với đoạn mẫu tự tạo về diều và sách. Nhận **2/2 câu hợp lệ** theo schema và kiểm đáp án của Studio. Khóa chỉ dùng trong tiến trình kiểm thử riêng và không lưu vào repo hay cấu hình ứng dụng.
+- Playwright Chromium desktop và mobile **12/12** trên production build cục bộ, gồm sáu ca Studio mock và sáu ca hồi quy nhập tài liệu. Kiểm tạo, mở rộng, tạo lại và duyệt từng câu, mở Editor, từ chối khách, lọc chỉ dẫn nhúng, loại ghi chú riêng của giáo án và xử lý quota provider. Mock không gọi Gemini.
+- PGlite áp migration cùng chuỗi migration hiện có. Kiểm `anon` và `authenticated` bị từ chối RPC, `service_role` có quyền, chặn vượt giới hạn phút, ngày và token, và tạo cửa sổ ngày mới. Không áp migration lên DB từ xa. [Thiết lập và điều khoản](V21_ROADMAP.md#d--ai-activity-studio)
+- Vitest **198/198** trên 40 file. Kiểm structured output, đáp án, trùng câu, nội dung nhạy cảm, timeout, quota và tắt provider bên ngoài phiên loopback được phép. Lint, typecheck, kiểm 444 mục từ và production build cục bộ đạt.
+
+```powershell
+node scripts/randomizer-e2e.mjs --single-teacher --built ai-studio.spec.ts document-import.spec.ts --project=desktop --project=mobile
+```
+
 ## V2.1 C · Nhập tài liệu · 04/12/2026
 
 - Playwright Chromium desktop và mobile **6/6 ca duy nhất** trên production build cục bộ với giáo viên loopback. Kiểm link từ trang Tạo hoạt động, chuyển khách về đăng nhập, ghép cột CSV thủ công, sửa dòng lỗi và lưu qua Editor. Kiểm chọn sheet XLSX, bảng DOCX, PDF có lớp chữ, PDF không có lớp chữ, DOCX sai định dạng, tệp quá 4 MiB, TXT và văn bản dán.

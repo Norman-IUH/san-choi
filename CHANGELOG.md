@@ -2,6 +2,10 @@
 
 Tài liệu tóm tắt tiến trình phát triển thực tế qua các nhánh tính năng từ `master` đến nhánh hiện tại.
 
+## V2.1 D · AI Activity Studio
+
+- Sinh và sửa câu hỏi từ yêu cầu, tài liệu, từ vựng hoặc giáo án, duyệt từng gợi ý rồi mở Editor. Thêm adapter Gemini chỉ bật cho giáo viên cục bộ, kiểm dữ liệu và hạn mức phía server. Giữ bộ sinh theo quy tắc. [Phạm vi và thiết lập](docs/V21_ROADMAP.md#d--ai-activity-studio)
+
 ## V2.1 C · Nhập tài liệu
 
 - Thêm luồng DOCX, XLSX, CSV, PDF có lớp chữ, TXT và văn bản dán. Cho phép chọn bảng, ghép cột và sửa trước khi mở Editor. [Lộ trình và hướng dẫn](docs/V21_ROADMAP.md#c--nhập-tài-liệu)
